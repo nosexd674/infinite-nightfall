@@ -1,4 +1,5 @@
-/* Inicialización: canvas, viewport, entrada (teclado + táctil), bucle fijo, escenas y pantallas. */
+/* Inicialización: canvas, viewport, entrada (teclado + táctil), bucle fijo, escenas, flujo de
+   sesión (menú -> intro -> partida -> resultado -> reintentar/menú) y pantallas. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -36,15 +37,55 @@
     touch.init();
 
     var app = {
-      mode: 'menu',
+      mode: 'menu',   // 'menu' | 'intro' | 'run' | 'result' | 'arena' (entrenamiento)
       paused: false
     };
 
     var scenes = new DS.SceneManager();
     var menuScene = new DS.MenuScene();
     var arenaScene = new DS.ArenaScene({ input: input, camera: camera });
+    var runScene = new DS.RunScene({
+      input: input,
+      camera: camera,
+      onFinish: function (result) { flow.finishRun(result); }
+    });
     scenes.register('menu', menuScene);
     scenes.register('arena', arenaScene);
+    scenes.register('run', runScene);
+
+    // Flujo de sesión: la máquina de estados vive en SessionFlow; aquí solo se conectan pantallas.
+    var flow = new DS.SessionFlow({
+      onIntro: function () {
+        app.mode = 'intro';
+        app.paused = false;
+        loop.setPaused(false);
+        input.clear();
+        scenes.change('menu'); // fondo del menú/escena decorativa, sin HUD
+        DS.Screens.showIntro();
+        syncOverlays();
+      },
+      onRunStart: function () {
+        app.mode = 'run';
+        app.paused = false;
+        loop.setPaused(false);
+        input.clear();
+        // Si venimos del resultado (reintentar), la escena 'run' ya está activa: se reinicia a mano.
+        if (scenes.currentName === 'run') runScene.enter();
+        else scenes.change('run');
+        DS.Screens.showArena();
+        DS.Screens.setSceneLabel('Partida');
+        syncOverlays();
+      },
+      onResult: function (result) {
+        app.mode = 'result';
+        app.paused = false;
+        loop.setPaused(false);
+        input.clear();
+        DS.Screens.showResult(result);
+        syncOverlays();
+      },
+      onMenu: goMenu
+    });
 
     var loop = new DS.GameLoop({
       step: CONFIG.step,
@@ -57,14 +98,24 @@
         handleGlobalInput();
         scenes.render(ctx, alpha);
         updateHud();
-        updateArenaHud();
+        updateGameHud();
         input.clearPressed();
       }
     });
 
+    function activeScene() {
+      if (app.mode === 'arena') return arenaScene;
+      if (app.mode === 'run') return runScene;
+      return null;
+    }
+
+    function inPlayable() {
+      return app.mode === 'arena' || app.mode === 'run';
+    }
+
     function syncOverlays() {
-      // El táctil solo se ve jugando en la arena y sin pausa.
-      touch.setActive(app.mode === 'arena' && !app.paused);
+      // El táctil solo se ve jugando (partida o entrenamiento) y sin pausa.
+      touch.setActive(inPlayable() && !app.paused);
       if (app.paused) DS.Screens.showPause();
       else DS.Screens.hidePause();
     }
@@ -72,11 +123,13 @@
     function setPaused(paused) {
       app.paused = !!paused;
       loop.setPaused(app.paused);
-      if (app.paused) arenaScene.cancelActions(); // sin ataques a medias al pausar o perder foco
+      var scene = activeScene();
+      if (app.paused && scene) scene.cancelActions(); // sin ataques a medias al pausar o perder foco
       input.clear(); // suelta teclas, joystick y botones táctiles
       syncOverlays();
     }
 
+    // Entrenamiento: la arena de siempre con el maniquí (que no puede matar).
     function goArena() {
       app.mode = 'arena';
       app.paused = false;
@@ -84,7 +137,7 @@
       input.clear();
       scenes.change('arena');
       DS.Screens.showArena();
-      DS.Screens.setSceneLabel('Arena de prueba');
+      DS.Screens.setSceneLabel('Entrenamiento · maniquí');
       syncOverlays();
     }
 
@@ -100,24 +153,53 @@
 
     function handleGlobalInput() {
       if (!input.consumePressed('pause')) return;
-      if (app.mode === 'arena') setPaused(!app.paused);
+      if (inPlayable()) setPaused(!app.paused);
     }
 
-    function updateArenaHud() {
-      if (app.mode !== 'arena') return;
-      var d = arenaScene.dummy;
-      var c = arenaScene.combat;
-      DS.Screens.setDummyHp(d.hp, d.maxHp, d.alive, d.isStunned());
-      DS.Screens.setPlayerStatus(c.hp, c.maxHp, c.stamina, c.maxStamina, c.getState());
-      DS.Screens.setCombo(c.combo);
-      DS.Screens.setParry(c.parryCount);
+    function updateGameHud() {
+      if (app.mode === 'arena') {
+        var d = arenaScene.dummy;
+        var c = arenaScene.combat;
+        DS.Screens.setDummyHp(d.hp, d.maxHp, d.alive, d.isStunned());
+        DS.Screens.setPlayerStatus(c.hp, c.maxHp, c.stamina, c.maxStamina, c.getState());
+        DS.Screens.setCombo(c.combo);
+        DS.Screens.setParry(c.parryCount);
+        return;
+      }
+      if (app.mode === 'run') {
+        var rc = runScene.combat;
+        DS.Screens.setSceneLabel(runScene.getWaveLabel());
+        DS.Screens.setPlayerStatus(rc.hp, rc.maxHp, rc.stamina, rc.maxStamina, rc.getState());
+        DS.Screens.setCombo(rc.combo);
+        DS.Screens.setParry(rc.parryCount);
+        var focus = runScene.getFocusEnemy();
+        if (focus) {
+          var stunned = focus.isStunned();
+          DS.Screens.setTargetInfo({
+            name: focus.name.toUpperCase(),
+            pct: (focus.hp / focus.maxHp) * 100,
+            text: stunned ? 'ATURDIDO' : Math.ceil(focus.hp) + '/' + focus.maxHp,
+            stunned: stunned,
+            down: false
+          });
+        } else {
+          var remaining = DS.SESSION_CONFIG.waves[runScene.waveIndex] ? DS.SESSION_CONFIG.waves[runScene.waveIndex].enemies.length - runScene.spawnIndex : 0;
+          DS.Screens.setTargetInfo({
+            name: 'OLEADA',
+            pct: 0,
+            text: runScene.waveState === 'break' ? 'DESCANSO' : (remaining > 0 ? 'LLEGAN...' : 'DESPEJADA'),
+            stunned: false,
+            down: true
+          });
+        }
+      }
     }
 
     // Clic izquierdo sobre el lienzo = ataque ligero (como J o el botón A táctil).
     canvas.addEventListener('pointerdown', function (event) {
       var isMouse = event.pointerType === 'mouse' || event.pointerType === undefined;
       if (!isMouse || event.button !== 0) return;
-      if (app.mode !== 'arena' || app.paused) return;
+      if (!inPlayable() || app.paused) return;
       if (typeof event.preventDefault === 'function') event.preventDefault();
       input.tapAction('attackLight');
     });
@@ -128,16 +210,31 @@
       hudTimer += loop.stats.frameTime || 0;
       if (hudTimer - lastHud < 0.25) return;
       lastHud = hudTimer;
-      if (app.mode === 'arena') {
+      if (inPlayable()) {
         DS.Screens.setFps(loop.stats.fps || 0);
       }
     }
 
     DS.Screens.init({
-      onStart: goArena,
-      onPause: function () { if (app.mode === 'arena') setPaused(true); },
+      onStart: function () { flow.openIntro(); },
+      onTraining: goArena,
+      onIntroStart: function () { flow.beginRun(); },
+      onIntroBack: function () { flow.backToMenu(); },
+      onRetry: function () { flow.retry(); },
+      onResultMenu: function () { flow.backToMenu(); },
+      onPause: function () { if (inPlayable()) setPaused(true); },
       onResume: function () { setPaused(false); },
-      onQuit: goMenu
+      onQuit: function () {
+        app.paused = false;
+        loop.setPaused(false);
+        input.clear();
+        if (flow.mode === 'run') {
+          // Salir al menú desde la pausa de una partida: se abandona la partida.
+          flow.mode = 'menu';
+          flow.result = null;
+        }
+        goMenu();
+      }
     });
 
     function onResize() {
@@ -149,7 +246,7 @@
       root.visualViewport.addEventListener('resize', onResize);
     }
     doc.addEventListener('visibilitychange', function () {
-      if (doc.hidden && app.mode === 'arena' && !app.paused) setPaused(true);
+      if (doc.hidden && inPlayable() && !app.paused) setPaused(true);
     });
 
     scenes.change('menu');
@@ -166,6 +263,7 @@
       viewport: viewport,
       touch: touch,
       state: app,
+      flow: flow,
       goArena: goArena,
       goMenu: goMenu,
       setPaused: setPaused

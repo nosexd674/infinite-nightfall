@@ -106,6 +106,45 @@
       windowMs: 1800
     },
 
+    // Efectos visuales del slice (día 7): estela de la katana, onda de agua, estallido de fuego,
+    // partículas (pool fijo) y pausa breve al matar. Sin arte definitivo: formas y colores.
+    effects: {
+      killPauseMs: 110, // pausa breve del mundo al derrotar a un enemigo
+      flashMs: 90,      // destello claro al derrotar a un enemigo
+      particles: {
+        poolSize: 96,   // máximo de partículas activas (no se crean objetos por frame)
+        hitCount: 5,    // chispas por golpe normal
+        hitCountHeavy: 9, // chispas por golpe pesado
+        deathCount: 16, // partículas al derrotar a un enemigo
+        lifeMs: 380,
+        speedMin: 35,   // px/s
+        speedMax: 120,
+        size: 2,        // lado del píxel de partícula
+        drag: 2.2       // frenado exponencial por segundo
+      },
+      trail: {
+        max: 10,        // posiciones guardadas de la estela de la katana
+        lifeMs: 170,
+        width: 3,       // grosor del arco de estela (ligero)
+        widthHeavy: 5,  // grosor del arco de estela (pesado)
+        colors: ['#bfe9ff', '#ffd9b0'] // [ligero, pesado]
+      },
+      waterWave: {      // golpe de agua (Respiración de Agua) al acertar el 3.er golpe ligero
+        lifeMs: 360,
+        radiusStart: 12,
+        radiusEnd: 46,
+        extraReach: 6,  // el radio final cubre al menos el alcance del golpe + esto
+        arcDeg: 135,
+        colors: ['#e8fbff', '#57b7e8']
+      },
+      fireBurst: {      // estallido de fuego al acertar el ataque pesado
+        lifeMs: 300,
+        radius: 38,
+        embers: 8,      // chispas naranjas extra
+        colors: ['#ffe9a8', '#ff5a3c']
+      }
+    },
+
     // Números de daño flotantes (pool fijo: nunca se crean objetos por golpe).
     damageNumber: {
       poolSize: 24,

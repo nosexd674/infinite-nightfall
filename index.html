@@ -21,7 +21,8 @@
             <h1 class="title">DEMON SLAYER<span>Infinite Nightfall</span></h1>
             <p class="tagline">Una noche interminable. Un filo. Sin rendirse.</p>
             <div class="menu-actions">
-              <button id="btn-start" class="btn btn-primary" type="button">Entrar a la arena</button>
+              <button id="btn-start" class="btn btn-primary" type="button">Iniciar partida</button>
+              <button id="btn-training" class="btn" type="button">Entrenamiento (maniquí)</button>
               <button id="btn-controls" class="btn" type="button" aria-expanded="false" aria-controls="controls-panel">Controles</button>
             </div>
             <div id="controls-panel" class="controls-panel" hidden>
@@ -40,9 +41,47 @@
                   <tr><td>Hitboxes de depuración</td><td>H / F1</td></tr>
                 </tbody>
               </table>
-              <p class="note">Mover: WASD/flechas o joystick táctil. Ataque ligero: J, clic izquierdo o botón A (cadena de 3 golpes). Ataque pesado: K o botón PES. Esquiva: Espacio o botón ESQ (invulnerable al inicio). Guardia: mantener L, Shift o botón GRD; pulsa justo antes del golpe para hacer parry y aturdir al maniquí. El maniquí avisa antes de golpear. Pausa: Esc, P o el botón II. Depuración de hitboxes: H o F1. Los botones H1, H2 y ULT aún no tienen efecto.</p>
+              <p class="note">Mover: WASD/flechas o joystick táctil. Ataque ligero: J, clic izquierdo o botón A (cadena de 3 golpes). Ataque pesado: K o botón PES. Esquiva: Espacio o botón ESQ (invulnerable al inicio). Guardia: mantener L, Shift o botón GRD; pulsa justo antes del golpe para hacer parry y aturdir al enemigo. Los demonios avisan antes de golpear. En la partida puedes morir; en el entrenamiento el maniquí no te mata. Pausa: Esc, P o el botón II. Depuración de hitboxes: H o F1. Los botones H1, H2 y ULT aún no tienen efecto.</p>
             </div>
             <p class="version" id="version-label">v0.1.0</p>
+          </div>
+        </section>
+
+        <section id="screen-intro" class="screen screen-dim" aria-label="Inicio de partida" hidden>
+          <div class="panel intro-panel">
+            <p class="kicker">Infinite Nightfall · vertical slice</p>
+            <h2 class="panel-title">LA NOCHE EMPIEZA</h2>
+            <p class="intro-text">Un pueblo de montaña ha quedado aislado por los demonios. Eres un cazador de Demon Slayer: resiste hasta que amanezca.</p>
+            <ul class="intro-list">
+              <li>Tres oleadas: acechadores rápidos y brutos resistentes.</li>
+              <li>Esquiva, bloquea o haz parry cuando veas el aviso rojo.</li>
+              <li>Si caes, puedes reintentar al instante.</li>
+            </ul>
+            <div class="menu-actions">
+              <button id="btn-intro-start" class="btn btn-primary" type="button">Comenzar</button>
+              <button id="btn-intro-back" class="btn" type="button">Volver al menú</button>
+            </div>
+            <p class="version">Controles: WASD/flechas, J ligero, K pesado, L guardia/parry, Espacio esquiva.</p>
+          </div>
+        </section>
+
+        <section id="screen-result" class="screen screen-dim" aria-label="Resultado de la partida" hidden>
+          <div class="panel result-panel">
+            <p class="kicker">Resultado de la sesión</p>
+            <h2 id="result-title" class="panel-title">¡NOCHE SUPERADA!</h2>
+            <p id="result-sub" class="result-sub">Las tres oleadas han caído.</p>
+            <dl class="result-grid">
+              <div><dt>Tiempo</dt><dd id="result-time">00:00</dd></div>
+              <div><dt>Golpes</dt><dd id="result-hits">0</dd></div>
+              <div><dt>Daño recibido</dt><dd id="result-damage">0</dd></div>
+              <div><dt>Parrys</dt><dd id="result-parries">0</dd></div>
+              <div><dt>Combo máx.</dt><dd id="result-combo">0</dd></div>
+              <div><dt>Demonios</dt><dd id="result-kills">0</dd></div>
+            </dl>
+            <div class="menu-actions">
+              <button id="btn-retry" class="btn btn-primary" type="button">Jugar de nuevo</button>
+              <button id="btn-result-menu" class="btn" type="button">Volver al menú</button>
+            </div>
           </div>
         </section>
 
@@ -54,8 +93,8 @@
               <div class="hud-bar" title="Resistencia de guardia"><div id="hud-player-stamina-fill" class="hud-player-stamina-fill"></div></div>
             </div>
           </div>
-          <div id="hud-dummy" class="hud-dummy" aria-label="Vida del maniquí">
-            <span class="hud-dummy-name">MANIQUÍ</span>
+          <div id="hud-dummy" class="hud-dummy" aria-label="Objetivo">
+            <span id="hud-dummy-name" class="hud-dummy-name">MANIQUÍ</span>
             <div class="hud-dummy-bar"><div id="hud-dummy-fill" class="hud-dummy-fill"></div></div>
             <span id="hud-dummy-text" class="hud-dummy-text">40/40</span>
             <span id="hud-parry" class="hud-parry is-zero" aria-label="Parries acertados">PARRY 0</span>
@@ -90,6 +129,8 @@
   <script src="src/data/config.js"></script>
   <script src="src/data/touchConfig.js"></script>
   <script src="src/data/combatConfig.js"></script>
+  <script src="src/data/enemyConfig.js"></script>
+  <script src="src/data/sessionConfig.js"></script>
   <script src="src/core/Viewport.js"></script>
   <script src="src/core/GameLoop.js"></script>
   <script src="src/core/InputManager.js"></script>
@@ -98,9 +139,13 @@
   <script src="src/core/SceneManager.js"></script>
   <script src="src/entities/Player.js"></script>
   <script src="src/entities/TrainingDummy.js"></script>
+  <script src="src/entities/Enemy.js"></script>
   <script src="src/systems/CombatSystem.js"></script>
+  <script src="src/systems/Effects.js"></script>
+  <script src="src/systems/SessionFlow.js"></script>
   <script src="src/scenes/MenuScene.js"></script>
   <script src="src/scenes/ArenaScene.js"></script>
+  <script src="src/scenes/RunScene.js"></script>
   <script src="src/ui/Screens.js"></script>
   <script src="src/ui/TouchControls.js"></script>
   <script src="src/main.js"></script>

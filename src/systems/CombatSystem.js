@@ -58,6 +58,8 @@
     // Defensa
     this.maxHp = def.maxHp || 100;
     this.hp = this.maxHp;
+    this.lethal = false;          // false = el maniquí no mata (mínimo minHp); true = se puede morir
+    this.dead = false;            // true tras morir en modo letal
     this.maxStamina = st.max || 60;
     this.stamina = this.maxStamina;
     this.staminaRegenDelayLeft = 0;
@@ -81,6 +83,16 @@
   // --- Consulta de estado ---
 
   CombatSystem.prototype.getState = function () { return this.state; };
+  CombatSystem.prototype.isDead = function () { return this.dead; };
+  /** Modo letal (partida real): el jugador puede morir. En entrenamiento se queda en minHp. */
+  CombatSystem.prototype.setLethal = function (lethal) { this.lethal = !!lethal; };
+  /** Recupera vida sin pasar del máximo. No revive ni cura a un jugador muerto. */
+  CombatSystem.prototype.heal = function (amount) {
+    if (this.dead || !(amount > 0)) return 0;
+    var before = this.hp;
+    this.hp = Math.min(this.maxHp, this.hp + amount);
+    return this.hp - before;
+  };
   CombatSystem.prototype.isAttacking = function () { return this.state === 'attack'; };
   CombatSystem.prototype.isHeavy = function () { return this.state === 'attack' && this.heavy; };
   CombatSystem.prototype.isDodging = function () { return this.state === 'dodge'; };
@@ -93,7 +105,7 @@
     return this.state === 'dodge' && this.dodgeT < (d.iframesMs || 0);
   };
   /** El atacante no gira a mitad del golpe; el que esquiva ya fijó su orientación al salir. */
-  CombatSystem.prototype.locksFacing = function () { return this.isAttacking() || this.isDodging(); };
+  CombatSystem.prototype.locksFacing = function () { return this.isAttacking() || this.isDodging() || this.state === 'dead'; };
   CombatSystem.prototype.getAttack = function () { return this.attack; };
   CombatSystem.prototype.getStepIndex = function () { return this.stepIndex; };
 
@@ -118,6 +130,7 @@
   /** Factor de velocidad de movimiento del propietario según su estado. */
   CombatSystem.prototype.getMoveFactor = function () {
     var def = this.cfg.defense || {};
+    if (this.state === 'dead') return 0;
     if (this.state === 'attack' && this.attack) {
       if (this.attack.moveFactor !== undefined) return this.attack.moveFactor;
       return this.cfg.moveFactor === undefined ? 1 : this.cfg.moveFactor;
@@ -282,9 +295,25 @@
   CombatSystem.prototype._applyPlayerDamage = function (amount) {
     if (!(amount > 0)) return 0;
     var def = this.cfg.defense || {};
-    var minHp = def.minHp !== undefined ? def.minHp : 0;
+    var minHp = this.lethal ? 0 : (def.minHp !== undefined ? def.minHp : 0);
     var before = this.hp;
     this.hp = Math.max(minHp, this.hp - amount);
+    if (this.lethal && this.hp <= 0) {
+      // Muerte en partida real: se corta todo y no se puede actuar.
+      this.hp = 0;
+      this.dead = true;
+      this.state = 'dead';
+      this.attack = null;
+      this.stepIndex = -1;
+      this.heavy = false;
+      this.t = 0;
+      this.buffered = false;
+      this.guardHeld = false;
+      this.parryWindowLeft = 0;
+      this.stunMsLeft = 0;
+      this.recoveryMsLeft = 0;
+      this.dodgeT = 0;
+    }
     return before - this.hp;
   };
 
@@ -310,6 +339,10 @@
     var dmg = incoming.damage > 0 ? incoming.damage : 0;
     var source = incoming.source || null;
     var out = { result: 'hit', damage: 0, hp: this.hp, stamina: this.stamina };
+    if (this.dead) {
+      out.result = 'dead';
+      return out;
+    }
 
     // 1) Esquiva con i-frames: cualquier golpe se anula (sin vida, sin resistencia, sin hitstop).
     if (this.isInvulnerable()) {
@@ -356,13 +389,13 @@
     out.damage = this._applyPlayerDamage(dmg);
     out.hp = this.hp;
     out.result = 'hit';
-    this._setFeedback('¡GOLPE!', 'hurt');
+    this._setFeedback(this.dead ? '¡CAÍDO!' : '¡GOLPE!', this.dead ? 'break' : 'hurt');
     return out;
   };
 
   /** Corta la acción en seco (pausa, pérdida de foco): no deja golpes ni guardia a medias. */
   CombatSystem.prototype.cancel = function () {
-    this.state = 'idle';
+    this.state = this.dead ? 'dead' : 'idle';
     this.stepIndex = -1;
     this.attack = null;
     this.heavy = false;
