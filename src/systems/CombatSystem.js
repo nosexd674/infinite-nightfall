@@ -56,12 +56,19 @@
     this.hits = [];               // impactos del último update
     this.totalHits = 0;
     // Defensa
-    this.maxHp = def.maxHp || 100;
+    this.baseMaxHp = def.maxHp || 100;
+    this.maxHp = this.baseMaxHp;
     this.hp = this.maxHp;
     this.lethal = false;          // false = el maniquí no mata (mínimo minHp); true = se puede morir
     this.dead = false;            // true tras morir en modo letal
-    this.maxStamina = st.max || 60;
+    this.baseMaxStamina = st.max || 60;
+    this.maxStamina = this.baseMaxStamina;
     this.stamina = this.maxStamina;
+    // Modificadores de mejoras (día 8): los escribe Progression.applyTo(); en reposo son neutros.
+    this.damageMul = 1;           // multiplica el daño de los golpes del jugador
+    this.attackSpeedMul = 1;      // multiplica la velocidad de las fases de ataque
+    this.heavyReachMul = 1;       // multiplica el alcance del ataque pesado
+    this.parryStunAdd = 0;        // ms extra de aturdimiento al atacar con parry
     this.staminaRegenDelayLeft = 0;
     this.dodgeT = 0;
     this.dodgeDir = { x: 0, y: 1 };
@@ -86,6 +93,26 @@
   CombatSystem.prototype.isDead = function () { return this.dead; };
   /** Modo letal (partida real): el jugador puede morir. En entrenamiento se queda en minHp. */
   CombatSystem.prototype.setLethal = function (lethal) { this.lethal = !!lethal; };
+  /** Fija la vida máxima (mejoras). Si sube, cura la diferencia; nunca deja la vida por encima del máximo. */
+  CombatSystem.prototype.setMaxHp = function (value) {
+    value = value > 0 ? value : 1;
+    var delta = value - this.maxHp;
+    this.maxHp = value;
+    if (delta > 0 && !this.dead) this.hp = Math.min(this.maxHp, this.hp + delta);
+    else if (this.hp > this.maxHp) this.hp = this.maxHp;
+    return this.maxHp;
+  };
+
+  /** Fija la resistencia máxima (mejoras). Si sube, rellena la diferencia. */
+  CombatSystem.prototype.setMaxStamina = function (value) {
+    value = value > 0 ? value : 1;
+    var delta = value - this.maxStamina;
+    this.maxStamina = value;
+    if (delta > 0) this.stamina = Math.min(this.maxStamina, this.stamina + delta);
+    else if (this.stamina > this.maxStamina) this.stamina = this.maxStamina;
+    return this.maxStamina;
+  };
+
   /** Recupera vida sin pasar del máximo. No revive ni cura a un jugador muerto. */
   CombatSystem.prototype.heal = function (amount) {
     if (this.dead || !(amount > 0)) return 0;
@@ -360,7 +387,7 @@
         this.parryCount++;
         out.result = 'parried';
         this._setFeedback('¡PARRY!', 'parry');
-        if (source && typeof source.stun === 'function') source.stun(p.stunMs || 0);
+        if (source && typeof source.stun === 'function') source.stun((p.stunMs || 0) + this.parryStunAdd);
         return out;
       }
       var reduction = g.damageReduction || 0;
@@ -418,10 +445,18 @@
     }
   };
 
+  /** Alcance efectivo de un golpe: el del ataque, con el multiplicador del pesado si toca. */
+  CombatSystem.prototype.getEffectiveReach = function (def, heavy) {
+    if (!def) return 0;
+    var isHeavy = heavy !== undefined ? heavy : this.heavy;
+    var mul = isHeavy ? this.heavyReachMul : 1;
+    return def.reach * (mul > 0 ? mul : 1);
+  };
+
   /** Hitbox del golpe actual (misma durante todo el ataque; solo hace daño en fase activa). */
   CombatSystem.prototype.getHitbox = function () {
     if (!this.attack || !this.owner) return null;
-    return computeHitbox(this.owner.x, this.owner.y, this.facing, this.attack);
+    return computeHitbox(this.owner.x, this.owner.y, this.facing, { reach: this.getEffectiveReach(this.attack), width: this.attack.width });
   };
 
   /** Temporizadores que no dependen del ataque (enfriamiento, parry, resistencia, combo). */
@@ -508,7 +543,8 @@
     var activeStart = def.startup;
     var activeEnd = def.startup + def.active;
     var total = this.getTotalMs();
-    var nextT = Math.min(prevT + dtMs, total);
+    var speed = this.attackSpeedMul > 0 ? this.attackSpeedMul : 1;
+    var nextT = Math.min(prevT + dtMs * speed, total);
     this.t = nextT;
 
     // La hitbox solo daña si el intervalo recorrido (prevT, nextT] toca la fase activa.
@@ -531,7 +567,8 @@
   };
 
   CombatSystem.prototype._applyHits = function (def, targets) {
-    var box = computeHitbox(this.owner.x, this.owner.y, this.facing, def);
+    var box = computeHitbox(this.owner.x, this.owner.y, this.facing, { reach: this.getEffectiveReach(def), width: def.width });
+    var dmg = Math.max(1, Math.round(def.damage * (this.damageMul > 0 ? this.damageMul : 1)));
     var comboWindow = (this.cfg.combo && this.cfg.combo.windowMs) || 0;
     for (var i = 0; i < targets.length; i++) {
       var target = targets[i];
@@ -549,9 +586,9 @@
         knockback: def.knockback || 0,
         hitstop: def.hitstop || 0
       };
-      var dealt = def.damage;
+      var dealt = dmg;
       if (typeof target.takeDamage === 'function') {
-        var res = target.takeDamage(def.damage, info);
+        var res = target.takeDamage(dmg, info);
         if (typeof res === 'number') dealt = res;
       }
       this.totalHits++;

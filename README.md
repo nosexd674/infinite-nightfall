@@ -3,16 +3,23 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v0.5.0 (día 7 — vertical slice jugable)**. Incluye menú, **partida completa de tres
-oleadas** con enemigos reales (acechadores y brutos), introducción breve, pantalla de resultado
-(tiempo, golpes, daño recibido, parrys, combo máximo y demonios derrotados), pantalla de derrota
-con reintento inmediato, **modo entrenamiento** con el maniquí de siempre (que no puede matar),
-jugador con movimiento, colisión, cámara, pausa, FPS y controles táctiles; **ataque ligero
-encadenado de 3 golpes**, **ataque pesado**, **esquiva con invulnerabilidad**, **guardia con
-resistencia**, **parry** (aturde al enemigo) y **contador de combo**. Efectos provisionales:
-estela de la katana, onda de agua en el tercer golpe ligero, estallido de fuego en el pesado,
-partículas y pausa breve al derrotar a un demonio. Los botones H1, H2 y ULT aún registran la
-pulsación sin efecto (llegan en el día 17).
+Versión: **v0.6.0 (día 8 — XP, nivel y tres cartas de mejora)**. Incluye menú, **partida
+completa de tres oleadas** con enemigos reales (acechadores y brutos), introducción breve,
+**experiencia y nivel**: cada demonio derrotado da XP (acechador 14, bruto 26), el HUD muestra el
+nivel y la barra de XP, y al subir de nivel la acción se pausa y se elige **una de tres cartas de
+mejora válidas y distintas** (con 1, 2 o 3, con el ratón o tocando la carta). Hay 8 mejoras
+—Filo afilado, Ritmo cortante, Golpe de montaña, Pulmón de acero, Paso ligero, Guardia firme,
+Contraataque y Segundo aliento—, cada una con un efecto real (daño, velocidad de ataque, alcance
+del pesado, vida máxima, velocidad de movimiento, resistencia de guardia, aturdimiento del parry
+y curación por oleada). La pantalla de resultado muestra nivel alcanzado y mejoras elegidas,
+además de tiempo, golpes, daño recibido, parrys, combo máximo, demonios y XP; la pantalla de
+derrota mantiene el reintento inmediato. Se conserva el **modo entrenamiento** con el maniquí de
+siempre (que no puede matar), el jugador con movimiento, colisión, cámara, pausa, FPS y controles
+táctiles; **ataque ligero encadenado de 3 golpes**, **ataque pesado**, **esquiva con
+invulnerabilidad**, **guardia con resistencia**, **parry** (aturde al enemigo) y **contador de
+combo**. Efectos provisionales: estela de la katana, onda de agua en el tercer golpe ligero,
+estallido de fuego en el pesado, partículas y pausa breve al derrotar a un demonio. Los botones
+H1, H2 y ULT aún registran la pulsación sin efecto (llegan en el día 17).
 
 ## Cómo se juega
 
@@ -28,9 +35,14 @@ pulsación sin efecto (llegan en el día 17).
 2. **Comenzar** → arena con **3 oleadas**: 4 acechadores; 2 acechadores, 1 bruto y 2 acechadores;
    acechador, bruto, acechador y 2 brutos. Cada demonio se anuncia con una marca en el suelo, lejos
    de ti; solo uno avisa o golpea a la vez. Al despejar una oleada recuperas 20 PV (hasta el máximo).
-3. Al caer el último demonio: **resultado** con tiempo, golpes, daño recibido, parrys, combo máximo
-   y demonios derrotados → **Jugar de nuevo** o **Volver al menú**.
-4. Si te quedas sin vida: **HAS CAÍDO** → **Reintentar** al instante o **Volver al menú**.
+3. Cada demonio derrotado da **XP** (acechador 14, bruto 26). Al **subir de nivel** la partida se
+   pausa y aparecen **tres cartas**: elige una con **1, 2 o 3**, con el ratón o tocándola. La
+   mejora se aplica al instante y la partida sigue. Con los 14 demonios se llega al nivel 5 y se
+   eligen 4 mejoras. El nivel y la barra de XP se ven arriba a la izquierda.
+4. Al caer el último demonio: **resultado** con nivel alcanzado, XP, mejoras elegidas, tiempo,
+   golpes, daño recibido, parrys, combo máximo y demonios derrotados → **Jugar de nuevo** o
+   **Volver al menú**.
+5. Si te quedas sin vida: **HAS CAÍDO** → **Reintentar** al instante o **Volver al menú**.
 
 En la partida **puedes morir**; en el entrenamiento no.
 
@@ -47,6 +59,7 @@ En la partida **puedes morir**; en el entrenamiento no.
 | Ultimate | O | Botón ULT |
 | Interactuar | E | (pendiente) |
 | Pausa | Esc / P | Botón II de arriba a la derecha |
+| Elegir carta de mejora | 1 / 2 / 3 (o Numpad 1/2/3) | Tocar una carta |
 | Hitboxes de depuración | H / F1 | — |
 
 Hoy funcionan **mover**, **atacar** (J, clic izquierdo o botón A; pulsa otra vez dentro de la

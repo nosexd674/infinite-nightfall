@@ -77,7 +77,10 @@
               <div><dt>Parrys</dt><dd id="result-parries">0</dd></div>
               <div><dt>Combo máx.</dt><dd id="result-combo">0</dd></div>
               <div><dt>Demonios</dt><dd id="result-kills">0</dd></div>
+              <div><dt>Nivel</dt><dd id="result-level">1</dd></div>
+              <div><dt>XP</dt><dd id="result-xp">0</dd></div>
             </dl>
+            <p id="result-upgrades" class="result-upgrades">Mejoras: ninguna</p>
             <div class="menu-actions">
               <button id="btn-retry" class="btn btn-primary" type="button">Jugar de nuevo</button>
               <button id="btn-result-menu" class="btn" type="button">Volver al menú</button>
@@ -85,9 +88,23 @@
           </div>
         </section>
 
+        <section id="screen-cards" class="screen screen-dim cards-screen" aria-label="Elige una mejora" hidden>
+          <div class="cards-panel">
+            <p class="kicker">¡Subiste de nivel!</p>
+            <h2 class="panel-title">ELIGE UNA MEJORA</h2>
+            <p id="cards-sub" class="cards-sub">Elige una de las tres cartas. La partida sigue después.</p>
+            <div id="cards-list" class="cards-list" role="group" aria-label="Cartas de mejora"></div>
+            <p class="cards-hint">Pulsa 1, 2 o 3, o toca una carta.</p>
+          </div>
+        </section>
+
         <div id="hud" class="hud" hidden>
           <div class="hud-left">
             <span class="hud-chip" id="hud-scene">Arena de prueba</span>
+            <div id="hud-level" class="hud-level" hidden aria-label="Nivel y experiencia">
+              <span id="hud-level-text" class="hud-level-text">NIVEL 1</span>
+              <div class="hud-xp-bar" title="Experiencia hacia el siguiente nivel"><div id="hud-xp-fill" class="hud-xp-fill"></div></div>
+            </div>
             <div id="hud-player" class="hud-player" aria-label="Vida y resistencia del jugador">
               <div class="hud-bar" title="Vida (el maniquí de práctica no puede matarte)"><div id="hud-player-hp-fill" class="hud-player-hp-fill"></div></div>
               <div class="hud-bar" title="Resistencia de guardia"><div id="hud-player-stamina-fill" class="hud-player-stamina-fill"></div></div>
@@ -131,6 +148,7 @@
   <script src="src/data/combatConfig.js"></script>
   <script src="src/data/enemyConfig.js"></script>
   <script src="src/data/sessionConfig.js"></script>
+  <script src="src/data/progressionConfig.js"></script>
   <script src="src/core/Viewport.js"></script>
   <script src="src/core/GameLoop.js"></script>
   <script src="src/core/InputManager.js"></script>
@@ -142,6 +160,7 @@
   <script src="src/entities/Enemy.js"></script>
   <script src="src/systems/CombatSystem.js"></script>
   <script src="src/systems/Effects.js"></script>
+  <script src="src/systems/Progression.js"></script>
   <script src="src/systems/SessionFlow.js"></script>
   <script src="src/scenes/MenuScene.js"></script>
   <script src="src/scenes/ArenaScene.js"></script>

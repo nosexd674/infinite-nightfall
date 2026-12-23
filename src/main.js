@@ -47,7 +47,11 @@
     var runScene = new DS.RunScene({
       input: input,
       camera: camera,
-      onFinish: function (result) { flow.finishRun(result); }
+      onFinish: function (result) { flow.finishRun(result); },
+      onOfferChange: function (offer) {
+        if (offer) DS.Screens.showCards(offer);
+        else DS.Screens.hideCards();
+      }
     });
     scenes.register('menu', menuScene);
     scenes.register('arena', arenaScene);
@@ -156,10 +160,32 @@
       if (inPlayable()) setPaused(!app.paused);
     }
 
+    /** Elegir carta (teclado 1/2/3, ratón o toque): aplica la mejora y reanuda la partida. */
+    function pickCard(index) {
+      if (flow.mode !== 'run' || app.paused) return false;
+      if (!runScene.isChoosingCard()) return false;
+      return runScene.chooseCard(index);
+    }
+
+    // Teclas 1, 2 y 3 para elegir carta cuando hay oferta y la partida no está en pausa.
+    root.addEventListener('keydown', function (event) {
+      if (!event || flow.mode !== 'run' || app.paused) return;
+      if (event.repeat || !runScene.isChoosingCard()) return;
+      var keys = (DS.PROGRESSION_CONFIG && DS.PROGRESSION_CONFIG.cardKeys) || [];
+      for (var i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf(event.code) !== -1) {
+          if (typeof event.preventDefault === 'function') event.preventDefault();
+          pickCard(i);
+          return;
+        }
+      }
+    });
+
     function updateGameHud() {
       if (app.mode === 'arena') {
         var d = arenaScene.dummy;
         var c = arenaScene.combat;
+        DS.Screens.setLevelInfo(null);
         DS.Screens.setDummyHp(d.hp, d.maxHp, d.alive, d.isStunned());
         DS.Screens.setPlayerStatus(c.hp, c.maxHp, c.stamina, c.maxStamina, c.getState());
         DS.Screens.setCombo(c.combo);
@@ -169,6 +195,7 @@
       if (app.mode === 'run') {
         var rc = runScene.combat;
         DS.Screens.setSceneLabel(runScene.getWaveLabel());
+        DS.Screens.setLevelInfo(runScene.progression.level, runScene.progression.xp, runScene.progression.getXpToNext());
         DS.Screens.setPlayerStatus(rc.hp, rc.maxHp, rc.stamina, rc.maxStamina, rc.getState());
         DS.Screens.setCombo(rc.combo);
         DS.Screens.setParry(rc.parryCount);
@@ -222,6 +249,7 @@
       onIntroBack: function () { flow.backToMenu(); },
       onRetry: function () { flow.retry(); },
       onResultMenu: function () { flow.backToMenu(); },
+      onPickCard: function (index) { pickCard(index); },
       onPause: function () { if (inPlayable()) setPaused(true); },
       onResume: function () { setPaused(false); },
       onQuit: function () {

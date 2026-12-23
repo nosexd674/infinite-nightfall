@@ -19,6 +19,9 @@
         menu: doc.getElementById('screen-menu'),
         intro: doc.getElementById('screen-intro'),
         result: doc.getElementById('screen-result'),
+        cards: doc.getElementById('screen-cards'),
+        cardsList: doc.getElementById('cards-list'),
+        cardsSub: doc.getElementById('cards-sub'),
         hud: doc.getElementById('hud'),
         pause: doc.getElementById('screen-pause'),
         fps: doc.getElementById('hud-fps'),
@@ -43,6 +46,12 @@
         resultParries: doc.getElementById('result-parries'),
         resultCombo: doc.getElementById('result-combo'),
         resultKills: doc.getElementById('result-kills'),
+        resultLevel: doc.getElementById('result-level'),
+        resultXp: doc.getElementById('result-xp'),
+        resultUpgrades: doc.getElementById('result-upgrades'),
+        hudLevel: doc.getElementById('hud-level'),
+        hudLevelText: doc.getElementById('hud-level-text'),
+        hudXpFill: doc.getElementById('hud-xp-fill'),
         hudDummy: doc.getElementById('hud-dummy'),
         dummyName: doc.getElementById('hud-dummy-name'),
         dummyFill: doc.getElementById('hud-dummy-fill'),
@@ -57,6 +66,8 @@
       this._player = { hp: -1, st: -1, cls: '' };
       this._combo = { n: -1, hot: null };
       this._parry = { n: -1 };
+      this._level = { level: -1, pct: -1, shown: null };
+      this._handlers = handlers;
       this.els = els;
 
       var self = this;
@@ -73,6 +84,18 @@
       on(els.btnRetry, handlers.onRetry);
       on(els.btnResultMenu, handlers.onResultMenu);
       on(els.btnControls, function () { self.toggleControls(); });
+      // Cartas de mejora: un listener delegado; cada carta es un <button data-card="i">.
+      if (els.cardsList) {
+        els.cardsList.addEventListener('click', function (event) {
+          var t = event.target;
+          while (t && t !== els.cardsList && !(t.getAttribute && t.getAttribute('data-card') !== null)) t = t.parentNode;
+          if (!t || t === els.cardsList) return;
+          event.preventDefault();
+          var idx = parseInt(t.getAttribute('data-card'), 10);
+          if (!(idx >= 0) || typeof handlers.onPickCard !== 'function') return;
+          handlers.onPickCard(idx);
+        });
+      }
 
       if (els.version && DS.VERSION) els.version.textContent = 'v' + DS.VERSION;
       return this;
@@ -83,6 +106,7 @@
       if (this.els.menu) this.els.menu.hidden = true;
       if (this.els.intro) this.els.intro.hidden = true;
       if (this.els.result) this.els.result.hidden = true;
+      if (this.els.cards) this.els.cards.hidden = true;
       if (this.els.pause) this.els.pause.hidden = true;
     },
 
@@ -133,10 +157,95 @@
       if (els.resultParries) els.resultParries.textContent = String(st.parries || 0);
       if (els.resultCombo) els.resultCombo.textContent = String(st.maxCombo || 0);
       if (els.resultKills) els.resultKills.textContent = String(st.kills || 0);
+      if (els.resultLevel) els.resultLevel.textContent = String(r.level || 1);
+      if (els.resultXp) els.resultXp.textContent = String(r.xpEarned || 0);
+      if (els.resultUpgrades) {
+        var ups = Array.isArray(r.upgrades) ? r.upgrades : [];
+        if (ups.length === 0) {
+          els.resultUpgrades.textContent = 'Mejoras: ninguna';
+        } else {
+          var parts = [];
+          for (var i = 0; i < ups.length; i++) parts.push(ups[i].name + (ups[i].level > 1 ? ' ×' + ups[i].level : ''));
+          els.resultUpgrades.textContent = 'Mejoras: ' + parts.join(' · ');
+        }
+      }
       els.result.classList.toggle('is-defeat', !victory);
       els.result.classList.toggle('is-victory', victory);
       if (els.btnRetry) els.btnRetry.textContent = victory ? 'Jugar de nuevo' : 'Reintentar';
       els.result.hidden = false;
+    },
+
+    /** Muestra la oferta de 3 cartas de mejora (o la oculta si offer es null). */
+    showCards: function (offer) {
+      if (!this.els || !this.els.cards || !this.els.cardsList) return;
+      if (!offer || !offer.length) {
+        this.hideCards();
+        return;
+      }
+      var doc = root.document;
+      var list = this.els.cardsList;
+      while (list.firstChild) list.removeChild(list.firstChild);
+      for (var i = 0; i < offer.length; i++) {
+        var c = offer[i];
+        var btn = doc.createElement('button');
+        btn.type = 'button';
+        btn.className = 'card';
+        btn.setAttribute('data-card', String(i));
+        btn.setAttribute('data-upgrade', c.id);
+        btn.setAttribute('aria-label', (i + 1) + ': ' + c.name + '. ' + c.desc);
+        var key = doc.createElement('span');
+        key.className = 'card-key';
+        key.textContent = String(i + 1);
+        var name = doc.createElement('span');
+        name.className = 'card-name';
+        name.textContent = c.name;
+        var desc = doc.createElement('span');
+        desc.className = 'card-desc';
+        desc.textContent = c.desc;
+        var lvl = doc.createElement('span');
+        lvl.className = 'card-lvl';
+        lvl.textContent = (c.maxLevel > 1 ? 'Mejora ' + c.level + '/' + c.maxLevel : 'Mejora única');
+        btn.appendChild(key);
+        btn.appendChild(name);
+        btn.appendChild(desc);
+        btn.appendChild(lvl);
+        list.appendChild(btn);
+      }
+      if (this.els.cardsSub) this.els.cardsSub.textContent = 'Elige una de las tres cartas. La partida sigue después.';
+      this.els.cards.hidden = false;
+    },
+
+    hideCards: function () {
+      if (!this.els || !this.els.cards) return;
+      this.els.cards.hidden = true;
+    },
+
+    /**
+     * Nivel y barra de XP del HUD de partida. level = null oculta el bloque (entrenamiento).
+     */
+    setLevelInfo: function (level, xp, xpNeeded) {
+      if (!this.els || !this.els.hudLevel) return;
+      if (level === null || level === undefined) {
+        if (this._level.shown !== false) {
+          this.els.hudLevel.hidden = true;
+          this._level.shown = false;
+        }
+        return;
+      }
+      if (this._level.shown !== true) {
+        this.els.hudLevel.hidden = false;
+        this._level.shown = true;
+      }
+      var lv = Math.max(1, Math.floor(level));
+      if (this._level.level !== lv) {
+        if (this.els.hudLevelText) this.els.hudLevelText.textContent = 'NIVEL ' + lv;
+        this._level.level = lv;
+      }
+      var pct = xpNeeded > 0 ? Math.max(0, Math.min(100, Math.round((xp / xpNeeded) * 100))) : 0;
+      if (this._level.pct !== pct) {
+        if (this.els.hudXpFill) this.els.hudXpFill.style.width = pct + '%';
+        this._level.pct = pct;
+      }
     },
 
     showPause: function () {

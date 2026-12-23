@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-23 (v0.4.0, día 6)
+Actualizado: 2026-12-23 (v0.5.0, día 7)
 
 ## Assets
 
@@ -16,8 +16,11 @@ pelo oscuro y ojos según la orientación) y `src/entities/TrainingDummy.js` (ma
 rectángulos: cuerpo claro, soporte oscuro y cabeza con cinta; parpadea en blanco al recibir, dibuja
 el arco de aviso y las estrellas de aturdimiento). Los efectos de defensa (escudo de guardia,
 estela de la esquiva, estrellas de aturdimiento del jugador y avisos flotantes) también son
-primitivas de Canvas en `src/scenes/ArenaScene.js`. Originales, sin referencia a ningún fotograma
-del anime.
+primitivas de Canvas en `src/scenes/ArenaScene.js`. Los enemigos (`src/entities/Enemy.js`: cuerpo,
+hombros, cuernos, ojos, garras, marca en el suelo, arco de aviso, barra de vida y estrellas) y los
+efectos del slice (`src/systems/Effects.js`: estela de la katana, onda de agua, estallido de fuego,
+chispas y partículas) son igualmente formas y colores dibujados con Canvas. Originales, sin
+referencia a ningún fotograma del anime.
 
 ## Reglas de licencia
 

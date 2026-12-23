@@ -15,7 +15,9 @@
     this.arena = CONFIG.arena;
     this.combat = deps.combat || new DS.CombatSystem(this.player, DS.COMBAT_CONFIG);
     this.effects = deps.effects || new DS.Effects(DS.COMBAT_CONFIG.effects);
+    this.progression = deps.progression || new DS.Progression();
     this.onFinish = deps.onFinish || null;
+    this.onOfferChange = deps.onOfferChange || null; // avisa a la interfaz: oferta de cartas o null
     this.debugHitboxes = false;
     this.time = 0;
     this._init();
@@ -35,7 +37,7 @@
     this.flashMs = 0;
     this.banner = null;
     this.trailAcc = 0;
-    this.stats = { timeMs: 0, hits: 0, damageDealt: 0, damageTaken: 0, parries: 0, maxCombo: 0, kills: 0 };
+    this.stats = { timeMs: 0, hits: 0, damageDealt: 0, damageTaken: 0, parries: 0, maxCombo: 0, kills: 0, xpEarned: 0 };
     this._lastSeq = 0;
     this._prevPhase = 'idle';
     this._swingDone = '';
@@ -65,15 +67,61 @@
     this.flashMs = 0;
     this.banner = null;
     this.trailAcc = 0;
-    this.stats = { timeMs: 0, hits: 0, damageDealt: 0, damageTaken: 0, parries: 0, maxCombo: 0, kills: 0 };
+    this.stats = { timeMs: 0, hits: 0, damageDealt: 0, damageTaken: 0, parries: 0, maxCombo: 0, kills: 0, xpEarned: 0 };
     this._prevPhase = 'idle';
     this._swingDone = '';
     this._swingKey = '';
     this._playerHpBefore = this.combat.hp;
     this._start = { x: sc.start.x, y: sc.start.y };
+    // Progresión: nivel 1, sin mejoras, modificadores neutros aplicados en un solo lugar.
+    this.progression.reset();
+    this.progression.applyTo(this.combat, this.player);
+    this._notifyOffer();
     this.camera.setWorldSize(a.width, a.height);
     this.camera.snapTo(this.player.x, this.player.y);
     this._spawnFromQueue(); // la marca de la primera oleada aparece de inmediato
+  };
+
+  /** Avisa a la interfaz de la oferta de cartas actual (o de que ya no hay). */
+  RunScene.prototype._notifyOffer = function () {
+    if (typeof this.onOfferChange === 'function') {
+      this.onOfferChange(this.progression.isOffering() ? this.progression.getOfferInfo() : null);
+    }
+  };
+
+  /** ¿Está el jugador eligiendo carta (mundo congelado)? */
+  RunScene.prototype.isChoosingCard = function () {
+    return this.progression.isOffering();
+  };
+
+  /** Oferta actual para la interfaz (o null). */
+  RunScene.prototype.getOfferInfo = function () {
+    return this.progression.getOfferInfo();
+  };
+
+  /**
+   * Elige la carta `index` de la oferta actual: aplica el efecto y reanuda.
+   * Si quedan más subidas pendientes, abre la siguiente oferta de 3 cartas.
+   * Devuelve true si la elección fue válida.
+   */
+  RunScene.prototype.chooseCard = function (index) {
+    if (this.finished || this.combat.isDead()) return false;
+    var chosen = this.progression.choose(index);
+    if (!chosen) return false;
+    // Único punto de aplicación de los efectos de las mejoras.
+    this.progression.applyTo(this.combat, this.player);
+    if (this.progression.hasPending() && !this.progression.isOffering()) this.progression.beginOffer();
+    this._notifyOffer();
+    return true;
+  };
+
+  /** Abre una oferta de cartas si hay una subida de nivel pendiente y se puede jugar. */
+  RunScene.prototype._checkLevelUpOffer = function () {
+    if (this.finished || this.combat.isDead()) return false;
+    if (this.progression.isOffering() || !this.progression.hasPending()) return false;
+    if (!this.progression.beginOffer()) return false;
+    this._notifyOffer();
+    return true;
   };
 
   RunScene.prototype.exit = function () {};
@@ -197,6 +245,12 @@
         cy = e.y;
         this.effects.spawnDeath(e.x, e.y, e.cfg.palette);
         this.stats.kills++;
+        // XP por demonio derrotado (dato en progressionConfig.enemyXp).
+        var xpGain = this.progression.xpForEnemy(e.type);
+        if (xpGain > 0) {
+          this.progression.addXp(xpGain);
+          this.stats.xpEarned += xpGain;
+        }
       }
     }
     if (died) {
@@ -228,8 +282,12 @@
         damageTaken: Math.round(this.stats.damageTaken),
         parries: this.stats.parries,
         maxCombo: this.stats.maxCombo,
-        kills: this.stats.kills
+        kills: this.stats.kills,
+        xpEarned: Math.round(this.stats.xpEarned)
       },
+      level: this.progression.level,
+      xpEarned: Math.round(this.progression.totalXp),
+      upgrades: this.progression.getPickedSummary(),
       wavesCleared: outcome === 'victory' ? total : this.waveIndex,
       wavesTotal: total,
       waveReached: Math.min(total, this.waveIndex + 1)
@@ -246,6 +304,18 @@
     if (this.waveState === 'done') {
       this.effects.update(dtMs);
       return;
+    }
+
+    // Elección de carta: el mundo se congela (no corre el tiempo ni los enemigos) hasta elegir.
+    // Si el jugador ha muerto mientras elegía (no pasa en juego normal), se cierra la oferta y
+    // sigue el flujo de derrota sin romperse.
+    if (this.progression.isOffering()) {
+      if (!this.combat.isDead()) {
+        this.camera.follow(this.player.x, this.player.y, dt);
+        return;
+      }
+      this.progression.cancelOffer();
+      this._notifyOffer();
     }
 
     // Pausa breve al matar: el mundo se congela (jugador y enemigos), pero el feedback sigue.
@@ -403,8 +473,9 @@
         } else {
           this.waveState = 'break';
           this.breakTimer = sc.waveBreakMs || 0;
-          // Respiro entre oleadas: recupera un poco de vida.
-          this.combat.heal(sc.waveClearHeal || 0);
+          // Respiro entre oleadas: recupera vida (base de sesión + mejoras 'Segundo aliento').
+          var healAmount = (this.progression.modifiers && this.progression.modifiers.waveHeal !== undefined) ? this.progression.modifiers.waveHeal : (sc.waveClearHeal || 0);
+          this.combat.heal(healAmount);
           this.banner = { text: '¡OLEADA DESPEJADA!', msLeft: sc.waveBreakMs || 0, lifeMs: sc.waveBreakMs || 0 };
         }
       }
@@ -421,6 +492,10 @@
       this.finishTimer -= dtMs;
       if (this.finishTimer <= 0) this._finish('victory');
     }
+
+    // Subida de nivel: abrir la oferta de 3 cartas al final del frame (si no hemos terminado
+    // ni muerto). Mientras hay oferta, los updates siguientes quedan congelados al principio.
+    if (!this.finished && !this.combat.isDead()) this._checkLevelUpOffer();
   };
 
   /** Enemigo más cercano que esté vivo (para el HUD). */
