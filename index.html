@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b0a12">
+  <meta name="description" content="Demon Slayer: Infinite Nightfall. Fan game no comercial de acción 2D con supervivencia infinita.">
+  <title>Demon Slayer: Infinite Nightfall</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="game-canvas" width="384" height="216" aria-label="Vista del juego"></canvas>
+
+      <div id="ui">
+        <section id="screen-menu" class="screen" aria-label="Menú principal">
+          <div class="panel menu-panel">
+            <p class="kicker">Fan game no comercial</p>
+            <h1 class="title">DEMON SLAYER<span>Infinite Nightfall</span></h1>
+            <p class="tagline">Una noche interminable. Un filo. Sin rendirse.</p>
+            <div class="menu-actions">
+              <button id="btn-start" class="btn btn-primary" type="button">Entrar a la arena</button>
+              <button id="btn-controls" class="btn" type="button" aria-expanded="false" aria-controls="controls-panel">Controles</button>
+            </div>
+            <div id="controls-panel" class="controls-panel" hidden>
+              <table class="controls-table">
+                <thead><tr><th>Acción</th><th>Teclado</th></tr></thead>
+                <tbody>
+                  <tr><td>Mover</td><td>WASD / flechas</td></tr>
+                  <tr><td>Ataque ligero</td><td>J / clic izquierdo</td></tr>
+                  <tr><td>Ataque pesado</td><td>K</td></tr>
+                  <tr><td>Habilidad 1 / 2</td><td>U / I</td></tr>
+                  <tr><td>Esquiva</td><td>Espacio</td></tr>
+                  <tr><td>Guardia / parry</td><td>L / Shift</td></tr>
+                  <tr><td>Ultimate</td><td>O</td></tr>
+                  <tr><td>Interactuar</td><td>E</td></tr>
+                  <tr><td>Pausa</td><td>Esc / P</td></tr>
+                </tbody>
+              </table>
+              <p class="note">Mover funciona con teclado o con el joystick táctil (en pantallas táctiles). Pausa: Esc, P o el botón II. Los botones A, PES, H1, H2, ESQ, GRD y ULT ya registran la pulsación, pero su efecto en el juego llega en los días 5 y 6.</p>
+            </div>
+            <p class="version" id="version-label">v0.1.0</p>
+          </div>
+        </section>
+
+        <div id="hud" class="hud" hidden>
+          <div class="hud-left">
+            <span class="hud-chip" id="hud-scene">Arena de prueba</span>
+          </div>
+          <div class="hud-right">
+            <span class="hud-chip" id="hud-fps">-- FPS</span>
+            <button id="btn-pause" class="btn btn-icon" type="button" aria-label="Pausa">II</button>
+          </div>
+        </div>
+
+        <div id="touch-controls" class="touch-ui" aria-hidden="true">
+          <div id="touch-zone" class="touch-zone" aria-label="Zona del joystick"></div>
+          <div id="touch-joy-base" class="touch-joy-base"><div id="touch-joy-knob" class="touch-joy-knob"></div></div>
+          <div id="touch-buttons" class="touch-buttons"></div>
+        </div>
+
+        <section id="screen-pause" class="screen screen-dim" aria-label="Pausa" hidden>
+          <div class="panel pause-panel">
+            <h2 class="panel-title">PAUSA</h2>
+            <p class="note">La acción está detenida.</p>
+            <div class="menu-actions">
+              <button id="btn-resume" class="btn btn-primary" type="button">Continuar</button>
+              <button id="btn-quit" class="btn" type="button">Volver al menú</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/data/config.js"></script>
+  <script src="src/data/touchConfig.js"></script>
+  <script src="src/core/Viewport.js"></script>
+  <script src="src/core/GameLoop.js"></script>
+  <script src="src/core/InputManager.js"></script>
+  <script src="src/core/Camera.js"></script>
+  <script src="src/core/AssetLoader.js"></script>
+  <script src="src/core/SceneManager.js"></script>
+  <script src="src/entities/Player.js"></script>
+  <script src="src/scenes/MenuScene.js"></script>
+  <script src="src/scenes/ArenaScene.js"></script>
+  <script src="src/ui/Screens.js"></script>
+  <script src="src/ui/TouchControls.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
