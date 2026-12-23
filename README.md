@@ -3,9 +3,12 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v0.2.0 (día 4 — esqueleto jugable)**. Incluye menú, arena de prueba, jugador con
-movimiento y colisión, cámara, pausa, contador de FPS y controles táctiles. **Todavía no hay
-combate**: los botones de ataque y habilidades registran la pulsación, pero aún no golpean.
+Versión: **v0.4.0 (día 6 — defensa y combo)**. Incluye menú, arena de prueba, jugador con
+movimiento y colisión, cámara, pausa, contador de FPS, controles táctiles, **ataque ligero
+encadenado de 3 golpes**, **ataque pesado**, **esquiva con invulnerabilidad**, **guardia con
+resistencia**, **parry** (aturde al maniquí), **contador de combo** y un **maniquí de entrenamiento**
+con barra de vida que avisa antes de golpear y renace al morir. Los botones H1, H2 y ULT aún
+registran la pulsación sin efecto (llegan en el día 17).
 
 ## Cómo se juega
 
@@ -27,10 +30,20 @@ combate**: los botones de ataque y habilidades registran la pulsación, pero aú
 | Ultimate | O | Botón ULT |
 | Interactuar | E | (pendiente) |
 | Pausa | Esc / P | Botón II de arriba a la derecha |
+| Hitboxes de depuración | H / F1 | — |
 
-Hoy funcionan **mover** y **pausa**. El resto de botones se ven y registran la pulsación, pero su
-efecto en el juego llega en los próximos días. Los controles táctiles solo aparecen en pantallas
-táctiles, y solo dentro de la arena.
+Hoy funcionan **mover**, **atacar** (J, clic izquierdo o botón A; pulsa otra vez dentro de la
+ventana para encadenar el segundo y el tercer golpe), **ataque pesado** (K o botón PES),
+**esquiva** (Espacio o botón ESQ; invulnerable durante la mayor parte del desplazamiento),
+**guardia** (mantén L, Shift o el botón GRD; reduce el daño y gasta una resistencia que se
+recupera; si se agota, la guardia se rompe y quedas aturdido un momento) y **parry** (pulsa la
+guardia justo antes de que te golpee el maniquí: anula el daño y lo aturde). Un parry fallido
+(soltar la guardia demasiado pronto) deja una recuperación más larga. El maniquí avisa con un
+arco antes de golpear y no puede matarte (te deja siempre a 1 de vida como mínimo). El
+**contador de combo** sube con cada golpe que impacta y vuelve a 0 tras 1,8 s sin impactar.
+También funcionan **pausar** (Esc, P o botón II) y el **modo debug** de hitboxes (H o F1). Los
+botones H1, H2 y ULT se ven y registran la pulsación, pero su efecto llega más adelante. Los
+controles táctiles solo aparecen en pantallas táctiles, y solo dentro de la arena.
 
 ## Créditos y licencia
 

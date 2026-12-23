@@ -3,7 +3,7 @@
   'use strict';
   var DS = root.DS || (root.DS = {});
 
-  DS.VERSION = '0.2.0';
+  DS.VERSION = '0.4.0';
 
   DS.CONFIG = {
     logicalWidth: 384,
@@ -40,7 +40,8 @@
       guard: ['KeyL', 'ShiftLeft', 'ShiftRight'],
       ultimate: ['KeyO'],
       interact: ['KeyE'],
-      pause: ['Escape', 'KeyP']
+      pause: ['Escape', 'KeyP'],
+      debug: ['KeyH', 'F1']
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

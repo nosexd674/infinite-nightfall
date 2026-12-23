@@ -117,6 +117,11 @@
     this.virtualPressed.add(action);
   };
 
+  /** Pulsación de una sola vez que no queda "mantenida" (p. ej. clic izquierdo). */
+  InputManager.prototype.tapAction = function (action) {
+    this.virtualPressed.add(action);
+  };
+
   InputManager.prototype.releaseVirtual = function (action) {
     this.virtualDown.delete(action);
   };

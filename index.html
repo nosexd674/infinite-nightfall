@@ -37,9 +37,10 @@
                   <tr><td>Ultimate</td><td>O</td></tr>
                   <tr><td>Interactuar</td><td>E</td></tr>
                   <tr><td>Pausa</td><td>Esc / P</td></tr>
+                  <tr><td>Hitboxes de depuración</td><td>H / F1</td></tr>
                 </tbody>
               </table>
-              <p class="note">Mover funciona con teclado o con el joystick táctil (en pantallas táctiles). Pausa: Esc, P o el botón II. Los botones A, PES, H1, H2, ESQ, GRD y ULT ya registran la pulsación, pero su efecto en el juego llega en los días 5 y 6.</p>
+              <p class="note">Mover: WASD/flechas o joystick táctil. Ataque ligero: J, clic izquierdo o botón A (cadena de 3 golpes). Ataque pesado: K o botón PES. Esquiva: Espacio o botón ESQ (invulnerable al inicio). Guardia: mantener L, Shift o botón GRD; pulsa justo antes del golpe para hacer parry y aturdir al maniquí. El maniquí avisa antes de golpear. Pausa: Esc, P o el botón II. Depuración de hitboxes: H o F1. Los botones H1, H2 y ULT aún no tienen efecto.</p>
             </div>
             <p class="version" id="version-label">v0.1.0</p>
           </div>
@@ -48,7 +49,18 @@
         <div id="hud" class="hud" hidden>
           <div class="hud-left">
             <span class="hud-chip" id="hud-scene">Arena de prueba</span>
+            <div id="hud-player" class="hud-player" aria-label="Vida y resistencia del jugador">
+              <div class="hud-bar" title="Vida (el maniquí de práctica no puede matarte)"><div id="hud-player-hp-fill" class="hud-player-hp-fill"></div></div>
+              <div class="hud-bar" title="Resistencia de guardia"><div id="hud-player-stamina-fill" class="hud-player-stamina-fill"></div></div>
+            </div>
           </div>
+          <div id="hud-dummy" class="hud-dummy" aria-label="Vida del maniquí">
+            <span class="hud-dummy-name">MANIQUÍ</span>
+            <div class="hud-dummy-bar"><div id="hud-dummy-fill" class="hud-dummy-fill"></div></div>
+            <span id="hud-dummy-text" class="hud-dummy-text">40/40</span>
+            <span id="hud-parry" class="hud-parry is-zero" aria-label="Parries acertados">PARRY 0</span>
+          </div>
+          <span id="hud-combo" class="hud-combo" aria-label="Combo">COMBO 0</span>
           <div class="hud-right">
             <span class="hud-chip" id="hud-fps">-- FPS</span>
             <button id="btn-pause" class="btn btn-icon" type="button" aria-label="Pausa">II</button>
@@ -77,6 +89,7 @@
 
   <script src="src/data/config.js"></script>
   <script src="src/data/touchConfig.js"></script>
+  <script src="src/data/combatConfig.js"></script>
   <script src="src/core/Viewport.js"></script>
   <script src="src/core/GameLoop.js"></script>
   <script src="src/core/InputManager.js"></script>
@@ -84,6 +97,8 @@
   <script src="src/core/AssetLoader.js"></script>
   <script src="src/core/SceneManager.js"></script>
   <script src="src/entities/Player.js"></script>
+  <script src="src/entities/TrainingDummy.js"></script>
+  <script src="src/systems/CombatSystem.js"></script>
   <script src="src/scenes/MenuScene.js"></script>
   <script src="src/scenes/ArenaScene.js"></script>
   <script src="src/ui/Screens.js"></script>

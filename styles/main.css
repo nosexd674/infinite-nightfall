@@ -225,7 +225,139 @@ html, body {
   gap: 6px;
 }
 
+.hud-left {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
 .hud-right { pointer-events: auto; }
+
+/* Panel del jugador: vida y resistencia de guardia */
+.hud-player {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 5px;
+  background: rgba(11, 10, 18, 0.78);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.hud-bar {
+  width: 70px;
+  height: 6px;
+  background: #2a2438;
+  border: 1px solid #57457a;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.hud-player-hp-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #2f9a72, #7dffb0);
+}
+
+.hud-player-stamina-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--water);
+}
+
+.hud-player.is-guard { border-color: #57b7e8; }
+.hud-player.is-guard .hud-player-stamina-fill { background: #9fe3ff; }
+.hud-player.is-stunned { border-color: var(--crimson); }
+.hud-player.is-stunned .hud-bar { border-color: var(--crimson); }
+
+/* Contador de parries dentro del panel del maniquí */
+.hud-parry {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.hud-parry.is-zero { color: var(--text-dim); }
+
+/* Contador de combo, debajo del panel del maniquí */
+.hud-combo {
+  position: absolute;
+  left: 50%;
+  top: 34px;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  background: rgba(11, 10, 18, 0.78);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  opacity: 0.5;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.hud-combo.is-hot {
+  opacity: 1;
+  color: #fff0b8;
+  border-color: var(--gold);
+}
+
+.hud-dummy.is-stunned { border-color: var(--gold); }
+.hud-dummy.is-stunned .hud-dummy-text { color: var(--gold); }
+
+.hud-dummy {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  background: rgba(11, 10, 18, 0.78);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.hud-dummy-name {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.hud-dummy-bar {
+  width: 72px;
+  height: 7px;
+  background: #2a2438;
+  border: 1px solid #57457a;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.hud-dummy-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #d1344a, #f0c35a);
+}
+
+.hud-dummy-text {
+  min-width: 54px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: left;
+}
+
+.hud-dummy.is-down .hud-dummy-fill { width: 0 !important; background: #57457a; }
+.hud-dummy.is-down .hud-dummy-text { color: var(--text-dim); }
+.hud-dummy.is-stunned .hud-dummy-fill { background: linear-gradient(90deg, #f0c35a, #ffe9a8); }
 
 .hud-chip {
   display: inline-block;

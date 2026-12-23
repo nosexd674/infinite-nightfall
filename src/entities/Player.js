@@ -46,6 +46,18 @@
     return { x: this.x - this.halfW, y: this.y - this.halfH, w: this.halfW * 2, h: this.halfH * 2 };
   };
 
+  /** Orientación cardinal a partir de una dirección (manda el eje dominante). */
+  Player.prototype.face = function (dx, dy) {
+    if (!dx && !dy) return;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      this.facing = dx > 0 ? 'right' : 'left';
+      this.facingVector = { x: dx > 0 ? 1 : -1, y: 0 };
+    } else {
+      this.facing = dy > 0 ? 'down' : 'up';
+      this.facingVector = { x: 0, y: dy > 0 ? 1 : -1 };
+    }
+  };
+
   Player.prototype.getSpeed = function () {
     return Math.sqrt(this.vx * this.vx + this.vy * this.vy);
   };
@@ -54,36 +66,38 @@
    * Avanza la simulación un paso fijo.
    * moveX/moveY: vector de intención (se normaliza si supera longitud 1).
    * arena: { width, height, wall } con los muros en el borde.
+   * lockFacing: true = no cambiar de orientación (atacando o esquivando).
+   * dash: si se pasa { x, y } (px/s), el jugador se mueve a esa velocidad fija sin inercia
+   *       (lo usa la esquiva).
    */
-  Player.prototype.update = function (dt, moveX, moveY, arena) {
+  Player.prototype.update = function (dt, moveX, moveY, arena, lockFacing, dash) {
     if (!arena) arena = (DS.CONFIG && DS.CONFIG.arena) || { width: 768, height: 432, wall: 12 };
     moveX = moveX || 0;
     moveY = moveY || 0;
-    var len = Math.sqrt(moveX * moveX + moveY * moveY);
-    var hasInput = len > 0.001;
-    if (len > 1) {
-      moveX /= len;
-      moveY /= len;
-    }
 
-    // Aceleración hacia la velocidad objetivo; frenado cuando no hay intención.
-    var targetVx = hasInput ? moveX * this.maxSpeed : 0;
-    var targetVy = hasInput ? moveY * this.maxSpeed : 0;
-    var rate = (hasInput ? this.accel : this.decel) * dt;
-    this.vx = approach(this.vx, targetVx, rate);
-    this.vy = approach(this.vy, targetVy, rate);
-    if (Math.abs(this.vx) < 0.001) this.vx = 0;
-    if (Math.abs(this.vy) < 0.001) this.vy = 0;
-
-    // Orientación: manda el eje dominante de la intención.
-    if (hasInput) {
-      if (Math.abs(moveX) >= Math.abs(moveY)) {
-        this.facing = moveX > 0 ? 'right' : 'left';
-        this.facingVector = { x: moveX > 0 ? 1 : -1, y: 0 };
-      } else {
-        this.facing = moveY > 0 ? 'down' : 'up';
-        this.facingVector = { x: 0, y: moveY > 0 ? 1 : -1 };
+    if (dash) {
+      // Esquiva: velocidad fija en la dirección del desplazamiento, sin aceleración.
+      this.vx = dash.x || 0;
+      this.vy = dash.y || 0;
+    } else {
+      var len = Math.sqrt(moveX * moveX + moveY * moveY);
+      var hasInput = len > 0.001;
+      if (len > 1) {
+        moveX /= len;
+        moveY /= len;
       }
+
+      // Aceleración hacia la velocidad objetivo; frenado cuando no hay intención.
+      var targetVx = hasInput ? moveX * this.maxSpeed : 0;
+      var targetVy = hasInput ? moveY * this.maxSpeed : 0;
+      var rate = (hasInput ? this.accel : this.decel) * dt;
+      this.vx = approach(this.vx, targetVx, rate);
+      this.vy = approach(this.vy, targetVy, rate);
+      if (Math.abs(this.vx) < 0.001) this.vx = 0;
+      if (Math.abs(this.vy) < 0.001) this.vy = 0;
+
+      // Orientación: manda el eje dominante de la intención (se bloquea mientras ataca o esquiva).
+      if (hasInput && !lockFacing) this.face(moveX, moveY);
     }
 
     // Integración y colisión con los muros, eje por eje:

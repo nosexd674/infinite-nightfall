@@ -57,6 +57,7 @@
         handleGlobalInput();
         scenes.render(ctx, alpha);
         updateHud();
+        updateArenaHud();
         input.clearPressed();
       }
     });
@@ -71,6 +72,7 @@
     function setPaused(paused) {
       app.paused = !!paused;
       loop.setPaused(app.paused);
+      if (app.paused) arenaScene.cancelActions(); // sin ataques a medias al pausar o perder foco
       input.clear(); // suelta teclas, joystick y botones táctiles
       syncOverlays();
     }
@@ -100,6 +102,25 @@
       if (!input.consumePressed('pause')) return;
       if (app.mode === 'arena') setPaused(!app.paused);
     }
+
+    function updateArenaHud() {
+      if (app.mode !== 'arena') return;
+      var d = arenaScene.dummy;
+      var c = arenaScene.combat;
+      DS.Screens.setDummyHp(d.hp, d.maxHp, d.alive, d.isStunned());
+      DS.Screens.setPlayerStatus(c.hp, c.maxHp, c.stamina, c.maxStamina, c.getState());
+      DS.Screens.setCombo(c.combo);
+      DS.Screens.setParry(c.parryCount);
+    }
+
+    // Clic izquierdo sobre el lienzo = ataque ligero (como J o el botón A táctil).
+    canvas.addEventListener('pointerdown', function (event) {
+      var isMouse = event.pointerType === 'mouse' || event.pointerType === undefined;
+      if (!isMouse || event.button !== 0) return;
+      if (app.mode !== 'arena' || app.paused) return;
+      if (typeof event.preventDefault === 'function') event.preventDefault();
+      input.tapAction('attackLight');
+    });
 
     var hudTimer = 0;
     var lastHud = 0;

@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-23 (v0.1.0, día 1)
+Actualizado: 2026-12-23 (v0.4.0, día 6)
 
 ## Assets
 
@@ -10,9 +10,14 @@ Actualizado: 2026-12-23 (v0.1.0, día 1)
 
 No hay ningún asset externo en el proyecto. Los gráficos actuales son procedurales (Canvas 2D) y
 viven en el código: `src/scenes/MenuScene.js` (cielo, estrellas, luna, montañas, árboles),
-`src/scenes/ArenaScene.js` (suelo y muros) y `src/entities/Player.js` (personaje provisional
-dibujado con rectángulos: haori verde, pelo oscuro y ojos según la orientación). Originales, sin
-referencia a ningún fotograma del anime.
+`src/scenes/ArenaScene.js` (suelo, muros, corte de espada en arco, números de daño y cajas de
+depuración), `src/entities/Player.js` (personaje provisional dibujado con rectángulos: haori verde,
+pelo oscuro y ojos según la orientación) y `src/entities/TrainingDummy.js` (maniquí provisional de
+rectángulos: cuerpo claro, soporte oscuro y cabeza con cinta; parpadea en blanco al recibir, dibuja
+el arco de aviso y las estrellas de aturdimiento). Los efectos de defensa (escudo de guardia,
+estela de la esquiva, estrellas de aturdimiento del jugador y avisos flotantes) también son
+primitivas de Canvas en `src/scenes/ArenaScene.js`. Originales, sin referencia a ningún fotograma
+del anime.
 
 ## Reglas de licencia
 
