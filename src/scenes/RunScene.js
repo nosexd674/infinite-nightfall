@@ -245,12 +245,18 @@
         cy = e.y;
         this.effects.spawnDeath(e.x, e.y, e.cfg.palette);
         this.stats.kills++;
-        // XP por demonio derrotado (dato en progressionConfig.enemyXp).
-        var xpGain = this.progression.xpForEnemy(e.type);
+        // XP por demonio derrotado (dato en progressionConfig.enemyXp) con la mejora 'Ojo experto'
+        // y las sinergias que multiplican xpMul. El modificador lo calcula Progression.
+        var mods = this.progression.modifiers || this.progression.getModifiers();
+        var baseXp = this.progression.xpForEnemy(e.type);
+        var xpMul = mods.xpMul > 0 ? mods.xpMul : 1;
+        var xpGain = baseXp > 0 ? Math.max(1, Math.round(baseXp * xpMul)) : 0;
         if (xpGain > 0) {
           this.progression.addXp(xpGain);
           this.stats.xpEarned += xpGain;
         }
+        // Curación al matar ('Sed de sangre' y sinergias): solo si el jugador sigue vivo.
+        if (mods.killHeal > 0 && !this.combat.isDead()) this.combat.heal(mods.killHeal);
       }
     }
     if (died) {
@@ -288,6 +294,7 @@
       level: this.progression.level,
       xpEarned: Math.round(this.progression.totalXp),
       upgrades: this.progression.getPickedSummary(),
+      synergies: this.progression.getActiveSynergies().map(function (s) { return { id: s.id, name: s.name, desc: s.desc }; }),
       wavesCleared: outcome === 'victory' ? total : this.waveIndex,
       wavesTotal: total,
       waveReached: Math.min(total, this.waveIndex + 1)

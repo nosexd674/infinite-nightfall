@@ -3,23 +3,24 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v0.6.0 (día 8 — XP, nivel y tres cartas de mejora)**. Incluye menú, **partida
+Versión: **v0.7.0 (día 9 — 20 ventajas y sinergias)**. Incluye menú, **partida
 completa de tres oleadas** con enemigos reales (acechadores y brutos), introducción breve,
 **experiencia y nivel**: cada demonio derrotado da XP (acechador 14, bruto 26), el HUD muestra el
 nivel y la barra de XP, y al subir de nivel la acción se pausa y se elige **una de tres cartas de
-mejora válidas y distintas** (con 1, 2 o 3, con el ratón o tocando la carta). Hay 8 mejoras
-—Filo afilado, Ritmo cortante, Golpe de montaña, Pulmón de acero, Paso ligero, Guardia firme,
-Contraataque y Segundo aliento—, cada una con un efecto real (daño, velocidad de ataque, alcance
-del pesado, vida máxima, velocidad de movimiento, resistencia de guardia, aturdimiento del parry
-y curación por oleada). La pantalla de resultado muestra nivel alcanzado y mejoras elegidas,
-además de tiempo, golpes, daño recibido, parrys, combo máximo, demonios y XP; la pantalla de
-derrota mantiene el reintento inmediato. Se conserva el **modo entrenamiento** con el maniquí de
-siempre (que no puede matar), el jugador con movimiento, colisión, cámara, pausa, FPS y controles
-táctiles; **ataque ligero encadenado de 3 golpes**, **ataque pesado**, **esquiva con
-invulnerabilidad**, **guardia con resistencia**, **parry** (aturde al enemigo) y **contador de
-combo**. Efectos provisionales: estela de la katana, onda de agua en el tercer golpe ligero,
-estallido de fuego en el pesado, partículas y pausa breve al derrotar a un demonio. Los botones
-H1, H2 y ULT aún registran la pulsación sin efecto (llegan en el día 17).
+mejora válidas y distintas** (con 1, 2 o 3, con el ratón o tocando la carta). Hay **20 mejoras**
+(daño, velocidad de ataque, alcance, área, vida, curación por oleada y al matar, defensa,
+guardia, parry, esquiva, movimiento, XP, suerte de cartas, daño a aturdidos, contragolpe y una de
+riesgo) y **6 sinergias**: si se tienen dos mejoras concretas, se suma un bonus extra y la carta
+que la activa lo anuncia («Sinergia: …»). La pantalla de resultado muestra nivel alcanzado, XP,
+mejoras elegidas y **sinergias activas**, además de tiempo, golpes, daño recibido, parrys, combo
+máximo y demonios; la pantalla de derrota mantiene el reintento inmediato. Se conserva el **modo
+entrenamiento** con el maniquí de siempre (que no puede matar), el jugador con movimiento,
+colisión, cámara, pausa, FPS y controles táctiles; **ataque ligero encadenado de 3 golpes**,
+**ataque pesado**, **esquiva con invulnerabilidad**, **guardia con resistencia**, **parry**
+(aturde al enemigo) y **contador de combo**. Efectos provisionales: estela de la katana, onda de
+agua en el tercer golpe ligero, estallido de fuego en el pesado, partículas y pausa breve al
+derrotar a un demonio. Los botones H1, H2 y ULT aún registran la pulsación sin efecto (llegan en
+el día 17).
 
 ## Cómo se juega
 
@@ -38,10 +39,12 @@ H1, H2 y ULT aún registran la pulsación sin efecto (llegan en el día 17).
 3. Cada demonio derrotado da **XP** (acechador 14, bruto 26). Al **subir de nivel** la partida se
    pausa y aparecen **tres cartas**: elige una con **1, 2 o 3**, con el ratón o tocándola. La
    mejora se aplica al instante y la partida sigue. Con los 14 demonios se llega al nivel 5 y se
-   eligen 4 mejoras. El nivel y la barra de XP se ven arriba a la izquierda.
-4. Al caer el último demonio: **resultado** con nivel alcanzado, XP, mejoras elegidas, tiempo,
-   golpes, daño recibido, parrys, combo máximo y demonios derrotados → **Jugar de nuevo** o
-   **Volver al menú**.
+   eligen 4 mejoras. El nivel y la barra de XP se ven arriba a la izquierda. Las 20 mejoras y las
+   6 sinergias están en `src/data/progressionConfig.js`; la carta que activa una sinergia muestra
+   «Sinergia: …» debajo de la descripción.
+4. Al caer el último demonio: **resultado** con nivel alcanzado, XP, mejoras elegidas, sinergias
+   activas, tiempo, golpes, daño recibido, parrys, combo máximo y demonios derrotados →
+   **Jugar de nuevo** o **Volver al menú**.
 5. Si te quedas sin vida: **HAS CAÍDO** → **Reintentar** al instante o **Volver al menú**.
 
 En la partida **puedes morir**; en el entrenamiento no.

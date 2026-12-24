@@ -64,11 +64,20 @@
     this.baseMaxStamina = st.max || 60;
     this.maxStamina = this.baseMaxStamina;
     this.stamina = this.maxStamina;
-    // Modificadores de mejoras (día 8): los escribe Progression.applyTo(); en reposo son neutros.
+    // Modificadores de mejoras y sinergias (días 8-9): los escribe Progression.applyTo(); en reposo son neutros.
     this.damageMul = 1;           // multiplica el daño de los golpes del jugador
     this.attackSpeedMul = 1;      // multiplica la velocidad de las fases de ataque
     this.heavyReachMul = 1;       // multiplica el alcance del ataque pesado
+    this.lightReachMul = 1;       // multiplica el alcance de los ataques ligeros
+    this.areaMul = 1;             // multiplica el ancho (área) de las hitboxes de ataque
     this.parryStunAdd = 0;        // ms extra de aturdimiento al atacar con parry
+    this.parryWindowAdd = 0;      // ms extra en la ventana de parry al pulsar guardia
+    this.parryCounterMul = 1;     // multiplicador del primer golpe tras un parry
+    this.blockCostMul = 1;        // multiplica la resistencia gastada al bloquear
+    this.stunnedDamageMul = 1;    // multiplica el daño a objetivos aturdidos
+    this.damageTakenMul = 1;      // multiplica el daño recibido por el propietario
+    this.dodgeCooldownMul = 1;    // multiplica el enfriamiento de la esquiva
+    this.parryEmpowered = false;  // true = el siguiente golpe que acierte lleva el contragolpe
     this.staminaRegenDelayLeft = 0;
     this.dodgeT = 0;
     this.dodgeDir = { x: 0, y: 1 };
@@ -271,7 +280,8 @@
     this.hitTargets = new Set();
     this.guardHeld = false;
     this.parryWindowLeft = 0;
-    this.dodgeCooldownLeft = d.cooldownMs || 0;
+    this.parryEmpowered = false;
+    this.dodgeCooldownLeft = (d.cooldownMs || 0) * (this.dodgeCooldownMul > 0 ? this.dodgeCooldownMul : 1);
     if (this.owner && typeof this.owner.face === 'function') this.owner.face(dx, dy);
     return true;
   };
@@ -314,13 +324,16 @@
     if (!pressed || this.state !== 'idle') return;
     this.state = 'guard';
     this.guardHeld = true;
-    this.parryWindowLeft = p.windowMs || 0;
+    this.parryWindowLeft = (p.windowMs || 0) + (this.parryWindowAdd > 0 ? this.parryWindowAdd : 0);
   };
 
   // --- Daño recibido por el propietario ---
 
   CombatSystem.prototype._applyPlayerDamage = function (amount) {
     if (!(amount > 0)) return 0;
+    // Daño recibido: Piel de hierro (-), Furia ciega (+) y Muro de acero (-) lo multiplican.
+    var taken = this.damageTakenMul > 0 ? this.damageTakenMul : 1;
+    if (taken !== 1) amount = Math.max(1, Math.round(amount * taken));
     var def = this.cfg.defense || {};
     var minHp = this.lethal ? 0 : (def.minHp !== undefined ? def.minHp : 0);
     var before = this.hp;
@@ -388,12 +401,15 @@
         out.result = 'parried';
         this._setFeedback('¡PARRY!', 'parry');
         if (source && typeof source.stun === 'function') source.stun((p.stunMs || 0) + this.parryStunAdd);
+        // Contragolpe: el primer golpe que acierte después de este parry hace más daño.
+        if (this.parryCounterMul > 1) this.parryEmpowered = true;
         return out;
       }
       var reduction = g.damageReduction || 0;
       var blocked = dmg > 0 ? Math.max(1, Math.round(dmg * (1 - reduction))) : 0;
       var st = def.stamina || {};
-      this.stamina = Math.max(0, this.stamina - (st.blockCost || 0));
+      var costMul = this.blockCostMul > 0 ? this.blockCostMul : 1;
+      this.stamina = Math.max(0, this.stamina - (st.blockCost || 0) * costMul);
       this.staminaRegenDelayLeft = st.regenDelayMs || 0;
       out.damage = this._applyPlayerDamage(blocked);
       out.hp = this.hp;
@@ -432,6 +448,7 @@
     this.dodgeT = 0;
     this.guardHeld = false;
     this.parryWindowLeft = 0;
+    this.parryEmpowered = false;
     this.stunMsLeft = 0;
     this.recoveryMsLeft = 0;
     this.feedback = null;
@@ -445,18 +462,25 @@
     }
   };
 
-  /** Alcance efectivo de un golpe: el del ataque, con el multiplicador del pesado si toca. */
+  /** Alcance efectivo de un golpe: el del ataque, con el multiplicador del pesado o del ligero. */
   CombatSystem.prototype.getEffectiveReach = function (def, heavy) {
     if (!def) return 0;
     var isHeavy = heavy !== undefined ? heavy : this.heavy;
-    var mul = isHeavy ? this.heavyReachMul : 1;
+    var mul = isHeavy ? this.heavyReachMul : this.lightReachMul;
     return def.reach * (mul > 0 ? mul : 1);
+  };
+
+  /** Ancho (área) efectivo de un golpe: el del ataque multiplicado por areaMul (Tajo amplio). */
+  CombatSystem.prototype.getEffectiveWidth = function (def) {
+    if (!def) return 0;
+    var mul = this.areaMul > 0 ? this.areaMul : 1;
+    return def.width * mul;
   };
 
   /** Hitbox del golpe actual (misma durante todo el ataque; solo hace daño en fase activa). */
   CombatSystem.prototype.getHitbox = function () {
     if (!this.attack || !this.owner) return null;
-    return computeHitbox(this.owner.x, this.owner.y, this.facing, { reach: this.getEffectiveReach(this.attack), width: this.attack.width });
+    return computeHitbox(this.owner.x, this.owner.y, this.facing, { reach: this.getEffectiveReach(this.attack), width: this.getEffectiveWidth(this.attack) });
   };
 
   /** Temporizadores que no dependen del ataque (enfriamiento, parry, resistencia, combo). */
@@ -567,7 +591,7 @@
   };
 
   CombatSystem.prototype._applyHits = function (def, targets) {
-    var box = computeHitbox(this.owner.x, this.owner.y, this.facing, { reach: this.getEffectiveReach(def), width: def.width });
+    var box = computeHitbox(this.owner.x, this.owner.y, this.facing, { reach: this.getEffectiveReach(def), width: this.getEffectiveWidth(def) });
     var dmg = Math.max(1, Math.round(def.damage * (this.damageMul > 0 ? this.damageMul : 1)));
     var comboWindow = (this.cfg.combo && this.cfg.combo.windowMs) || 0;
     for (var i = 0; i < targets.length; i++) {
@@ -586,11 +610,23 @@
         knockback: def.knockback || 0,
         hitstop: def.hitstop || 0
       };
-      var dealt = dmg;
+      // Daño situacional: Cazador de estrellas (objetivo aturdido), Contragolpe (primer golpe
+      // tras un parry) y sinergias. Se redondea y nunca baja de 1.
+      var hitDmg = dmg;
+      if (target.state === 'stunned' && this.stunnedDamageMul > 1) {
+        hitDmg = Math.max(1, Math.round(hitDmg * this.stunnedDamageMul));
+      }
+      var usedCounter = false;
+      if (this.parryEmpowered && this.parryCounterMul > 1) {
+        hitDmg = Math.max(1, Math.round(hitDmg * this.parryCounterMul));
+        usedCounter = true;
+      }
+      var dealt = hitDmg;
       if (typeof target.takeDamage === 'function') {
-        var res = target.takeDamage(dmg, info);
+        var res = target.takeDamage(hitDmg, info);
         if (typeof res === 'number') dealt = res;
       }
+      if (usedCounter) this.parryEmpowered = false;
       this.totalHits++;
       if (dealt > 0) {
         this.combo++;

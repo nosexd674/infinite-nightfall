@@ -1,5 +1,6 @@
-/* Datos de progresión (día 8): curva de XP, XP por tipo de demonio y mejoras (cartas).
-   Todos los números viven aquí; el sistema (src/systems/Progression.js) solo los aplica. */
+/* Datos de progresión (días 8-9): curva de XP, XP por tipo de demonio, 20 mejoras (cartas) y
+   sinergias entre mejoras. Todos los números viven aquí; el sistema
+   (src/systems/Progression.js) solo los aplica. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -14,7 +15,7 @@
       growth: 1.32
     },
 
-    // XP que da cada demonio al ser derrotado.
+    // XP que da cada demonio al ser derrotado (antes de multiplicar por mejoras de XP).
     enemyXp: {
       stalker: 14,
       brute: 26
@@ -29,11 +30,13 @@
       ['Digit3', 'Numpad3']
     ],
 
-    // Mejoras: cada una tiene id, nombre, descripción corta, nivel máximo y UN efecto.
+    // Mejoras: cada una tiene id, nombre, descripción corta con su número, nivel máximo y su
+    // efecto (effect para uno solo, effects para varios).
     // effect.stat es el nombre del valor en los modificadores que calcula Progression.getModifiers():
     //   mul -> multiplica (por nivel acumulado); add -> suma (por nivel acumulado).
-    // Todos los efectos se aplican en un solo lugar: Progression.applyTo().
+    // Todos los efectos (mejoras y sinergias) se aplican en un solo lugar: Progression.applyTo().
     upgrades: [
+      // --- Catálogo del día 8 ---
       {
         id: 'filo_afilado',
         name: 'Filo afilado',
@@ -72,7 +75,7 @@
       {
         id: 'guardia_firme',
         name: 'Guardia firme',
-        desc: '+20 de resistencia de guardia máxima.',
+        desc: '+20 de resistencia de guardia máxima y rellena 20.',
         maxLevel: 2,
         effect: { stat: 'maxStamina', add: 20 }
       },
@@ -89,6 +92,143 @@
         desc: '+10 de vida al despejar cada oleada.',
         maxLevel: 2,
         effect: { stat: 'waveHeal', add: 10 }
+      },
+
+      // --- Catálogo nuevo del día 9 (12 mejoras más, 20 en total) ---
+      {
+        id: 'tajo_amplio',
+        name: 'Tajo amplio',
+        desc: '+20 % de ancho (área) en todos tus ataques.',
+        maxLevel: 2,
+        effect: { stat: 'areaMul', mul: 1.2 }
+      },
+      {
+        id: 'sed_sangre',
+        name: 'Sed de sangre',
+        desc: '+2 de vida por cada demonio derrotado.',
+        maxLevel: 3,
+        effect: { stat: 'killHeal', add: 2 }
+      },
+      {
+        id: 'piel_hierro',
+        name: 'Piel de hierro',
+        desc: '-10 % de daño recibido.',
+        maxLevel: 3,
+        effect: { stat: 'damageTakenMul', mul: 0.9 }
+      },
+      {
+        id: 'reflejo_dorado',
+        name: 'Reflejo dorado',
+        desc: '+30 ms a la ventana de parry.',
+        maxLevel: 2,
+        effect: { stat: 'parryWindowAdd', add: 30 }
+      },
+      {
+        id: 'viento_ligero',
+        name: 'Viento en los talones',
+        desc: '-15 % de enfriamiento de la esquiva.',
+        maxLevel: 2,
+        effect: { stat: 'dodgeCooldownMul', mul: 0.85 }
+      },
+      {
+        id: 'ojo_experto',
+        name: 'Ojo experto',
+        desc: '+20 % de XP ganada.',
+        maxLevel: 3,
+        effect: { stat: 'xpMul', mul: 1.2 }
+      },
+      {
+        id: 'dado_cargado',
+        name: 'Dado cargado',
+        desc: '+15 % de probabilidad de que la carta elegida suba 1 nivel extra.',
+        maxLevel: 3,
+        effect: { stat: 'luckChance', add: 0.15 }
+      },
+      {
+        id: 'cazador_estrellas',
+        name: 'Cazador de estrellas',
+        desc: '+25 % de daño a demonios aturdidos.',
+        maxLevel: 2,
+        effect: { stat: 'stunnedDamageMul', mul: 1.25 }
+      },
+      {
+        id: 'contragolpe',
+        name: 'Contragolpe',
+        desc: 'El primer golpe tras un parry hace +50 % de daño.',
+        maxLevel: 2,
+        effect: { stat: 'parryCounterMul', add: 0.5 }
+      },
+      {
+        id: 'filo_largo',
+        name: 'Filo largo',
+        desc: '+15 % de alcance en los ataques ligeros.',
+        maxLevel: 2,
+        effect: { stat: 'lightReachMul', mul: 1.15 }
+      },
+      {
+        id: 'guardia_eficiente',
+        name: 'Guardia eficiente',
+        desc: '-20 % de resistencia gastada al bloquear.',
+        maxLevel: 2,
+        effect: { stat: 'blockCostMul', mul: 0.8 }
+      },
+      {
+        id: 'furia_ciega',
+        name: 'Furia ciega',
+        desc: '+25 % de daño hecho, pero +15 % de daño recibido.',
+        maxLevel: 2,
+        effects: [
+          { stat: 'damageMul', add: 0.25 },
+          { stat: 'damageTakenMul', add: 0.15 }
+        ]
+      }
+    ],
+
+    // Sinergias (día 9): si se tienen todas las mejoras de `requires` (al menos su nivel), se
+    // suman sus `effects` a los modificadores. Se calculan en Progression.getModifiers(), junto
+    // con las mejoras, y se muestran en la carta que las activa y en el resultado.
+    synergies: [
+      {
+        id: 'corte_danzante',
+        name: 'Corte danzante',
+        desc: 'Filo afilado + Ritmo cortante: +10 % de daño extra.',
+        requires: [{ id: 'filo_afilado', level: 1 }, { id: 'ritmo_cortante', level: 1 }],
+        effects: [{ stat: 'damageMul', mul: 1.1 }]
+      },
+      {
+        id: 'verdugo_estrellas',
+        name: 'Verdugo de las estrellas',
+        desc: 'Cazador de estrellas + Contraataque: +15 % de daño a aturdidos y +200 ms de aturdimiento del parry.',
+        requires: [{ id: 'cazador_estrellas', level: 1 }, { id: 'contraataque', level: 1 }],
+        effects: [{ stat: 'stunnedDamageMul', mul: 1.15 }, { stat: 'parryStunAdd', add: 200 }]
+      },
+      {
+        id: 'muro_acero',
+        name: 'Muro de acero',
+        desc: 'Piel de hierro + Guardia firme: -10 % de daño recibido y +15 de resistencia máxima.',
+        requires: [{ id: 'piel_hierro', level: 1 }, { id: 'guardia_firme', level: 1 }],
+        effects: [{ stat: 'damageTakenMul', mul: 0.9 }, { stat: 'maxStamina', add: 15 }]
+      },
+      {
+        id: 'baile_sombras',
+        name: 'Baile de sombras',
+        desc: 'Viento en los talones + Paso ligero: +10 % de velocidad y -10 % de enfriamiento de esquiva.',
+        requires: [{ id: 'viento_ligero', level: 1 }, { id: 'paso_ligero', level: 1 }],
+        effects: [{ stat: 'moveSpeed', mul: 1.1 }, { stat: 'dodgeCooldownMul', mul: 0.9 }]
+      },
+      {
+        id: 'fortuna_cazador',
+        name: 'Fortuna del cazador',
+        desc: 'Ojo experto + Dado cargado: +10 % de XP y +10 % de probabilidad de carta doble.',
+        requires: [{ id: 'ojo_experto', level: 1 }, { id: 'dado_cargado', level: 1 }],
+        effects: [{ stat: 'xpMul', mul: 1.1 }, { stat: 'luckChance', add: 0.1 }]
+      },
+      {
+        id: 'barrido_perfecto',
+        name: 'Barrido perfecto',
+        desc: 'Tajo amplio + Filo largo: +10 % de área y +10 % de alcance de los ataques ligeros.',
+        requires: [{ id: 'tajo_amplio', level: 1 }, { id: 'filo_largo', level: 1 }],
+        effects: [{ stat: 'areaMul', mul: 1.1 }, { stat: 'lightReachMul', mul: 1.1 }]
       }
     ]
   };

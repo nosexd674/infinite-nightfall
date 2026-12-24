@@ -49,6 +49,7 @@
         resultLevel: doc.getElementById('result-level'),
         resultXp: doc.getElementById('result-xp'),
         resultUpgrades: doc.getElementById('result-upgrades'),
+        resultSynergies: doc.getElementById('result-synergies'),
         hudLevel: doc.getElementById('hud-level'),
         hudLevelText: doc.getElementById('hud-level-text'),
         hudXpFill: doc.getElementById('hud-xp-fill'),
@@ -169,6 +170,16 @@
           els.resultUpgrades.textContent = 'Mejoras: ' + parts.join(' · ');
         }
       }
+      if (els.resultSynergies) {
+        var syn = Array.isArray(r.synergies) ? r.synergies : [];
+        if (syn.length === 0) {
+          els.resultSynergies.textContent = 'Sinergias: ninguna';
+        } else {
+          var sParts = [];
+          for (var s = 0; s < syn.length; s++) sParts.push(syn[s].name);
+          els.resultSynergies.textContent = 'Sinergias: ' + sParts.join(' · ');
+        }
+      }
       els.result.classList.toggle('is-defeat', !victory);
       els.result.classList.toggle('is-victory', victory);
       if (els.btnRetry) els.btnRetry.textContent = victory ? 'Jugar de nuevo' : 'Reintentar';
@@ -208,6 +219,14 @@
         btn.appendChild(key);
         btn.appendChild(name);
         btn.appendChild(desc);
+        // Sinergia que se activa al elegir esta carta (si la hay): se ve en la propia carta.
+        if (c.synergy) {
+          var synEl = doc.createElement('span');
+          synEl.className = 'card-syn';
+          synEl.textContent = 'Sinergia: ' + c.synergy;
+          btn.appendChild(synEl);
+          btn.setAttribute('aria-label', (i + 1) + ': ' + c.name + '. ' + c.desc + ' Activa la sinergia ' + c.synergy + '.');
+        }
         btn.appendChild(lvl);
         list.appendChild(btn);
       }

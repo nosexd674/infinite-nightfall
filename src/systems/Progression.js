@@ -1,13 +1,15 @@
-/* Progresión del jugador (día 8): XP, nivel, oferta de 3 cartas de mejora y modificadores.
-   Sin DOM y sin dependencias de la escena: RunScene lo usa, main.js solo pinta las cartas.
-   - La curva de XP y las mejoras salen de DS.PROGRESSION_CONFIG.
-   - Todos los efectos de las mejoras se aplican en UN solo lugar: applyTo(). */
+/* Progresión del jugador (días 8-9): XP, nivel, oferta de 3 cartas de mejora, modificadores y
+   sinergias entre mejoras. Sin DOM y sin dependencias de la escena: RunScene lo usa, main.js solo
+   pinta las cartas.
+   - La curva de XP, las 20 mejoras y las sinergias salen de DS.PROGRESSION_CONFIG.
+   - Todos los efectos (mejoras y sinergias) se calculan en getModifiers() y se aplican en UN
+     solo lugar: applyTo(). */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
 
   function cfg() {
-    return DS.PROGRESSION_CONFIG || { xp: { base: 30, growth: 1.32 }, enemyXp: {}, upgrades: [], cardsShown: 3 };
+    return DS.PROGRESSION_CONFIG || { xp: { base: 30, growth: 1.32 }, enemyXp: {}, upgrades: [], synergies: [], cardsShown: 3 };
   }
 
   function Progression(options) {
@@ -27,6 +29,7 @@
     this.modifiers = null;  // último resultado de getModifiers()
     this.offersOpened = 0;
     this.offerIndex = 0;
+    this.doubles = 0;       // veces que la suerte de cartas ha dado un nivel extra
   };
 
   /** XP que cuesta pasar del nivel `level` al siguiente. Crece sin tope. */
@@ -108,19 +111,62 @@
     return offer;
   };
 
-  /** Datos de la oferta actual para la interfaz: [{ index, id, name, desc, level, maxLevel }]. */
+  /** Sinergias activas para un mapa de pilas concreto (objetos de la configuración). */
+  Progression.prototype._activeSynergiesFor = function (stacks) {
+    var syn = cfg().synergies || [];
+    var out = [];
+    for (var i = 0; i < syn.length; i++) {
+      var s = syn[i];
+      var req = s.requires || [];
+      var ok = true;
+      for (var j = 0; j < req.length; j++) {
+        var need = req[j].level > 0 ? req[j].level : 1;
+        if ((stacks[req[j].id] || 0) < need) { ok = false; break; }
+      }
+      if (ok) out.push(s);
+    }
+    return out;
+  };
+
+  /** Sinergias activas ahora mismo: [{ id, name, desc, requires, effects }]. */
+  Progression.prototype.getActiveSynergies = function () {
+    return this._activeSynergiesFor(this.stacks);
+  };
+
+  /** Sinergias que se activarían al elegir la mejora `id` (teniendo en cuenta sus pilas actuales). */
+  Progression.prototype.getSynergiesForPick = function (id) {
+    var now = this.getActiveSynergies();
+    var nowIds = {};
+    for (var i = 0; i < now.length; i++) nowIds[now[i].id] = true;
+    var sim = {};
+    var key;
+    for (key in this.stacks) if (Object.prototype.hasOwnProperty.call(this.stacks, key)) sim[key] = this.stacks[key];
+    sim[id] = (sim[id] || 0) + 1;
+    var after = this._activeSynergiesFor(sim);
+    var out = [];
+    for (var j = 0; j < after.length; j++) if (!nowIds[after[j].id]) out.push(after[j]);
+    return out;
+  };
+
+  /** Datos de la oferta actual para la interfaz: [{ index, id, name, desc, level, maxLevel, synergy, synergies }]. */
   Progression.prototype.getOfferInfo = function () {
     if (!this.offer) return null;
     var out = [];
     for (var i = 0; i < this.offer.length; i++) {
       var u = this.offer[i];
+      var newSyn = this.getSynergiesForPick(u.id);
+      var names = [];
+      var ids = [];
+      for (var k = 0; k < newSyn.length; k++) { names.push(newSyn[k].name); ids.push(newSyn[k].id); }
       out.push({
         index: i,
         id: u.id,
         name: u.name,
         desc: u.desc,
         level: this.getStack(u.id) + 1,
-        maxLevel: u.maxLevel
+        maxLevel: u.maxLevel,
+        synergy: names.length ? names.join(' · ') : null,
+        synergies: ids
       });
     }
     return out;
@@ -129,14 +175,24 @@
   /**
    * Elige la carta `index` de la oferta actual. Apunta la mejora, descuenta la subida pendiente
    * y cierra la oferta. Devuelve la mejora elegida (o null si no había oferta o el índice no vale).
+   * La suerte de cartas ("Dado cargado") puede dar 1 nivel extra a la mejora elegida (hasta su máximo);
+   * la probabilidad se calcula con las pilas de antes de elegir (la propia carta no se aumenta a sí misma).
    * Si quedan más subidas pendientes, el llamador debe volver a llamar a beginOffer().
    */
   Progression.prototype.choose = function (index) {
     if (!this.offer) return null;
     if (!(index >= 0) || index >= this.offer.length || Math.floor(index) !== index) return null;
     var u = this.offer[index];
-    this.stacks[u.id] = this.getStack(u.id) + 1;
-    this.picked.push({ id: u.id, name: u.name, level: this.stacks[u.id] });
+    var max = u.maxLevel > 0 ? u.maxLevel : 1;
+    var luck = this.getModifiers().luckChance || 0;
+    var before = this.getStack(u.id);
+    var stack = before + 1;
+    var bonus = 0;
+    if (luck > 0 && stack < max && this.rng() < luck) bonus = 1;
+    stack = Math.min(max, stack + bonus);
+    if (bonus > 0) this.doubles++;
+    this.stacks[u.id] = stack;
+    this.picked.push({ id: u.id, name: u.name, level: stack });
     this.offer = null;
     this.pendingChoices = Math.max(0, this.pendingChoices - 1);
     this.modifiers = this.getModifiers();
@@ -150,11 +206,22 @@
     return had;
   };
 
+  /** Aplica un efecto { stat, mul|add } a los modificadores `times` veces. */
+  Progression.prototype._applyOne = function (out, eff, times) {
+    if (!eff || !(times > 0)) return;
+    var st = eff.stat;
+    if (!Object.prototype.hasOwnProperty.call(out, st)) return;
+    if (eff.mul !== undefined) out[st] = out[st] * Math.pow(eff.mul, times);
+    else if (eff.add !== undefined) out[st] = out[st] + eff.add * times;
+  };
+
   /**
-   * Calcula todos los modificadores de la partida a partir de las mejoras elegidas.
-   * Valores base (sin mejoras): daño ×1, alcance del pesado ×1, velocidad de ataque ×1,
-   * aturdimiento de parry +0, vida máxima y resistencia de los datos de combate, velocidad de
-   * movimiento de los datos del jugador y curación por oleada de la sesión.
+   * Calcula todos los modificadores de la partida a partir de las mejoras elegidas y, después,
+   * las sinergias activas (en el orden de la configuración). Valores base (sin mejoras):
+   * daño ×1, velocidades ×1, alcances ×1, aturdimiento de parry +0, ventana de parry +0,
+   * contragolpe ×1, coste de bloqueo ×1, daño a aturdidos ×1, daño recibido ×1, vida máxima y
+   * resistencia de los datos de combate, velocidad de movimiento de los datos del jugador,
+   * curación por oleada de la sesión, curación por muerte 0, XP ×1 y suerte de cartas 0.
    */
   Progression.prototype.getModifiers = function () {
     var cc = DS.COMBAT_CONFIG || { defense: { maxHp: 100, stamina: { max: 60 } } };
@@ -165,35 +232,61 @@
       damageMul: 1,
       attackSpeed: 1,
       heavyReachMul: 1,
+      lightReachMul: 1,
+      areaMul: 1,
       parryStunAdd: 0,
+      parryWindowAdd: 0,
+      parryCounterMul: 1,
       maxHp: def.maxHp || 100,
       maxStamina: (def.stamina && def.stamina.max) || 60,
+      blockCostMul: 1,
+      dodgeCooldownMul: 1,
       moveSpeed: pl.maxSpeed || 120,
-      waveHeal: sc.waveClearHeal || 0
+      waveHeal: sc.waveClearHeal || 0,
+      killHeal: 0,
+      xpMul: 1,
+      luckChance: 0,
+      stunnedDamageMul: 1,
+      damageTakenMul: 1
     };
     var list = cfg().upgrades || [];
-    for (var i = 0; i < list.length; i++) {
+    var i, k;
+    for (i = 0; i < list.length; i++) {
       var u = list[i];
       var stack = this.getStack(u.id);
-      if (!stack || !u.effect) continue;
-      var st = u.effect.stat;
-      if (!Object.prototype.hasOwnProperty.call(out, st)) continue;
-      if (u.effect.mul !== undefined) out[st] = out[st] * Math.pow(u.effect.mul, stack);
-      else if (u.effect.add !== undefined) out[st] = out[st] + u.effect.add * stack;
+      if (!stack) continue;
+      if (u.effects && u.effects.length) {
+        for (k = 0; k < u.effects.length; k++) this._applyOne(out, u.effects[k], stack);
+      } else {
+        this._applyOne(out, u.effect, stack);
+      }
+    }
+    // Sinergias: se aplican después de las mejoras, una vez cada una, si se cumplen sus requisitos.
+    var syn = this.getActiveSynergies();
+    for (i = 0; i < syn.length; i++) {
+      var fx = syn[i].effects || [];
+      for (k = 0; k < fx.length; k++) this._applyOne(out, fx[k], 1);
     }
     this.modifiers = out;
     return out;
   };
 
   /**
-   * ÚNICO lugar donde se aplican los efectos de las mejoras:
+   * ÚNICO lugar donde se aplican los efectos de las mejoras y sinergias:
    * - damageMul: daño de todos los golpes del jugador.
    * - attackSpeed: velocidad con la que avanzan las fases de sus ataques.
-   * - heavyReachMul: alcance del ataque pesado.
+   * - heavyReachMul / lightReachMul: alcance del pesado / de los ligeros.
+   * - areaMul: ancho (área) de las hitboxes de todos sus ataques.
    * - parryStunAdd: ms extra de aturdimiento cuando un parry acierta.
-   * - maxHp / maxStamina: máximos del jugador (y cura el incremento al subir).
+   * - parryWindowAdd: ms extra de ventana de parry al pulsar guardia.
+   * - parryCounterMul: multiplicador del primer golpe tras un parry.
+   * - maxHp / maxStamina: máximos del jugador (y cura/rellena el incremento al subir).
+   * - blockCostMul: multiplicador de la resistencia gastada al bloquear.
    * - moveSpeed: velocidad máxima de movimiento.
-   * - waveHeal: vida que recupera al despejar una oleada (lo lee RunScene en modifiers).
+   * - stunnedDamageMul: multiplicador del daño a demonios aturdidos.
+   * - damageTakenMul: multiplicador del daño recibido (Piel de hierro / Furia ciega / Muro de acero).
+   * - waveHeal / killHeal / xpMul: los lee RunScene (curación por oleada, curación al matar, XP).
+   * - luckChance: lo lee Progression.choose() (probabilidad de nivel extra en la carta).
    */
   Progression.prototype.applyTo = function (combat, player) {
     var m = this.getModifiers();
@@ -201,7 +294,15 @@
       combat.damageMul = m.damageMul;
       combat.attackSpeedMul = m.attackSpeed;
       combat.heavyReachMul = m.heavyReachMul;
+      combat.lightReachMul = m.lightReachMul;
+      combat.areaMul = m.areaMul;
       combat.parryStunAdd = m.parryStunAdd;
+      combat.parryWindowAdd = m.parryWindowAdd;
+      combat.parryCounterMul = m.parryCounterMul;
+      combat.blockCostMul = m.blockCostMul;
+      combat.stunnedDamageMul = m.stunnedDamageMul;
+      combat.damageTakenMul = m.damageTakenMul;
+      combat.dodgeCooldownMul = m.dodgeCooldownMul;
       if (typeof combat.setMaxHp === 'function') combat.setMaxHp(m.maxHp);
       if (typeof combat.setMaxStamina === 'function') combat.setMaxStamina(m.maxStamina);
     }
