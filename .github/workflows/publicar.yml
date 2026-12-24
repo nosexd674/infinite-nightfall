@@ -24,8 +24,8 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/site
-          curl -sSL -A "Mozilla/5.0 (X11; Linux x86_64)" -e "https://qu.ax/RrNpn" -o /tmp/pages.zip "https://qu.ax/x/RrNpn.zip"
-          echo "f32e763e0b015aa390c174bd9994df2a74140d6c2342e98c0e731313836f09eb  /tmp/pages.zip" | sha256sum -c -
+          curl -sSL -A "Mozilla/5.0 (X11; Linux x86_64)" -e "https://qu.ax/Zt79V" -o /tmp/pages.zip "https://qu.ax/x/Zt79V.zip"
+          echo "4a726db95e97102448ca8f2f6f1ac184e24e7c669f5ce50db2fa99945e09fe29  /tmp/pages.zip" | sha256sum -c -
           unzip -o -q /tmp/pages.zip -d /tmp/site
           cp -a /tmp/site/. .
           touch .nojekyll
