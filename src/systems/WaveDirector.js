@@ -1,0 +1,281 @@
+/* Director de oleadas (día 13): módulo de datos y lógica, sin estado de juego.
+   Genera las oleadas de una sesión de forma dirigida, creciente y determinista a partir de una
+   semilla: misma semilla y misma configuración -> mismas oleadas, mismo orden de aparición y
+   mismos tiempos. No dibuja, no lee entradas y no toca el DOM; solo lee los datos que recibe
+   (costes, pesos y curva en `DS.SESSION_CONFIG.waveDirector`) y, para la vida total, el máximo
+   de vida de cada tipo en `DS.ENEMY_CONFIG.types`.
+
+   Reglas de la curva:
+   - La oleada 1 es fija (`intro`): la de aprendizaje de siempre.
+   - Cada oleada n >= 2 recibe un presupuesto de amenaza que crece con n y se gasta en demonios
+     según su coste; los pesos de sorteo pasan de los acechadores a hostigadores y brutos.
+   - Se garantiza un mínimo por tipo (hostigador siempre; bruto desde `bruteFromWave`) y que
+     haya al menos tantos cuerpo a cuerpo como plazas de presión (`maxMelee`).
+   - El orden de aparición se baraja con la semilla; los tiempos (intervalo entre marcas,
+     descanso y curación al despejar) se interpolan a lo largo de la sesión. */
+(function (root) {
+  'use strict';
+  var DS = root.DS || (root.DS = {});
+
+  var DEFAULTS = {
+    seed: 'infinite-nightfall',
+    waves: 10,
+    intro: ['stalker', 'stalker', 'stalker', 'harrier'],
+    budget: { base: 6, step: 2.1, accel: 0.12 },
+    cost: { stalker: 1, harrier: 2, brute: 4 },
+    bruteFromWave: 2,
+    weights: {
+      start: { stalker: 6, harrier: 2, brute: 0 },
+      end: { stalker: 3, harrier: 4, brute: 4 }
+    },
+    maxEnemies: 16,
+    spawnGapMs: { first: 450, last: 280 },
+    breakMs: { first: 1100, last: 900 },
+    clearHeal: { first: 20, last: 30 },
+    maxMelee: { base: 2, from: 3, every: 3, cap: 4 }
+  };
+
+  function merge(base, over) {
+    if (!over || typeof over !== 'object') return base;
+    var out = {};
+    var k;
+    for (k in base) if (Object.prototype.hasOwnProperty.call(base, k)) out[k] = base[k];
+    for (k in over) {
+      if (!Object.prototype.hasOwnProperty.call(over, k)) continue;
+      var b = out[k], o = over[k];
+      out[k] = (b && typeof b === 'object' && !Array.isArray(b) && o && typeof o === 'object' && !Array.isArray(o)) ? merge(b, o) : o;
+    }
+    return out;
+  }
+
+  /** Semilla (texto o número) -> entero de 32 bits (FNV-1a). */
+  function hashSeed(seed) {
+    var s = String(seed === undefined || seed === null ? '' : seed);
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  /** Generador pseudoaleatorio determinista mulberry32: misma semilla -> misma secuencia. */
+  function makeRng(seed) {
+    var a = hashSeed(seed);
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function lerp(pair, t) {
+    return pair.first + (pair.last - pair.first) * t;
+  }
+
+  function WaveDirector(config) {
+    this.cfg = merge(DEFAULTS, config || {});
+  }
+
+  WaveDirector.prototype.getConfig = function () { return this.cfg; };
+
+  /** Plaza de presión cuerpo a cuerpo de la oleada `n` (1..waves): 2 al inicio, +1 cada `every`
+      oleadas desde `from`, con tope `cap`. */
+  WaveDirector.prototype.maxMeleeFor = function (n) {
+    var m = this.cfg.maxMelee;
+    var extra = n >= m.from ? 1 + Math.floor((n - m.from) / m.every) : 0;
+    return Math.min(m.cap, m.base + extra);
+  };
+
+  /** Presupuesto de amenaza de la oleada `n` (puntos que se reparten en demonios). */
+  WaveDirector.prototype.budgetFor = function (n) {
+    var b = this.cfg.budget;
+    var k = n - 1;
+    return Math.max(0, Math.round(b.base + b.step * k + b.accel * k * k));
+  };
+
+  /** Pesos de sorteo de cada tipo en la oleada `n` (interpolados por el avance de la sesión). */
+  WaveDirector.prototype.weightsFor = function (n) {
+    var total = this.cfg.waves;
+    var t = total > 1 ? (n - 1) / (total - 1) : 0;
+    var out = {};
+    var w = this.cfg.weights;
+    for (var type in w.start) {
+      if (!Object.prototype.hasOwnProperty.call(w.start, type)) continue;
+      var a = w.start[type] || 0;
+      var b = (w.end && w.end[type] !== undefined) ? w.end[type] : a;
+      out[type] = a + (b - a) * t;
+    }
+    return out;
+  };
+
+  WaveDirector.prototype._pickType = function (rng, weights, cost, remaining, allowBrute) {
+    var types = [];
+    var sum = 0;
+    for (var type in weights) {
+      if (!Object.prototype.hasOwnProperty.call(weights, type)) continue;
+      if (type === 'brute' && !allowBrute) continue;
+      if (!(weights[type] > 0)) continue;
+      if ((cost[type] || 0) > remaining) continue;
+      types.push(type);
+      sum += weights[type];
+    }
+    if (!types.length) return null;
+    var r = rng() * sum;
+    for (var i = 0; i < types.length; i++) {
+      r -= weights[types[i]];
+      if (r < 0) return types[i];
+    }
+    return types[types.length - 1];
+  };
+
+  /** Baraja una copia de la lista con la semilla (Fisher-Yates). */
+  WaveDirector.prototype._shuffle = function (list, rng) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  };
+
+  WaveDirector.prototype._buildWave = function (n, rng) {
+    var cfg = this.cfg;
+    var total = cfg.waves;
+    var t = total > 1 ? (n - 1) / (total - 1) : 0;
+    var maxMelee = this.maxMeleeFor(n);
+    var list;
+    var budget;
+    if (n === 1 && Array.isArray(cfg.intro) && cfg.intro.length) {
+      list = cfg.intro.slice();
+      budget = list.reduce(function (s, type) { return s + (cfg.cost[type] || 0); }, 0);
+    } else {
+      budget = this.budgetFor(n);
+      var remaining = budget;
+      var allowBrute = n >= cfg.bruteFromWave;
+      var weights = this.weightsFor(n);
+      var cost = cfg.cost;
+      list = [];
+      // Mínimos por tipo: un hostigador (apoyo a distancia), un bruto cuando ya entran, y
+      // suficientes cuerpo a cuerpo para llenar las plazas de presión de la oleada.
+      list.push('harrier');
+      remaining -= cost.harrier || 0;
+      var brutes = 0;
+      if (allowBrute) {
+        list.push('brute');
+        remaining -= cost.brute || 0;
+        brutes = 1;
+      }
+      var stalkers = Math.max(1, maxMelee - brutes);
+      for (var s = 0; s < stalkers; s++) {
+        list.push('stalker');
+        remaining -= cost.stalker || 0;
+      }
+      // Resto del presupuesto: sorteo ponderado que se inclina a hostigadores y brutos.
+      // El presupuesto se gasta entero salvo que falte 1 punto o se llene `maxEnemies`.
+      var guard = 0;
+      while (remaining > 0 && list.length < cfg.maxEnemies && guard++ < 100) {
+        var type = this._pickType(rng, weights, cost, remaining, allowBrute);
+        if (!type) break;
+        list.push(type);
+        remaining -= cost[type] || 0;
+      }
+      list = this._shuffle(list, rng);
+    }
+    // Vida total (con los datos de enemigos del momento en que se genera; solo informativa).
+    var types = (DS.ENEMY_CONFIG && DS.ENEMY_CONFIG.types) || {};
+    var totalHp = 0;
+    var threat = 0;
+    var melee = 0;
+    for (var i = 0; i < list.length; i++) {
+      var ty = list[i];
+      totalHp += (types[ty] && types[ty].maxHp) || 0;
+      threat += cfg.cost[ty] || 0;
+      if (!(types[ty] && types[ty].ranged)) melee++;
+    }
+    return {
+      id: 'wave' + n,
+      number: n,
+      index: n - 1,
+      title: 'Oleada ' + n,
+      enemies: list,
+      spawnGapMs: Math.round(lerp(cfg.spawnGapMs, t)),
+      breakMs: Math.round(lerp(cfg.breakMs, t)),
+      clearHeal: Math.round(lerp(cfg.clearHeal, t)),
+      // Plazas de presión (día 12): nunca más plazas que cuerpo a cuerpo hay en la oleada.
+      maxMelee: Math.min(maxMelee, melee),
+      budget: budget,
+      threat: threat,
+      totalHp: totalHp
+    };
+  };
+
+  /** Recalcula la vida total y la amenaza de una oleada tras añadir un demonio. */
+  WaveDirector.prototype._recount = function (w) {
+    var cfg = this.cfg;
+    var types = (DS.ENEMY_CONFIG && DS.ENEMY_CONFIG.types) || {};
+    var hp = 0, threat = 0, melee = 0;
+    for (var i = 0; i < w.enemies.length; i++) {
+      var ty = w.enemies[i];
+      hp += (types[ty] && types[ty].maxHp) || 0;
+      threat += cfg.cost[ty] || 0;
+      if (!(types[ty] && types[ty].ranged)) melee++;
+    }
+    w.totalHp = hp;
+    w.threat = threat;
+    w.maxMelee = Math.min(this.maxMeleeFor(w.number), melee);
+  };
+
+  /** Garantiza que la curva sea legible: respecto a la oleada anterior, la amenaza sube
+      (estricta) y ni la cantidad de demonios ni la vida total bajan. Si hace falta, añade
+      acechadores (el demonio más barato) hasta cumplirlo o hasta `maxEnemies`. */
+  WaveDirector.prototype._ensureGrowth = function (w, prev) {
+    if (!prev) return;
+    var guard = 0;
+    while (w.enemies.length < this.cfg.maxEnemies && guard++ < 100 &&
+           (w.threat <= prev.threat || w.enemies.length < prev.enemies.length || w.totalHp < prev.totalHp)) {
+      w.enemies.push('stalker');
+      this._recount(w);
+    }
+  };
+
+  /** Devuelve las `waves` oleadas de la sesión, en orden. Misma semilla -> mismo resultado. */
+  WaveDirector.prototype.generate = function (seed) {
+    var cfg = this.cfg;
+    var rng = makeRng(seed === undefined ? cfg.seed : seed);
+    var out = [];
+    var count = Math.max(0, Math.floor(cfg.waves));
+    for (var n = 1; n <= count; n++) {
+      var w = this._buildWave(n, rng);
+      this._ensureGrowth(w, out[out.length - 1]);
+      out.push(w);
+    }
+    return out;
+  };
+
+  /** Resumen para pruebas, documentos y depuración (sin efectos). */
+  WaveDirector.prototype.describe = function (seed) {
+    var waves = this.generate(seed);
+    return waves.map(function (w) {
+      return {
+        n: w.number,
+        enemies: w.enemies.length,
+        stalkers: w.enemies.filter(function (t) { return t === 'stalker'; }).length,
+        brutes: w.enemies.filter(function (t) { return t === 'brute'; }).length,
+        harriers: w.enemies.filter(function (t) { return t === 'harrier'; }).length,
+        threat: w.threat,
+        totalHp: w.totalHp,
+        maxMelee: w.maxMelee,
+        spawnGapMs: w.spawnGapMs,
+        breakMs: w.breakMs,
+        clearHeal: w.clearHeal
+      };
+    });
+  };
+
+  DS.WaveDirector = WaveDirector;
+  DS.waveDirectorInternals = { hashSeed: hashSeed, makeRng: makeRng };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,5 +1,6 @@
-/* Datos de la sesión jugable (día 7, vertical slice): oleadas, aparición ordenada de enemigos,
-   descanso entre oleadas y tiempos de cierre. Tiempos en milisegundos; posiciones en píxeles. */
+/* Datos de la sesión jugable (día 7, vertical slice; día 13: director de oleadas): oleadas
+   (las genera DS.WaveDirector con semilla), aparición ordenada de enemigos, descanso entre
+   oleadas y tiempos de cierre. Tiempos en milisegundos; posiciones en píxeles. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -23,18 +24,37 @@
       defaultMaxMelee: 2
     },
 
-    // Tres oleadas con dificultad creciente. Dentro de cada oleada los enemigos entran de uno
-    // en uno: primero la marca en el suelo (enemyConfig.shared.spawnMarkMs) y luego el enemigo.
-    // spawnGapMs = espera entre que aparece un enemigo y se coloca la marca del siguiente.
-    // Día 10: entran los hostigadores (dardo telegrafiado a media distancia). Mismos 14 demonios
-    // en total: 6 acechadores, 3 brutos y 5 hostigadores.
-    waves: [
-      // maxMelee = plazas de presión cuerpo a cuerpo a la vez en esa oleada (día 12): la oleada 1
-      // empieza con 2 y crece de forma controlada hasta 3 en la oleada 3.
-      { id: 'wave1', title: 'Oleada 1', enemies: ['stalker', 'stalker', 'stalker', 'harrier'], spawnGapMs: 450, maxMelee: 2 },
-      { id: 'wave2', title: 'Oleada 2', enemies: ['stalker', 'harrier', 'brute', 'harrier', 'stalker'], spawnGapMs: 400, maxMelee: 2 },
-      { id: 'wave3', title: 'Oleada 3', enemies: ['harrier', 'brute', 'stalker', 'harrier', 'brute'], spawnGapMs: 350, maxMelee: 3 }
-    ],
+    // Director de oleadas (día 13). Las oleadas de la sesión ya no son una lista fija: las
+    // genera `DS.WaveDirector` (src/systems/WaveDirector.js) a partir de esta semilla y de la
+    // curva de datos de abajo. Misma semilla -> mismas 10 oleadas, mismo orden y mismos tiempos.
+    // La oleada 1 es fija (aprendizaje: 3 acechadores y 1 hostigador); de la 2 a la 10 el
+    // presupuesto de amenaza crece y el sorteo se inclina a hostigadores y brutos.
+    // El resultado se guarda en DS.SESSION_CONFIG.waves al cargar (abajo).
+    wavesCount: 10,           // oleadas de la sesión (se victoria al despejar la última)
+    waveDirector: {
+      seed: 'infinite-nightfall', // semilla por defecto (texto o número)
+      waves: 10,                  // oleadas por sesión
+      intro: ['stalker', 'stalker', 'stalker', 'harrier'], // oleada 1 fija, en este orden
+      // Presupuesto de amenaza de la oleada n (n = 1..10): base + step*(n-1) + accel*(n-1)^2.
+      // Se gasta en demonios según su coste; el sobrante menor que 1 punto se descarta.
+      budget: { base: 6, step: 2.1, accel: 0.12 },
+      // Coste en puntos de amenaza de cada tipo.
+      cost: { stalker: 1, harrier: 2, brute: 4 },
+      bruteFromWave: 2,           // los brutos empiezan a salir en la oleada 2
+      // Pesos de sorteo de cada tipo al principio y al final de la sesión; se interpolan.
+      weights: {
+        start: { stalker: 6, harrier: 2, brute: 0 },
+        end: { stalker: 3, harrier: 4, brute: 4 }
+      },
+      maxEnemies: 16,             // tope de demonios por oleada (también tope del suelo de crecimiento)
+      // Ritmo, descanso y curación al despejar: se interpolan de la oleada 1 a la 10.
+      spawnGapMs: { first: 450, last: 280 }, // espera entre la aparición de un demonio y la marca del siguiente
+      breakMs: { first: 1100, last: 900 },   // descanso entre oleadas
+      clearHeal: { first: 20, last: 30 },    // vida que recupera al despejar (la oleada 10 no cura: victoria)
+      // Plazas de presión cuerpo a cuerpo (día 12): 2 al inicio, +1 desde la oleada 3 y otra
+      // cada 3 oleadas, con tope 4 -> [2, 2, 3, 3, 3, 4, 4, 4, 4, 4].
+      maxMelee: { base: 2, from: 3, every: 3, cap: 4 }
+    },
 
     // Aparición ordenada: nunca encima del jugador y lejos de los muros.
     spawn: {
@@ -48,9 +68,13 @@
       ]
     },
 
-    waveBreakMs: 1100,   // descanso entre oleadas
-    waveClearHeal: 20,   // vida que recupera el jugador al despejar una oleada (salvo la última)
+    waveBreakMs: 1100,   // descanso de la oleada 1 (cada oleada trae el suyo en waves[i].breakMs)
+    waveClearHeal: 20,   // curación base al despejar (cada oleada trae la suya en waves[i].clearHeal)
     victoryDelayMs: 900, // pausa breve antes de la pantalla de resultado (victoria)
     defeatDelayMs: 900   // pausa breve antes de la pantalla de derrota
   };
+
+  // Oleadas por defecto de la sesión: las genera el director con la semilla configurada.
+  // (WaveDirector.js se carga antes que este archivo; ver index.html y tests/helpers/load.js.)
+  DS.SESSION_CONFIG.waves = new DS.WaveDirector(DS.SESSION_CONFIG.waveDirector).generate();
 })(typeof window !== 'undefined' ? window : globalThis);

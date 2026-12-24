@@ -3,8 +3,8 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.0.0 (día 12 — coordinación entre enemigos)**. Incluye menú, **introducción breve**,
-**partida completa de tres oleadas** con enemigos reales (acechadores, brutos y
+Versión: **v1.1.0 (día 13 — director de oleadas y 10 oleadas con semilla)**. Incluye menú,
+**introducción breve**, **partida completa de 10 oleadas** con enemigos reales (acechadores, brutos y
 **hostigadores**, que se quedan a media distancia y disparan dardos telegrafiados) que
 **ven, oyen, recuerdan y reaccionan** (día 11): solo te perciben si no hay un obstáculo entre
 los dos, si te pierden de vista van a tu última posición conocida, la buscan un rato y, si no
@@ -12,8 +12,12 @@ estás, vuelven a su zona; un «?» amarillo sobre su cabeza avisa de que te han
 **se coordinan** (día 12): **solo un demonio te avisa o te ataca a la vez** (también los
 hostigadores, que tienen su turno alternándose con los cuerpo a cuerpo), entre ataque y ataque
 hay un hueco, cada 2 ataques seguidos llega un **respiro** de 1,5 s sin avisos, y solo 2 cuerpo
-a cuerpo al inicio (3 en la oleada 3) pueden presionar a la vez: los demás **esperan su turno**
-en ronda a tu alrededor o se apartan, marcados con «…». **experiencia y nivel**: cada demonio derrotado da XP (acechador 14, bruto 26, hostigador
+a cuerpo al inicio (3 desde la oleada 3 y 4 desde la 6) pueden presionar a la vez: los demás
+**esperan su turno** en ronda a tu alrededor o se apartan, marcados con «…». Y las oleadas las
+**dirige un director con semilla** (día 13): 10 oleadas por partida, siempre las mismas con la
+misma semilla (misma composición, mismo orden y mismos tiempos), con más demonios, más brutos y
+hostigadores y menos descanso según avanzas; al despejar una oleada recuperas 20-30 PV según la
+oleada. **experiencia y nivel**: cada demonio derrotado da XP (acechador 14, bruto 26, hostigador
 10), el HUD muestra el
 nivel y la barra de XP, y al subir de nivel la acción se pausa y se elige **una de tres cartas de
 mejora válidas y distintas** (con 1, 2 o 3, con el ratón o tocando la carta). Hay **20 mejoras**
@@ -42,14 +46,18 @@ el día 17).
 
 1. **Menú → Iniciar partida** → pantalla de inicio con la premisa (o **Entrenamiento (maniquí)**
    para practicar sin riesgo: ahí el maniquí nunca te mata).
-2. **Comenzar** → arena con **3 oleadas**: 3 acechadores y 1 hostigador; acechador, hostigador,
-   bruto, hostigador y acechador; hostigador, bruto, acechador, hostigador y bruto (14 demonios en
-   total). Cada demonio se anuncia con una marca en el suelo, lejos de ti; solo uno avisa o golpea a
-   la vez. Al despejar una oleada recuperas 20 PV (hasta el máximo).
+2. **Comenzar** → arena con **10 oleadas** generadas por el director con la semilla por defecto
+   (`infinite-nightfall`): la oleada 1 es fija (3 acechadores y 1 hostigador) y de la 2 a la 10
+   crecen en demonios y en brutos/hostigadores (97 demonios en total: 47 acechadores, 21 brutos y
+   29 hostigadores). Cada demonio se anuncia con una marca en el suelo, lejos de ti; solo uno avisa
+   o golpea a la vez. Al despejar una oleada recuperas entre 20 y 30 PV según la oleada (hasta el
+   máximo) y el descanso baja de 1,1 s a 0,9 s. El HUD muestra «Oleada n/10».
 3. Cada demonio derrotado da **XP** (acechador 14, bruto 26, hostigador 10). Al **subir de nivel** la partida se
    pausa y aparecen **tres cartas**: elige una con **1, 2 o 3**, con el ratón o tocándola. La
-   mejora se aplica al instante y la partida sigue. Con los 14 demonios se llega al nivel 5 y se
-   eligen 4 mejoras. El nivel y la barra de XP se ven arriba a la izquierda. Las 20 mejoras y las
+   mejora se aplica al instante y la partida sigue. Con los 97 demonios de las 10 oleadas se llega
+   al **nivel 11** y se eligen **10 cartas** (con 20 mejoras y 6 sinergias hay opciones de sobra;
+   con «Ojo experto» el nivel sigue siendo 11, con más margen). El nivel y la barra de XP se ven
+   arriba a la izquierda. Las 20 mejoras y las
    6 sinergias están en `src/data/progressionConfig.js`; la carta que activa una sinergia muestra
    «Sinergia: …» debajo de la descripción.
 4. Al caer el último demonio: **resultado** con nivel alcanzado, XP, mejoras elegidas, sinergias
@@ -80,10 +88,18 @@ dónde vas a moverte. Los avisos siguen entre 250 y 900 ms.
 **Coordinación (día 12):** los demonios se turnan. Solo **uno** puede estar avisando o
 golpeando a la vez (el aviso se dibuja con su arco y «!»); los demás, si ya te ven, esperan su
 turno con «…»: los cuerpo a cuerpo con plaza se apartan a unos 52 px (no se te pegan), y los que
-no tienen plaza (máximo **2** en la oleada 1 y 2; **3** en la oleada 3) esperan en ronda a unos
+no tienen plaza (máximo **2** en las oleadas 1 y 2, **3** en las oleadas 3 a 5 y **4** de la 6 a
+la 10) esperan en ronda a unos
 96 px a tu alrededor. Entre ataque y ataque hay un hueco de 0,38 s y cada 2 ataques seguidos
 llega un **respiro de 1,5 s** sin avisos ni ataques: es tu momento para respirar, moverte y
 leer la pantalla. Los hostigadores respetan el mismo turno y se alternan con los cuerpo a cuerpo.
+
+**Director de oleadas (día 13):** las 10 oleadas salen de `src/systems/WaveDirector.js` con la
+semilla y la curva de `sessionConfig.js` (presupuesto de amenaza creciente, coste por tipo, pesos
+que pasan de los acechadores a hostigadores y brutos, tope de 16 demonios por oleada). Misma
+semilla → mismas oleadas, mismo orden y mismos tiempos. Curva con la semilla por defecto
+(demonios / vida total / plazas): 4/186/2, 4/226/2, 6/312/3, 9/476/3, 9/502/3, 10/524/4,
+11/628/4, 14/764/4, 14/804/4, 16/862/4. XP base de la sesión: 1494 → nivel 11 y 10 cartas.
 
 En la partida **puedes morir**; en el entrenamiento no.
 

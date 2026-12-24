@@ -20,6 +20,10 @@
     this.onOfferChange = deps.onOfferChange || null; // avisa a la interfaz: oferta de cartas o null
     // Coordinación entre enemigos (día 12): turnos de ataque, respiro y plazas de presión.
     this.coordinator = deps.coordinator || (DS.Coordinator ? new DS.Coordinator(DS.SESSION_CONFIG.coordination) : null);
+    // Director de oleadas (día 13): genera las oleadas de la sesión a partir de la semilla y la
+    // curva de datos. La escena no tiene valores mágicos de oleadas: todo sale de `this.waves`.
+    this.director = deps.director || (DS.WaveDirector ? new DS.WaveDirector(DS.SESSION_CONFIG.waveDirector) : null);
+    this.waves = [];
     this.debugHitboxes = false;
     this.time = 0;
     this._init();
@@ -28,6 +32,7 @@
   RunScene.prototype._init = function () {
     var sc = DS.SESSION_CONFIG;
     this.enemies = [];
+    this.waves = this.director ? this.director.generate() : DS.SESSION_CONFIG.waves.slice();
     this.waveIndex = 0;
     this.spawnIndex = 0;
     this.spawnTimer = 0;
@@ -58,6 +63,7 @@
     this.combat.setLethal(true); // en la partida real el jugador puede morir
     this.effects.reset();
     this.enemies = [];
+    this.waves = this.director ? this.director.generate() : DS.SESSION_CONFIG.waves.slice();
     this.waveIndex = 0;
     this.spawnIndex = 0;
     this.spawnTimer = 0;
@@ -161,8 +167,7 @@
   };
 
   RunScene.prototype._spawnFromQueue = function () {
-    var waves = DS.SESSION_CONFIG.waves;
-    var wave = waves[this.waveIndex];
+    var wave = this.waves[this.waveIndex];
     if (!wave || this.spawnIndex >= wave.enemies.length) return null;
     var type = wave.enemies[this.spawnIndex];
     this.spawnIndex++;
@@ -173,6 +178,11 @@
     var markMs = (DS.ENEMY_CONFIG.shared && DS.ENEMY_CONFIG.shared.spawnMarkMs) || 0;
     this.spawnTimer = markMs + (wave.spawnGapMs || 0);
     return enemy;
+  };
+
+  /** Oleadas de la sesión en curso (generadas por el director; para pruebas y depuración). */
+  RunScene.prototype.getWaves = function () {
+    return this.waves;
   };
 
   /** Estado de la coordinación (turno, respiro, plazas) para depuración y pruebas. */
@@ -278,7 +288,7 @@
     this.finished = true;
     this.waveState = 'done';
     this._syncStats();
-    var total = DS.SESSION_CONFIG.waves.length;
+    var total = this.waves.length;
     var result = {
       outcome: outcome,
       stats: {
@@ -377,7 +387,7 @@
 
     // Aparición ordenada: una marca cada spawnTimer, dentro de la oleada actual.
     if (this.waveState === 'active') {
-      var wave = sc.waves[this.waveIndex];
+      var wave = this.waves[this.waveIndex];
       if (wave && this.spawnIndex < wave.enemies.length) {
         this.spawnTimer -= dtMs;
         if (this.spawnTimer <= 0) this._spawnFromQueue();
@@ -417,7 +427,7 @@
     // (uno a la vez), los huecos y el respiro, y las plazas de presión cuerpo a cuerpo.
     var playerAlive = !this.combat.isDead();
     if (this.coordinator) {
-      this.coordinator.update(dtMs, this.enemies, this.player, playerAlive, sc.waves[this.waveIndex], this.arena);
+      this.coordinator.update(dtMs, this.enemies, this.player, playerAlive, this.waves[this.waveIndex], this.arena);
     }
     var incomingAll = [];
     for (var i = 0; i < this.enemies.length; i++) {
@@ -472,7 +482,7 @@
     }
 
     if (this.waveState === 'active') {
-      var curWave = sc.waves[this.waveIndex];
+      var curWave = this.waves[this.waveIndex];
       var allSpawned = this.spawnIndex >= curWave.enemies.length;
       var anyThreat = false;
       for (var q = 0; q < this.enemies.length; q++) {
@@ -483,16 +493,22 @@
         }
       }
       if (allSpawned && !anyThreat) {
-        if (this.waveIndex >= sc.waves.length - 1) {
+        if (this.waveIndex >= this.waves.length - 1) {
           this.waveState = 'victory';
           this.finishTimer = sc.victoryDelayMs || 0;
         } else {
+          // Descanso y curación de la oleada que se acaba de despejar (los pone el director).
+          var breakMs = (curWave && curWave.breakMs !== undefined) ? curWave.breakMs : (sc.waveBreakMs || 0);
+          var baseHeal = (curWave && curWave.clearHeal !== undefined) ? curWave.clearHeal : (sc.waveClearHeal || 0);
           this.waveState = 'break';
-          this.breakTimer = sc.waveBreakMs || 0;
-          // Respiro entre oleadas: recupera vida (base de sesión + mejoras 'Segundo aliento').
-          var healAmount = (this.progression.modifiers && this.progression.modifiers.waveHeal !== undefined) ? this.progression.modifiers.waveHeal : (sc.waveClearHeal || 0);
-          this.combat.heal(healAmount);
-          this.banner = { text: '¡OLEADA DESPEJADA!', msLeft: sc.waveBreakMs || 0, lifeMs: sc.waveBreakMs || 0 };
+          this.breakTimer = breakMs;
+          // Respiro entre oleadas: curación de la oleada + lo que sumen las mejoras ('Segundo
+          // aliento'). El modificador de Progression parte de la curación base de sesión, así
+          // que el extra es su diferencia con esa base.
+          var mods = this.progression.modifiers;
+          var healBonus = (mods && mods.waveHeal !== undefined) ? Math.max(0, mods.waveHeal - (sc.waveClearHeal || 0)) : 0;
+          this.combat.heal(baseHeal + healBonus);
+          this.banner = { text: '¡OLEADA DESPEJADA!', msLeft: breakMs, lifeMs: breakMs };
         }
       }
     } else if (this.waveState === 'break') {
@@ -531,7 +547,7 @@
 
   /** Texto de oleada para el HUD. */
   RunScene.prototype.getWaveLabel = function () {
-    var total = DS.SESSION_CONFIG.waves.length;
+    var total = this.waves.length;
     var n = Math.min(total, this.waveIndex + 1);
     if (this.waveState === 'break') return 'Oleada ' + n + '/' + total + ' · despejada';
     return 'Oleada ' + n + '/' + total;

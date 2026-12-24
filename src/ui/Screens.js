@@ -146,8 +146,8 @@
       if (els.resultTitle) els.resultTitle.textContent = victory ? '¡NOCHE SUPERADA!' : 'HAS CAÍDO';
       if (els.resultSub) {
         els.resultSub.textContent = victory
-          ? 'Las tres oleadas han caído. El pueblo aguanta hasta el amanecer.'
-          : 'Los demonios te superaron en la oleada ' + (r.waveReached || 1) + ' de ' + (r.wavesTotal || 3) + '.';
+          ? 'Las diez oleadas han caído. El pueblo aguanta hasta el amanecer.'
+          : 'Los demonios te superaron en la oleada ' + (r.waveReached || 1) + ' de ' + (r.wavesTotal || 10) + '.';
       }
       var totalMs = Math.max(0, st.timeMs || 0);
       var mins = Math.floor(totalMs / 60000);

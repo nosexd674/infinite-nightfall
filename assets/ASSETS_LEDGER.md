@@ -36,6 +36,10 @@ referencia a ningún fotograma del anime.
 
 ## Notas por versión
 
+- **v1.0.0 (día 12):** sin arte nuevo. La coordinación no dibuja nada propio; la marca «…» de los
+  enemigos que esperan turno y el texto de depuración del coordinador se dibujan con `fillText` de
+  Canvas y la fuente del sistema (monoespaciada en negrita 8 px), igual que el «?» y el «!». El
+  paquete no añade imágenes, fuentes ni audio.
 - **v0.9.0 (día 11):** sin arte nuevo. La línea de visión y los obstáculos de datos
   (`arena.obstacles`, hoy vacía) no dibujan nada; la marca «?» de los enemigos que han perdido al
   jugador y el texto de depuración se dibujan con `fillText` de Canvas y la fuente del sistema
