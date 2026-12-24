@@ -71,7 +71,9 @@
     this.sinceSeenMs = 0;
     this.searchMsLeft = 0;       // ms que le quedan de búsqueda alrededor de la última posición vista
     this.searching = false;      // true = ya llegó a la última posición conocida y está buscando alrededor
-    this.intent = 'idle';        // 'idle' | 'react' | 'toLastSeen' | 'search' | 'return' | 'engage' | 'attack' | 'recover'
+    this.intent = 'idle';        // 'idle' | 'react' | 'toLastSeen' | 'search' | 'return' | 'engage' | 'wait' | 'attack' | 'recover'
+    this.waiting = false;        // día 12: espera turno (ronda de espera, apartado o respiro)
+    this.role = 'engage';        // día 12: 'engage' | 'wait' | 'ranged' | 'none' (lo marca el coordinador)
     var sc = DS.SESSION_CONFIG && DS.SESSION_CONFIG.start;
     this.zoneX = sc ? sc.x : 384; // su zona: el centro de la arena (vuelve ahí si no encuentra)
     this.zoneY = sc ? sc.y : 216;
@@ -259,6 +261,7 @@
     var targetAlive = !!target && target.alive !== false;
 
     if (this.state === 'idle') {
+      this.waiting = false;
       if (!this.reacted) {
         // Sin reaccionar todavía a lo que ve, o sin ver al jugador: manda la memoria.
         if (this.sees) { this.intent = 'react'; return; }
@@ -267,6 +270,7 @@
       }
       if (!targetAlive) return;
       this.intent = 'engage';
+      this.role = opts.role || 'engage';
       var dx = target.x - this.x;
       var dy = target.y - this.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
@@ -274,6 +278,7 @@
 
       if (this.attackCooldownLeft <= 0 && opts.canAttack !== false && dist <= trig) {
         this.intent = 'attack';
+        this.waiting = false;
         // Empieza el aviso: fija la dirección cardinal hacia el jugador (no cambia durante el aviso).
         if (Math.abs(dx) >= Math.abs(dy)) this.attackDir = { x: dx >= 0 ? 1 : -1, y: 0 };
         else this.attackDir = { x: 0, y: dy >= 0 ? 1 : -1 };
@@ -283,6 +288,26 @@
         this.attackHitDone = false;
         return;
       }
+
+      // Día 12: los que no tienen plaza de presión esperan su turno en una ronda alrededor del
+      // jugador (punto calculado por DS.Coordinator), sin pegarse ni atacar.
+      if (this.role === 'wait') {
+        this.intent = 'wait';
+        this.waiting = true;
+        var wtx = (opts.waitX !== undefined ? opts.waitX : this.x) - this.x;
+        var wty = (opts.waitY !== undefined ? opts.waitY : this.y) - this.y;
+        var wd = Math.sqrt(wtx * wtx + wty * wty);
+        if (wd > 3) {
+          var ws = Math.min((cfg.speed || 0) * 0.85 * dtMs / 1000, wd);
+          this.x += (wtx / wd) * ws;
+          this.y += (wty / wd) * ws;
+        }
+        return;
+      }
+
+      // ¿Espera turno? Sin permiso de ataque (otro ataca, hueco o respiro) o aún enfriándose.
+      var hold = opts.canAttack === false || this.attackCooldownLeft > 0;
+      this.waiting = hold;
 
       if (cfg.ranged) {
         // A media distancia: retrocede si el jugador se acerca y se aproxima si está lejos.
@@ -295,6 +320,22 @@
           var stepR = sp0 * dtMs / 1000;
           this.x += (dx / dist) * stepR;
           this.y += (dy / dist) * stepR;
+        }
+        return;
+      }
+
+      // Cuerpo a cuerpo sin turno: mantiene la distancia de espera (se aparta si está demasiado
+      // cerca y se acerca si está lejos); no se pega al jugador.
+      var standoff = opts.standoff || 0;
+      if (hold && standoff > 0 && dist > 0.001) {
+        if (dist < standoff) {
+          var backStep = (cfg.speed || 0) * 0.75 * dtMs / 1000;
+          this.x -= (dx / dist) * backStep;
+          this.y -= (dy / dist) * backStep;
+        } else if (dist > standoff + 8) {
+          var holdStep = Math.min((cfg.speed || 0) * dtMs / 1000, dist - standoff);
+          this.x += (dx / dist) * holdStep;
+          this.y += (dy / dist) * holdStep;
         }
         return;
       }
@@ -697,6 +738,18 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
       ctx.fillText('?', sx, sy - hh - 11);
+      ctx.restore();
+    }
+
+    // Espera de turno (día 12): «…» lila sobre los enemigos que ya te perciben pero esperan
+    // (ronda de espera, apartados mientras otro ataca o durante el respiro).
+    if (this.alive && this.state === 'idle' && this.waiting && this.reacted) {
+      ctx.save();
+      ctx.fillStyle = flash ? '#ffffff' : '#b9a9e0';
+      ctx.font = 'bold 8px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText('\u2026', sx, sy - hh - 11);
       ctx.restore();
     }
 

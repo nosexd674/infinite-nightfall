@@ -34,6 +34,14 @@ referencia a ningún fotograma del anime.
 - Cada asset nuevo debe tener autor, origen y licencia antes de entrar al repositorio.
 - Si se usan nombres y personajes oficiales, el proyecto se presenta solo como fan game no oficial.
 
+## Notas por versión
+
+- **v0.9.0 (día 11):** sin arte nuevo. La línea de visión y los obstáculos de datos
+  (`arena.obstacles`, hoy vacía) no dibujan nada; la marca «?» de los enemigos que han perdido al
+  jugador y el texto de depuración se dibujan con `fillText` de Canvas y la fuente del sistema
+  (monoespaciada en negrita 8 px), igual que los números de daño y el «!» del hostigador. El
+  paquete no añade imágenes, fuentes ni audio.
+
 ## Archivos referenciados
 
 Ninguno. `index.html` solo carga CSS y scripts del propio proyecto; no hay fuentes, imágenes ni

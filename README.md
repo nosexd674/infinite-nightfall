@@ -3,13 +3,17 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v0.9.0 (día 11 — IA y percepción)**. Incluye menú,
+Versión: **v1.0.0 (día 12 — coordinación entre enemigos)**. Incluye menú, **introducción breve**,
 **partida completa de tres oleadas** con enemigos reales (acechadores, brutos y
-**hostigadores**, que se quedan a media distancia y disparan dardos telegrafiados) que ahora
-**ven, oyen, recuerdan y reaccionan**: solo te perciben si no hay un obstáculo entre los dos,
-si te pierden de vista van a tu última posición conocida, la buscan un rato y, si no estás,
-vuelven a su zona; un «?» amarillo sobre su cabeza avisa de que te han perdido. introducción
-breve, **experiencia y nivel**: cada demonio derrotado da XP (acechador 14, bruto 26, hostigador
+**hostigadores**, que se quedan a media distancia y disparan dardos telegrafiados) que
+**ven, oyen, recuerdan y reaccionan** (día 11): solo te perciben si no hay un obstáculo entre
+los dos, si te pierden de vista van a tu última posición conocida, la buscan un rato y, si no
+estás, vuelven a su zona; un «?» amarillo sobre su cabeza avisa de que te han perdido. Y ahora
+**se coordinan** (día 12): **solo un demonio te avisa o te ataca a la vez** (también los
+hostigadores, que tienen su turno alternándose con los cuerpo a cuerpo), entre ataque y ataque
+hay un hueco, cada 2 ataques seguidos llega un **respiro** de 1,5 s sin avisos, y solo 2 cuerpo
+a cuerpo al inicio (3 en la oleada 3) pueden presionar a la vez: los demás **esperan su turno**
+en ronda a tu alrededor o se apartan, marcados con «…». **experiencia y nivel**: cada demonio derrotado da XP (acechador 14, bruto 26, hostigador
 10), el HUD muestra el
 nivel y la barra de XP, y al subir de nivel la acción se pausa y se elige **una de tres cartas de
 mejora válidas y distintas** (con 1, 2 o 3, con el ratón o tocando la carta). Hay **20 mejoras**
@@ -72,6 +76,14 @@ entonces no avisan ni atacan. Si te pierden de vista, van a la **última posici�
 vieron**, la buscan alrededor (2,4-2,6 s) y, si no estás, vuelven a su zona (el centro de la
 arena) y se quedan allí: no saben siempre dónde estás. Nunca leen tus teclas, clics ni hacia
 dónde vas a moverte. Los avisos siguen entre 250 y 900 ms.
+
+**Coordinación (día 12):** los demonios se turnan. Solo **uno** puede estar avisando o
+golpeando a la vez (el aviso se dibuja con su arco y «!»); los demás, si ya te ven, esperan su
+turno con «…»: los cuerpo a cuerpo con plaza se apartan a unos 52 px (no se te pegan), y los que
+no tienen plaza (máximo **2** en la oleada 1 y 2; **3** en la oleada 3) esperan en ronda a unos
+96 px a tu alrededor. Entre ataque y ataque hay un hueco de 0,38 s y cada 2 ataques seguidos
+llega un **respiro de 1,5 s** sin avisos ni ataques: es tu momento para respirar, moverte y
+leer la pantalla. Los hostigadores respetan el mismo turno y se alternan con los cuerpo a cuerpo.
 
 En la partida **puedes morir**; en el entrenamiento no.
 

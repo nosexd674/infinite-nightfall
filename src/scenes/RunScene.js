@@ -18,6 +18,8 @@
     this.progression = deps.progression || new DS.Progression();
     this.onFinish = deps.onFinish || null;
     this.onOfferChange = deps.onOfferChange || null; // avisa a la interfaz: oferta de cartas o null
+    // Coordinación entre enemigos (día 12): turnos de ataque, respiro y plazas de presión.
+    this.coordinator = deps.coordinator || (DS.Coordinator ? new DS.Coordinator(DS.SESSION_CONFIG.coordination) : null);
     this.debugHitboxes = false;
     this.time = 0;
     this._init();
@@ -73,6 +75,7 @@
     this._swingKey = '';
     this._playerHpBefore = this.combat.hp;
     this._start = { x: sc.start.x, y: sc.start.y };
+    if (this.coordinator) this.coordinator.reset();
     // Progresión: nivel 1, sin mejoras, modificadores neutros aplicados en un solo lugar.
     this.progression.reset();
     this.progression.applyTo(this.combat, this.player);
@@ -172,12 +175,9 @@
     return enemy;
   };
 
-  RunScene.prototype._attackerBusy = function () {
-    for (var i = 0; i < this.enemies.length; i++) {
-      var st = this.enemies[i].state;
-      if (st === 'telegraph' || st === 'active') return true;
-    }
-    return false;
+  /** Estado de la coordinación (turno, respiro, plazas) para depuración y pruebas. */
+  RunScene.prototype.getCoordinationInfo = function () {
+    return this.coordinator ? this.coordinator.getInfo() : null;
   };
 
   RunScene.prototype._attackDirectionAngle = function (x, y) {
@@ -413,15 +413,24 @@
       this.trailAcc = 0;
     }
 
-    // Enemigos: movimiento, avisos y ataques (solo uno avisa o golpea a la vez).
+    // Enemigos: movimiento, avisos y ataques. El coordinador (día 12) reparte el turno de ataque
+    // (uno a la vez), los huecos y el respiro, y las plazas de presión cuerpo a cuerpo.
     var playerAlive = !this.combat.isDead();
-    var busy = this._attackerBusy();
+    if (this.coordinator) {
+      this.coordinator.update(dtMs, this.enemies, this.player, playerAlive, sc.waves[this.waveIndex], this.arena);
+    }
     var incomingAll = [];
     for (var i = 0; i < this.enemies.length; i++) {
       var e = this.enemies[i];
-      var canAttack = playerAlive && (sc.maxAttackers > 1 || !busy);
-      e.update(dt, this.arena, playerAlive ? this.player : null, { canAttack: canAttack, allies: this.enemies });
-      if (e.state === 'telegraph' || e.state === 'active') busy = true;
+      var plan = this.coordinator ? this.coordinator.getPlan(e) : null;
+      var eopts = { canAttack: playerAlive && (!plan || plan.canAttack), allies: this.enemies };
+      if (plan) {
+        eopts.role = plan.role;
+        eopts.waitX = plan.waitX;
+        eopts.waitY = plan.waitY;
+        eopts.standoff = plan.standoff;
+      }
+      e.update(dt, this.arena, playerAlive ? this.player : null, eopts);
       if (e.pendingHits && e.pendingHits.length > 0) {
         for (var k = 0; k < e.pendingHits.length; k++) incomingAll.push(e.pendingHits[k]);
         e.pendingHits.length = 0;
@@ -553,7 +562,7 @@
       ctx.font = '6px monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(e.state + '/' + (e.intent || '') + ' v' + Math.round(e.trackMs || 0), Math.round(e.x) - origin.x + 10, Math.round(e.y) - origin.y - 8);
+      ctx.fillText(e.state + '/' + (e.intent || '') + (e.waiting ? ' w' : '') + ' v' + Math.round(e.trackMs || 0), Math.round(e.x) - origin.x + 10, Math.round(e.y) - origin.y - 8);
       ctx.restore();
       if (e.state === 'telegraph' || e.state === 'active') {
         var box = DS.CombatSystem.computeHitbox(e.x, e.y, e.attackDir, { reach: e.cfg.reach, width: e.cfg.width });
@@ -566,10 +575,14 @@
     }
     ctx.save();
     ctx.fillStyle = '#f3ead9';
-    ctx.font = '7px monospace';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.fillText('DEBUG [H] estado: ' + this.combat.getState() + ' oleada: ' + this.waveState + ' enemigos: ' + this.enemies.length, 8, 28);
+          ctx.font = '6px monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('DEBUG [H] estado: ' + this.combat.getState() + ' oleada: ' + this.waveState + ' enemigos: ' + this.enemies.length, 8, 28);
+    var ci = this.coordinator ? this.coordinator.getInfo() : null;
+    if (ci) {
+      ctx.fillText('turno: ' + ci.turn + ' respiro:' + ci.breathMsLeft + ' hueco:' + ci.turnGapLeftMs + ' plazas:' + ci.engaged + '/' + ci.maxMelee + ' espera:' + ci.waiting + ' ataques:' + ci.attacksTotal + ' respiros:' + ci.breaths, 8, 36);
+    }
     ctx.restore();
   };
 
