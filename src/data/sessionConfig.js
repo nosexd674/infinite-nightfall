@@ -11,10 +11,12 @@
     // Tres oleadas con dificultad creciente. Dentro de cada oleada los enemigos entran de uno
     // en uno: primero la marca en el suelo (enemyConfig.shared.spawnMarkMs) y luego el enemigo.
     // spawnGapMs = espera entre que aparece un enemigo y se coloca la marca del siguiente.
+    // Día 10: entran los hostigadores (dardo telegrafiado a media distancia). Mismos 14 demonios
+    // en total: 6 acechadores, 3 brutos y 5 hostigadores.
     waves: [
-      { id: 'wave1', title: 'Oleada 1', enemies: ['stalker', 'stalker', 'stalker', 'stalker'], spawnGapMs: 450 },
-      { id: 'wave2', title: 'Oleada 2', enemies: ['stalker', 'stalker', 'brute', 'stalker', 'stalker'], spawnGapMs: 400 },
-      { id: 'wave3', title: 'Oleada 3', enemies: ['stalker', 'brute', 'stalker', 'brute', 'brute'], spawnGapMs: 350 }
+      { id: 'wave1', title: 'Oleada 1', enemies: ['stalker', 'stalker', 'stalker', 'harrier'], spawnGapMs: 450 },
+      { id: 'wave2', title: 'Oleada 2', enemies: ['stalker', 'harrier', 'brute', 'harrier', 'stalker'], spawnGapMs: 400 },
+      { id: 'wave3', title: 'Oleada 3', enemies: ['harrier', 'brute', 'stalker', 'harrier', 'brute'], spawnGapMs: 350 }
     ],
 
     // Aparición ordenada: nunca encima del jugador y lejos de los muros.

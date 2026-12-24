@@ -3,9 +3,11 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v0.7.0 (día 9 — 20 ventajas y sinergias)**. Incluye menú, **partida
-completa de tres oleadas** con enemigos reales (acechadores y brutos), introducción breve,
-**experiencia y nivel**: cada demonio derrotado da XP (acechador 14, bruto 26), el HUD muestra el
+Versión: **v0.8.0 (día 10 — enemigos base: acechador, hostigador y bruto)**. Incluye menú,
+**partida completa de tres oleadas** con enemigos reales (acechadores, brutos y el nuevo
+**hostigador**, que se queda a media distancia y dispara dardos telegrafiados), introducción
+breve, **experiencia y nivel**: cada demonio derrotado da XP (acechador 14, bruto 26, hostigador
+10), el HUD muestra el
 nivel y la barra de XP, y al subir de nivel la acción se pausa y se elige **una de tres cartas de
 mejora válidas y distintas** (con 1, 2 o 3, con el ratón o tocando la carta). Hay **20 mejoras**
 (daño, velocidad de ataque, alcance, área, vida, curación por oleada y al matar, defensa,
@@ -33,10 +35,11 @@ el día 17).
 
 1. **Menú → Iniciar partida** → pantalla de inicio con la premisa (o **Entrenamiento (maniquí)**
    para practicar sin riesgo: ahí el maniquí nunca te mata).
-2. **Comenzar** → arena con **3 oleadas**: 4 acechadores; 2 acechadores, 1 bruto y 2 acechadores;
-   acechador, bruto, acechador y 2 brutos. Cada demonio se anuncia con una marca en el suelo, lejos
-   de ti; solo uno avisa o golpea a la vez. Al despejar una oleada recuperas 20 PV (hasta el máximo).
-3. Cada demonio derrotado da **XP** (acechador 14, bruto 26). Al **subir de nivel** la partida se
+2. **Comenzar** → arena con **3 oleadas**: 3 acechadores y 1 hostigador; acechador, hostigador,
+   bruto, hostigador y acechador; hostigador, bruto, acechador, hostigador y bruto (14 demonios en
+   total). Cada demonio se anuncia con una marca en el suelo, lejos de ti; solo uno avisa o golpea a
+   la vez. Al despejar una oleada recuperas 20 PV (hasta el máximo).
+3. Cada demonio derrotado da **XP** (acechador 14, bruto 26, hostigador 10). Al **subir de nivel** la partida se
    pausa y aparecen **tres cartas**: elige una con **1, 2 o 3**, con el ratón o tocándola. La
    mejora se aplica al instante y la partida sigue. Con los 14 demonios se llega al nivel 5 y se
    eligen 4 mejoras. El nivel y la barra de XP se ven arriba a la izquierda. Las 20 mejoras y las
@@ -46,6 +49,17 @@ el día 17).
    activas, tiempo, golpes, daño recibido, parrys, combo máximo y demonios derrotados →
    **Jugar de nuevo** o **Volver al menú**.
 5. Si te quedas sin vida: **HAS CAÍDO** → **Reintentar** al instante o **Volver al menú**.
+
+### Demonios
+
+- **Acechador:** rápido y frágil, persigue y golpea de cerca (12 de daño, aviso de 620 ms).
+- **Bruto:** lento y duro, golpe amplio y más daño (18, aviso de 850 ms).
+- **Hostigador:** se queda a media distancia, retrocede si te acercas y hostiga con **dardos
+  rápidos** (9 de daño, aviso de 380 ms). El aviso dibuja una **línea de tiro** cardinal que se
+  llena hacia el punto de mira; el dardo sigue recto cuando sale. Se puede **esquivar** (salir del
+  carril), **bloquear** con la guardia o **parar con parry**, que además lo aturde. Si lo acorralas
+  contra la pared, sigue disparando; es frágil (36 de vida): cerrar distancia y castigarlo es la
+  respuesta. No lee tus entradas: solo apunta hacia donde estás al empezar el aviso.
 
 En la partida **puedes morir**; en el entrenamiento no.
 
@@ -72,8 +86,10 @@ ventana para encadenar el segundo y el tercer golpe), **ataque pesado** (K o bot
 recupera; si se agota, la guardia se rompe y quedas aturdido un momento) y **parry** (pulsa la
 guardia justo antes de que te golpee un demonio: anula el daño y lo aturde). Un parry fallido
 (soltar la guardia demasiado pronto) deja una recuperación más larga. Los demonios avisan con un
-arco rojo/naranja que se llena antes de golpear (620 ms el acechador, 850 ms el bruto): esquiva,
-bloquea o haz parry. El **contador de combo** sube con cada golpe que impacta y vuelve a 0 tras
+arco rojo/naranja que se llena antes de golpear (620 ms el acechador, 850 ms el bruto); el
+hostigador avisa con una línea de tiro azul que se llena (380 ms) y luego dispara un dardo.
+Esquiva, bloquea o haz parry (con el hostigador, el parry al dardo lo aturde a distancia). El
+**contador de combo** sube con cada golpe que impacta y vuelve a 0 tras
 1,8 s sin impactar. El tercer golpe ligero dibuja una **onda de agua** y el pesado un
 **estallido de fuego**; al derrotar a un demonio hay partículas, un destello y una pausa breve.
 También funcionan **pausar** (Esc, P o botón II) y el **modo debug** de hitboxes (H o F1). Los

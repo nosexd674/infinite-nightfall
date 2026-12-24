@@ -18,7 +18,8 @@
     // XP que da cada demonio al ser derrotado (antes de multiplicar por mejoras de XP).
     enemyXp: {
       stalker: 14,
-      brute: 26
+      brute: 26,
+      harrier: 10
     },
 
     cardsShown: 3, // cartas válidas y distintas que se ofrecen al subir de nivel

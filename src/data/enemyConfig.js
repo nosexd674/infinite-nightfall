@@ -1,4 +1,4 @@
-/* Datos de enemigos (día 7): primer enemigo real y su variante más dura.
+/* Datos de enemigos (días 7 y 10): acechador, bruto y hostigador.
    Todos los tiempos van en milisegundos; distancias y velocidades en píxeles de mundo. */
 (function (root) {
   'use strict';
@@ -18,7 +18,8 @@
       stunSpinMs: 110      // velocidad del giro de las estrellas de aturdimiento
     },
 
-    // Tipos de enemigo. La dificultad sube de 'stalker' a 'brute'.
+    // Tipos de enemigo: acechador (cuerpo a cuerpo rápido), bruto (lento y duro) y hostigador
+    // (a media distancia, dispara dardos telegrafiados).
     types: {
       // Demonio acechador: rápido, frágil, golpe corto.
       stalker: {
@@ -73,6 +74,42 @@
         eye: '#ff7a4a',
         mark: '#ff8a3c',
         palette: ['#ffd27a', '#ff7a3c', '#6b57a0', '#2a2040']
+      },
+      // Demonio hostigador: frágil, se queda a media distancia y hostiga con dardos rápidos.
+      // Aviso corto (380 ms) y disparo en línea cardinal; el dardo se puede esquivar, bloquear
+      // o parar con parry (que lo aturde). Si el jugador se acerca, retrocede; acorralado, sigue
+      // disparando. No lee las entradas del jugador: solo mira dónde está.
+      harrier: {
+        id: 'harrier',
+        name: 'Demonio hostigador',
+        maxHp: 36,
+        halfW: 6,
+        halfH: 8,
+        speed: 44,             // px/s al acercarse si el jugador está lejos
+        retreatSpeed: 52,      // px/s al retroceder si el jugador se acerca
+        keepMin: 92,           // si el jugador está más cerca que esto, retrocede
+        attackTrigger: 150,    // distancia máxima a la que dispara
+        telegraphMs: 380,      // aviso antes de disparar (entre 250 y 900 ms)
+        activeMs: 70,
+        recoveryMs: 320,
+        cooldownMs: 950,       // ritmo rápido: un dardo cada ~1,7 s
+        firstDelayMs: 600,
+        reach: 190,            // alcance del dardo (y fondo de la línea de tiro)
+        width: 24,
+        damage: 9,
+        knockback: 90,
+        hitstop: 40,
+        knockbackScale: 1.1,   // más liviano: el retroceso lo mueve más
+        ranged: true,
+        shotSpeed: 210,        // px/s del dardo
+        shotRange: 190,        // px que recorre antes de apagarse
+        shotRadius: 4,         // medio lado del dardo para el choque
+        body: '#27485c',
+        body2: '#3c6c86',
+        horn: '#12222c',
+        eye: '#8ff0ff',
+        mark: '#3fb8ff',
+        palette: ['#bff6ff', '#4ac8ff', '#3c6c86', '#14222c']
       }
     }
   };

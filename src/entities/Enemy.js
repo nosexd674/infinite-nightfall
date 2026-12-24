@@ -1,7 +1,9 @@
-/* Primer enemigo real (día 7). Usa la misma interfaz que el maniquí:
+/* Enemigo real (días 7 y 10). Usa la misma interfaz que el maniquí:
    { id, alive, x, y, getHurtbox(), takeDamage(dmg, info) } y además stun(ms).
-   Estados: 'mark' (marca visible antes de aparecer) -> 'idle' (persigue) -> 'telegraph' (aviso)
-   -> 'active' (un golpe por swing) -> 'recovery' -> 'idle'; 'stunned' (parry); 'dying' -> 'dead'.
+   Estados: 'mark' (marca visible antes de aparecer) -> 'idle' (persigue o se coloca a distancia)
+   -> 'telegraph' (aviso) -> 'active' (un golpe por swing, o un dardo si es a distancia)
+   -> 'recovery' -> 'idle'; 'stunned' (parry); 'dying' -> 'dead'.
+   Los enemigos a distancia (hostigador) guardan sus dardos en `shots`, que vuelan solos.
    Todos los valores salen de DS.ENEMY_CONFIG. */
 (function (root) {
   'use strict';
@@ -52,6 +54,7 @@
     this.stunCount = 0;
     this.deaths = 0;
     this.pendingHits = [];
+    this.shots = [];             // dardos en vuelo (solo enemigos a distancia)
     this.hitSeq = 0;             // contador propio de golpes encajados (para tests)
   };
 
@@ -85,6 +88,7 @@
       this.attackHitDone = false;
       this.stunMsLeft = 0;
       this.pendingHits = [];
+      this.shots = [];
       this.deaths++;
     }
     return dealt;
@@ -102,6 +106,7 @@
     this.attackHitDone = false;
     this.attackCooldownLeft = Math.max(this.attackCooldownLeft, this.cfg.cooldownMs || 0);
     this.pendingHits = [];
+    this.shots = [];             // un parry corta también los dardos en vuelo
     return true;
   };
 
@@ -179,6 +184,7 @@
 
     this._separate(dt, opts.allies);
     this._updateAttack(dtMs, target, opts);
+    if (this.cfg.ranged) this._updateShots(dtMs, target, arena);
     this._clampToArena(arena);
   };
 
@@ -230,13 +236,28 @@
       var trig = cfg.attackTrigger || 0;
 
       if (this.attackCooldownLeft <= 0 && opts.canAttack !== false && dist <= trig) {
-        // Empieza el aviso: fija la dirección cardinal hacia el jugador.
+        // Empieza el aviso: fija la dirección cardinal hacia el jugador (no cambia durante el aviso).
         if (Math.abs(dx) >= Math.abs(dy)) this.attackDir = { x: dx >= 0 ? 1 : -1, y: 0 };
         else this.attackDir = { x: 0, y: dy >= 0 ? 1 : -1 };
         this.state = 'telegraph';
         this.attackState = 'telegraph';
         this.attackT = 0;
         this.attackHitDone = false;
+        return;
+      }
+
+      if (cfg.ranged) {
+        // A media distancia: retrocede si el jugador se acerca y se aproxima si está lejos.
+        var sp0 = cfg.speed || 0;
+        if (dist < (cfg.keepMin || 0) && dist > 0.001) {
+          var back = (cfg.retreatSpeed || sp0) * dtMs / 1000;
+          this.x -= (dx / dist) * back;
+          this.y -= (dy / dist) * back;
+        } else if (dist > trig * 0.9) {
+          var stepR = sp0 * dtMs / 1000;
+          this.x += (dx / dist) * stepR;
+          this.y += (dy / dist) * stepR;
+        }
         return;
       }
 
@@ -258,6 +279,7 @@
         this.attackState = 'active';
         this.attackT = Math.max(0, this.attackT - cfg.telegraphMs);
         this.attackHitDone = false;
+        if (cfg.ranged) this._fireShot(); // el dardo sale al terminar el aviso
       }
       return;
     }
@@ -265,7 +287,7 @@
     if (this.state === 'active') {
       this.attackState = 'active';
       this.attackT += dtMs;
-      if (!this.attackHitDone && targetAlive && typeof target.getHitbox === 'function') {
+      if (!cfg.ranged && !this.attackHitDone && targetAlive && typeof target.getHitbox === 'function') {
         var box = DS.CombatSystem.computeHitbox(this.x, this.y, this.attackDir, { reach: cfg.reach, width: cfg.width });
         if (DS.CombatSystem.rectsOverlap(box, target.getHitbox())) {
           this.attackHitDone = true;
@@ -296,6 +318,59 @@
         this.attackState = 'idle';
         this.attackT = 0;
         this.attackCooldownLeft = cfg.cooldownMs || 0;
+      }
+    }
+  };
+
+  /** Dispara un dardo en la dirección cardinal fijada durante el aviso. */
+  Enemy.prototype._fireShot = function () {
+    var cfg = this.cfg;
+    this.shots.push({
+      id: cfg.id + 'Shot',
+      x: this.x,
+      y: this.y,
+      dirX: this.attackDir.x,
+      dirY: this.attackDir.y,
+      speed: cfg.shotSpeed || 200,
+      left: cfg.shotRange || cfg.reach || 160
+    });
+    this.attackHitDone = true;
+  };
+
+  /** Mueve los dardos en vuelo; si tocan la caja del objetivo, generan un golpe pendiente. */
+  Enemy.prototype._updateShots = function (dtMs, target, arena) {
+    if (!this.shots.length) return;
+    var cfg = this.cfg;
+    var targetAlive = !!target && target.alive !== false;
+    var radius = cfg.shotRadius || 4;
+    for (var i = this.shots.length - 1; i >= 0; i--) {
+      var s = this.shots[i];
+      var step = s.speed * dtMs / 1000;
+      s.x += s.dirX * step;
+      s.y += s.dirY * step;
+      s.left -= step;
+      var hit = false;
+      if (targetAlive && typeof target.getHitbox === 'function') {
+        var box = target.getHitbox();
+        if (s.x + radius >= box.x && s.x - radius <= box.x + box.w &&
+            s.y + radius >= box.y && s.y - radius <= box.y + box.h) hit = true;
+      }
+      if (hit) {
+        this.pendingHits.push({
+          id: s.id,
+          damage: cfg.damage,
+          dirX: s.dirX,
+          dirY: s.dirY,
+          knockback: cfg.knockback || 0,
+          hitstop: cfg.hitstop || 0,
+          source: this
+        });
+        this.shots.splice(i, 1);
+        continue;
+      }
+      // Recorrido agotado o fuera de la arena: el dardo se apaga.
+      if (s.left <= 0 || s.x < 0 || s.y < 0 || (arena && (s.x > arena.width || s.y > arena.height))) {
+        this.shots.splice(i, 1);
       }
     }
   };
@@ -354,8 +429,53 @@
     var telegraph = this.state === 'telegraph';
     var active = this.state === 'active';
 
-    // Aviso del ataque: arco tenue que se llena y línea cardinal hacia el golpe.
-    if (telegraph || active) {
+    // Aviso del ataque: en el hostigador, línea de tiro cardinal que se llena hacia el blanco;
+    // en los cuerpo a cuerpo, arco tenue que se llena con la dirección del golpe.
+    if ((telegraph || active) && cfg.ranged) {
+      var rd = this.attackDir;
+      var rlen = cfg.shotRange || cfg.reach || 160;
+      var progR = this.getTelegraphProgress();
+      var lx0 = sx + rd.x * 6;
+      var ly0 = sy + rd.y * 6;
+      var lx1 = sx + rd.x * rlen;
+      var ly1 = sy + rd.y * rlen;
+      var cx1 = lx0 + rd.x * (rlen - 6) * (telegraph ? progR : 1);
+      var cy1 = ly0 + rd.y * (rlen - 6) * (telegraph ? progR : 1);
+      ctx.save();
+      // Carril tenue (fondo de la línea de tiro).
+      ctx.fillStyle = telegraph ? 'rgba(63, 184, 255, 0.28)' : 'rgba(191, 233, 255, 0.75)';
+      if (ly0 === ly1) ctx.fillRect(Math.min(lx0, lx1), ly0 - 1, Math.abs(lx1 - lx0), 2);
+      else ctx.fillRect(lx0 - 1, Math.min(ly0, ly1), 2, Math.abs(ly1 - ly0));
+      // Carga: se llena del enemigo hacia el final del recorrido.
+      if (telegraph) {
+        ctx.fillStyle = cfg.eye || '#8ff0ff';
+        if (ly0 === ly1) ctx.fillRect(Math.min(lx0, cx1), ly0 - 1, Math.abs(cx1 - lx0), 2);
+        else ctx.fillRect(lx0 - 1, Math.min(ly0, cy1), 2, Math.abs(cy1 - ly0));
+        // Punto de mira al final del recorrido.
+        ctx.fillStyle = 'rgba(191, 233, 255, ' + (0.35 + 0.45 * progR).toFixed(2) + ')';
+        ctx.fillRect(lx1 - 1, ly1 - 1, 2, 2);
+        ctx.strokeStyle = 'rgba(141, 240, 255, 0.85)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(lx1, ly1, 3 + 1 * progR, 0, Math.PI * 2);
+        ctx.stroke();
+        if (Math.floor(this.attackT / 90) % 2 === 0) {
+          ctx.fillStyle = '#ff5a6e';
+          ctx.fillRect(sx - 1, sy - hh - 12, 2, 5);
+          ctx.fillRect(sx - 1, sy - hh - 5, 2, 2);
+        }
+      } else {
+        // Fogonazo corto del disparo.
+        ctx.fillStyle = '#ffd75a';
+        var fx0 = sx + rd.x * (hw + 2);
+        var fy0 = sy + rd.y * (hw + 2);
+        var fx1 = sx + rd.x * (hw + 11);
+        var fy1 = sy + rd.y * (hw + 11);
+        if (fy0 === fy1) ctx.fillRect(Math.min(fx0, fx1), fy0 - 2, Math.abs(fx1 - fx0), 4);
+        else ctx.fillRect(fx0 - 2, Math.min(fy0, fy1), 4, Math.abs(fy1 - fy0));
+      }
+      ctx.restore();
+    } else if (telegraph || active) {
       var ang = this._dirAngle();
       var prog = this.getTelegraphProgress();
       ctx.save();
@@ -406,6 +526,21 @@
       for (var i = 0; i < 3; i++) {
         var a = spin + i * (Math.PI * 2 / 3);
         ctx.fillRect(sx + Math.round(Math.cos(a) * 7) - 1, sy - hh - 5 + Math.round(Math.sin(a) * 2), 2, 2);
+      }
+    }
+
+    // Dardos en vuelo (hostigador): chispa clara con estela naranja.
+    if (this.shots && this.shots.length) {
+      for (var si = 0; si < this.shots.length; si++) {
+        var sh = this.shots[si];
+        var sxp = Math.round(sh.x) - origin.x;
+        var syp = Math.round(sh.y) - origin.y;
+        ctx.fillStyle = 'rgba(255, 90, 62, 0.5)';
+        ctx.fillRect(sxp - sh.dirX * 3 - 2, syp - sh.dirY * 3 - 2, 5, 5);
+        ctx.fillStyle = '#ffe9a8';
+        ctx.fillRect(sxp - 2, syp - 2, 4, 4);
+        ctx.fillStyle = '#ff8a3c';
+        ctx.fillRect(sxp - 1, syp - 1, 2, 2);
       }
     }
 

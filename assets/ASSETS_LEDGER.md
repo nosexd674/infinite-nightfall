@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-23 (v0.6.0, día 8)
+Actualizado: 2026-12-24 (v0.7.0, día 9)
 
 ## Assets
 
@@ -8,8 +8,9 @@ Actualizado: 2026-12-23 (v0.6.0, día 8)
 |---|---|---|---|---|---|---|---|
 | _(vacío)_ | | | | | | | |
 
-No hay ningún asset externo en el proyecto. La pantalla de cartas de mejora y el HUD de nivel del
-día 8 son HTML + CSS del propio proyecto (`index.html`, `styles/main.css`), sin imágenes ni
+No hay ningún asset externo en el proyecto. La pantalla de cartas de mejora (con la etiqueta de
+sinergia `.card-syn` del día 9), el HUD de nivel y la línea de sinergias del resultado son
+HTML + CSS del propio proyecto (`index.html`, `styles/main.css`), sin imágenes ni
 fuentes externas. Los gráficos actuales son procedurales (Canvas 2D) y
 viven en el código: `src/scenes/MenuScene.js` (cielo, estrellas, luna, montañas, árboles),
 `src/scenes/ArenaScene.js` (suelo, muros, corte de espada en arco, números de daño y cajas de
