@@ -3,7 +3,7 @@
   'use strict';
   var DS = root.DS || (root.DS = {});
 
-  DS.VERSION = '0.8.0';
+  DS.VERSION = '0.9.0';
 
   DS.CONFIG = {
     logicalWidth: 384,
@@ -15,7 +15,10 @@
       width: 768,
       height: 432,
       tile: 24,
-      wall: 12
+      wall: 12,
+      // Obstáculos de datos (día 11): bloques o columnas { x, y, w, h } en píxeles de mundo que
+      // bloquean la línea de visión (y, más adelante, el paso). La arena de hoy no tiene ninguno.
+      obstacles: []
     },
     camera: {
       smoothing: 10

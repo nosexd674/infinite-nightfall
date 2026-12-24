@@ -1,8 +1,13 @@
-/* Enemigo real (días 7 y 10). Usa la misma interfaz que el maniquí:
+/* Enemigo real (días 7, 10 y 11). Usa la misma interfaz que el maniquí:
    { id, alive, x, y, getHurtbox(), takeDamage(dmg, info) } y además stun(ms).
-   Estados: 'mark' (marca visible antes de aparecer) -> 'idle' (persigue o se coloca a distancia)
-   -> 'telegraph' (aviso) -> 'active' (un golpe por swing, o un dardo si es a distancia)
+   Estados: 'mark' (marca visible antes de aparecer) -> 'idle' (percibe, persigue o se coloca a
+   distancia) -> 'telegraph' (aviso) -> 'active' (un golpe por swing, o un dardo si es a distancia)
    -> 'recovery' -> 'idle'; 'stunned' (parry); 'dying' -> 'dead'.
+   Percepción (día 11): solo ve al jugador si está dentro de su `visionRange` y hay línea de visión
+   libre (DS.Perception: muros y obstáculos de datos de la arena); a quemarropa lo oye. Necesita
+   `reactionMs` con el jugador a la vista antes de responder (perseguir o atacar). Si lo pierde de
+   vista, va a `lastSeen` (última posición conocida), busca alrededor y, si no lo encuentra, vuelve
+   a su zona (centro de la arena). Nunca lee entradas del jugador: solo posiciones.
    Los enemigos a distancia (hostigador) guardan sus dardos en `shots`, que vuelan solos.
    Todos los valores salen de DS.ENEMY_CONFIG. */
 (function (root) {
@@ -56,6 +61,20 @@
     this.pendingHits = [];
     this.shots = [];             // dardos en vuelo (solo enemigos a distancia)
     this.hitSeq = 0;             // contador propio de golpes encajados (para tests)
+    // Percepción y memoria (día 11).
+    this.sees = false;           // ¿ve u oye al jugador ahora mismo?
+    this.reacted = false;        // ¿ya reaccionó (tiempo de reacción cumplido con el jugador a la vista)?
+    // Al colocarse directamente en 'idle' (pruebas) se considera ya alertado; la marca de
+    // aparición lo pone a 0 para que todo enemigo que entra en juego tenga su tiempo de reacción.
+    this.trackMs = this.cfg.reactionMs || 0;
+    this.lastSeen = null;        // { x, y } última posición conocida del jugador (o null sin pistas)
+    this.sinceSeenMs = 0;
+    this.searchMsLeft = 0;       // ms que le quedan de búsqueda alrededor de la última posición vista
+    this.searching = false;      // true = ya llegó a la última posición conocida y está buscando alrededor
+    this.intent = 'idle';        // 'idle' | 'react' | 'toLastSeen' | 'search' | 'return' | 'engage' | 'attack' | 'recover'
+    var sc = DS.SESSION_CONFIG && DS.SESSION_CONFIG.start;
+    this.zoneX = sc ? sc.x : 384; // su zona: el centro de la arena (vuelve ahí si no encuentra)
+    this.zoneY = sc ? sc.y : 216;
   };
 
   Enemy.prototype.getHurtbox = function () {
@@ -153,6 +172,14 @@
         this.hp = this.maxHp;
         this.attackState = 'idle';
         this.attackCooldownLeft = this.cfg.firstDelayMs || 0;
+        // Recién aparecido: aún no ha reaccionado. Como pista inicial guarda dónde estaba el
+        // intruso al aparecer (ruido de entrada); desde aquí solo cuenta lo que ve u oye.
+        this.trackMs = 0;
+        this.lastSeen = (target && target.alive !== false) ? { x: target.x, y: target.y } : null;
+        this.sinceSeenMs = 0;
+        this.searchMsLeft = 0;
+        this.searching = false;
+        this.intent = 'toLastSeen';
       }
       return;
     }
@@ -170,6 +197,9 @@
     if (this.state === 'dead') return;
 
     this._applyKnockback(dt, arena);
+
+    // Percepción (día 11): qué ve u oye, memoria de la última posición y tiempo de reacción.
+    this._perceive(dtMs, arena, target);
 
     if (this.state === 'stunned') {
       this.stunMsLeft -= dtMs;
@@ -229,13 +259,21 @@
     var targetAlive = !!target && target.alive !== false;
 
     if (this.state === 'idle') {
+      if (!this.reacted) {
+        // Sin reaccionar todavía a lo que ve, o sin ver al jugador: manda la memoria.
+        if (this.sees) { this.intent = 'react'; return; }
+        this._updateIdleMemory(dtMs);
+        return;
+      }
       if (!targetAlive) return;
+      this.intent = 'engage';
       var dx = target.x - this.x;
       var dy = target.y - this.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
       var trig = cfg.attackTrigger || 0;
 
       if (this.attackCooldownLeft <= 0 && opts.canAttack !== false && dist <= trig) {
+        this.intent = 'attack';
         // Empieza el aviso: fija la dirección cardinal hacia el jugador (no cambia durante el aviso).
         if (Math.abs(dx) >= Math.abs(dy)) this.attackDir = { x: dx >= 0 ? 1 : -1, y: 0 };
         else this.attackDir = { x: 0, y: dy >= 0 ? 1 : -1 };
@@ -273,6 +311,7 @@
 
     if (this.state === 'telegraph') {
       this.attackState = 'telegraph';
+      this.intent = 'attack';
       this.attackT += dtMs;
       if (this.attackT >= cfg.telegraphMs) {
         this.state = 'active';
@@ -286,6 +325,7 @@
 
     if (this.state === 'active') {
       this.attackState = 'active';
+      this.intent = 'attack';
       this.attackT += dtMs;
       if (!cfg.ranged && !this.attackHitDone && targetAlive && typeof target.getHitbox === 'function') {
         var box = DS.CombatSystem.computeHitbox(this.x, this.y, this.attackDir, { reach: cfg.reach, width: cfg.width });
@@ -312,6 +352,7 @@
 
     if (this.state === 'recovery') {
       this.attackState = 'recovery';
+      this.intent = 'recover';
       this.attackT += dtMs;
       if (this.attackT >= cfg.recoveryMs) {
         this.state = 'idle';
@@ -321,6 +362,109 @@
       }
     }
   };
+
+  /** Percepción (día 11): distancia + línea de visión (u oído a quemarropa) y tiempo de reacción. */
+  Enemy.prototype._perceive = function (dtMs, arena, target) {
+    var cfg = this.cfg;
+    var reaction = cfg.reactionMs || 0;
+    var targetAlive = !!target && target.alive !== false;
+    var seen = false;
+    if (targetAlive) {
+      var dx = target.x - this.x;
+      var dy = target.y - this.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      var range = cfg.visionRange || 0;
+      var hear = cfg.hearRange || 0;
+      if (dist <= hear) {
+        seen = true; // lo oye aunque no haya línea de visión
+      } else if (range > 0 && dist <= range) {
+        seen = !!(DS.Perception && DS.Perception.hasLineOfSight(this.x, this.y, target.x, target.y, arena));
+      }
+    }
+    this.sees = seen;
+    if (seen) {
+      // Solo mientras lo ve (u oye) actualiza la última posición conocida.
+      this.lastSeen = { x: target.x, y: target.y };
+      this.sinceSeenMs = 0;
+      this.searching = false;
+      if (this.trackMs < reaction) this.trackMs = Math.min(reaction, this.trackMs + dtMs);
+    } else {
+      // Al perderlo de vista hay que volver a reaccionar cuando reaparezca.
+      this.trackMs = 0;
+      this.sinceSeenMs += dtMs;
+    }
+    this.reacted = seen && this.trackMs >= reaction;
+  };
+
+  /** Sin el jugador a la vista: va a la última posición conocida, busca alrededor y, si no está,
+      vuelve a su zona. No usa la posición actual del jugador (no la conoce). */
+  Enemy.prototype._updateIdleMemory = function (dtMs) {
+    var cfg = this.cfg;
+    var shared = this.shared || {};
+    var step = (cfg.speed || 0) * dtMs / 1000;
+    var arrive = shared.memoryArriveRadius || 10;
+    var ls = this.lastSeen;
+    if (ls) {
+      if (!this.searching) {
+        var dx = ls.x - this.x;
+        var dy = ls.y - this.y;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d > arrive) {
+          // Va hacia la última posición conocida (no hacia el jugador).
+          this.intent = 'toLastSeen';
+          this.x += (dx / d) * step;
+          this.y += (dy / d) * step;
+          return;
+        }
+        // Llegó a la última posición conocida: empieza la búsqueda alrededor.
+        this.searching = true;
+        this.searchMsLeft = cfg.searchMs || 0;
+      }
+      // Busca alrededor durante searchMs.
+      this.searchMsLeft -= dtMs;
+      if (this.searchMsLeft <= 0) {
+        this.lastSeen = null; // no está: se rinde y vuelve a su zona
+        this.searching = false;
+        this.intent = 'return';
+        return;
+      }
+      this.intent = 'search';
+      var stepMs = shared.searchStepMs || 650;
+      var radius = shared.searchRadius || 30;
+      var elapsed = (cfg.searchMs || 0) - this.searchMsLeft;
+      var idx = Math.floor(elapsed / stepMs) % 4;
+      var ox = [0, 1, 0, -1][idx] * radius;
+      var oy = [-1, 0, 1, 0][idx] * radius;
+      var tx = ls.x + ox;
+      var ty = ls.y + oy;
+      var mdx = tx - this.x;
+      var mdy = ty - this.y;
+      var md = Math.sqrt(mdx * mdx + mdy * mdy);
+      if (md > 0.001) {
+        var mv = Math.min(step, md);
+        this.x += (mdx / md) * mv;
+        this.y += (mdy / md) * mv;
+      }
+      return;
+    }
+    // Sin pistas: vuelve a su zona (el centro de la arena) y se queda allí.
+    var zx = this.zoneX - this.x;
+    var zy = this.zoneY - this.y;
+    var zd = Math.sqrt(zx * zx + zy * zy);
+    if (zd > 6) {
+      this.intent = 'return';
+      var zs = Math.min(step, zd);
+      this.x += (zx / zd) * zs;
+      this.y += (zy / zd) * zs;
+    } else {
+      this.intent = 'idle';
+    }
+  };
+
+  /** Intención actual de la IA (para depuración y pruebas). */
+  Enemy.prototype.getIntent = function () { return this.intent; };
+  /** ¿Ve u oye al jugador en este instante? */
+  Enemy.prototype.seesPlayer = function () { return !!this.sees; };
 
   /** Dispara un dardo en la dirección cardinal fijada durante el aviso. */
   Enemy.prototype._fireShot = function () {
@@ -542,6 +686,18 @@
         ctx.fillStyle = '#ff8a3c';
         ctx.fillRect(sxp - 1, syp - 1, 2, 2);
       }
+    }
+
+    // Estado de búsqueda (día 11): «?» amarillo si está vivo sin ver al jugador y sin atacar
+    // (va a la última posición conocida, busca alrededor o vuelve a su zona).
+    if (this.alive && !this.reacted && (this.intent === 'toLastSeen' || this.intent === 'search' || this.intent === 'return' || this.intent === 'idle')) {
+      ctx.save();
+      ctx.fillStyle = flash ? '#ffffff' : '#ffd75a';
+      ctx.font = 'bold 8px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText('?', sx, sy - hh - 11);
+      ctx.restore();
     }
 
     // Barra de vida sobre la cabeza (solo si está herido).

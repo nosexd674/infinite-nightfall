@@ -3,9 +3,12 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v0.8.0 (día 10 — enemigos base: acechador, hostigador y bruto)**. Incluye menú,
-**partida completa de tres oleadas** con enemigos reales (acechadores, brutos y el nuevo
-**hostigador**, que se queda a media distancia y dispara dardos telegrafiados), introducción
+Versión: **v0.9.0 (día 11 — IA y percepción)**. Incluye menú,
+**partida completa de tres oleadas** con enemigos reales (acechadores, brutos y
+**hostigadores**, que se quedan a media distancia y disparan dardos telegrafiados) que ahora
+**ven, oyen, recuerdan y reaccionan**: solo te perciben si no hay un obstáculo entre los dos,
+si te pierden de vista van a tu última posición conocida, la buscan un rato y, si no estás,
+vuelven a su zona; un «?» amarillo sobre su cabeza avisa de que te han perdido. introducción
 breve, **experiencia y nivel**: cada demonio derrotado da XP (acechador 14, bruto 26, hostigador
 10), el HUD muestra el
 nivel y la barra de XP, y al subir de nivel la acción se pausa y se elige **una de tres cartas de
@@ -60,6 +63,15 @@ el día 17).
   carril), **bloquear** con la guardia o **parar con parry**, que además lo aturde. Si lo acorralas
   contra la pared, sigue disparando; es frágil (36 de vida): cerrar distancia y castigarlo es la
   respuesta. No lee tus entradas: solo apunta hacia donde estás al empezar el aviso.
+
+**Percepción (día 11):** los tres demonios solo te ven dentro de su rango de vista
+(acechador 190 px, bruto 170 px, hostigador 205 px) y con la línea libre; los muros de la arena
+(y futuras columnas) la cortan. A quemarropa te oyen aunque no te vean (oído 36/32/36 px).
+Tras verte tardan en reaccionar (acechador 130 ms, hostigador 180 ms, bruto 240 ms) y hasta
+entonces no avisan ni atacan. Si te pierden de vista, van a la **última posición donde te
+vieron**, la buscan alrededor (2,4-2,6 s) y, si no estás, vuelven a su zona (el centro de la
+arena) y se quedan allí: no saben siempre dónde estás. Nunca leen tus teclas, clics ni hacia
+dónde vas a moverte. Los avisos siguen entre 250 y 900 ms.
 
 En la partida **puedes morir**; en el entrenamiento no.
 

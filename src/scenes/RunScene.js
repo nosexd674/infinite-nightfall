@@ -547,6 +547,14 @@
       var e = this.enemies[i];
       if (!e.alive) continue;
       outline(e.getHurtbox(), '#6fb7ff');
+      // Depuración de IA (día 11): estado, intención y tiempo de reacción acumulado.
+      ctx.save();
+      ctx.fillStyle = '#ffd75a';
+      ctx.font = '6px monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(e.state + '/' + (e.intent || '') + ' v' + Math.round(e.trackMs || 0), Math.round(e.x) - origin.x + 10, Math.round(e.y) - origin.y - 8);
+      ctx.restore();
       if (e.state === 'telegraph' || e.state === 'active') {
         var box = DS.CombatSystem.computeHitbox(e.x, e.y, e.attackDir, { reach: e.cfg.reach, width: e.cfg.width });
         outline(box, e.state === 'active' ? '#ff5a6e' : '#ffb454');

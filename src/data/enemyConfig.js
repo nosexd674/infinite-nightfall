@@ -15,7 +15,12 @@
       separationForce: 90, // px/s de empuje entre enemigos
       hpBarWidth: 18,      // barra de vida sobre la cabeza
       hpBarHeight: 2,
-      stunSpinMs: 110      // velocidad del giro de las estrellas de aturdimiento
+      stunSpinMs: 110,     // velocidad del giro de las estrellas de aturdimiento
+      // Percepción y memoria (día 11). Cada tipo añade su `visionRange`, `hearRange`,
+      // `reactionMs` y `searchMs`.
+      memoryArriveRadius: 10, // px: se da por llegado a la última posición conocida
+      searchRadius: 30,       // px: radio del pequeño registro alrededor de la última posición vista
+      searchStepMs: 650       // ms entre puntos del registro de búsqueda
     },
 
     // Tipos de enemigo: acechador (cuerpo a cuerpo rápido), bruto (lento y duro) y hostigador
@@ -41,6 +46,10 @@
         knockback: 150,     // px/s que empuja al jugador si acierta
         hitstop: 60,        // ms de congelación al aciertar
         knockbackScale: 1,  // cuánto le afecta el retroceso recibido
+        visionRange: 190,   // px: distancia a la que ve al jugador (además hace falta línea de visión)
+        hearRange: 36,      // px: lo oye aunque no lo vea (a quemarropa)
+        reactionMs: 130,    // ms de reacción antes de responder a lo que ve
+        searchMs: 2400,     // ms buscando alrededor de la última posición vista antes de volver a su zona
         body: '#5a2e48',
         body2: '#7c3f60',
         horn: '#2a1424',
@@ -68,6 +77,10 @@
         knockback: 220,
         hitstop: 80,
         knockbackScale: 0.45,
+        visionRange: 170,
+        hearRange: 32,
+        reactionMs: 240,    // el bruto tarda más en reaccionar
+        searchMs: 2600,
         body: '#4a3a6e',
         body2: '#6b57a0',
         horn: '#221a35',
@@ -104,6 +117,10 @@
         shotSpeed: 210,        // px/s del dardo
         shotRange: 190,        // px que recorre antes de apagarse
         shotRadius: 4,         // medio lado del dardo para el choque
+        visionRange: 205,
+        hearRange: 36,
+        reactionMs: 180,
+        searchMs: 2400,
         body: '#27485c',
         body2: '#3c6c86',
         horn: '#12222c',

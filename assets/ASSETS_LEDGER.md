@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-24 (v0.7.0, día 9)
+Actualizado: 2026-12-24 (v0.8.0, día 10)
 
 ## Assets
 
@@ -11,7 +11,9 @@ Actualizado: 2026-12-24 (v0.7.0, día 9)
 No hay ningún asset externo en el proyecto. La pantalla de cartas de mejora (con la etiqueta de
 sinergia `.card-syn` del día 9), el HUD de nivel y la línea de sinergias del resultado son
 HTML + CSS del propio proyecto (`index.html`, `styles/main.css`), sin imágenes ni
-fuentes externas. Los gráficos actuales son procedurales (Canvas 2D) y
+fuentes externas. El hostigador del día 10 (cuerpo, línea de tiro, punto de mira y dardos) se
+dibuja con Canvas en `src/entities/Enemy.js`, igual que el acechador y el bruto; sus colores
+están en `enemyConfig.js` (paleta propia, sin recursos de terceros). Los gráficos actuales son procedurales (Canvas 2D) y
 viven en el código: `src/scenes/MenuScene.js` (cielo, estrellas, luna, montañas, árboles),
 `src/scenes/ArenaScene.js` (suelo, muros, corte de espada en arco, números de daño y cajas de
 depuración), `src/entities/Player.js` (personaje provisional dibujado con rectángulos: haori verde,
