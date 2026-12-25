@@ -1,7 +1,10 @@
 /* Escena de partida del vertical slice (día 7): arena, jugador (ahora sí puede morir),
    oleadas de enemigos reales con aparición ordenada, efectos (estela de katana, agua, fuego,
    partículas y pausa breve al matar) y cierre con resultado (victoria o derrota).
-   Todos los valores salen de DS.COMBAT_CONFIG, DS.ENEMY_CONFIG y DS.SESSION_CONFIG. */
+   Todos los valores salen de DS.COMBAT_CONFIG, DS.ENEMY_CONFIG, DS.SCALING_CONFIG y
+   DS.SESSION_CONFIG. Día 14: la partida no tiene techo. Las oleadas salen del director sin
+   límite (se piden conforme hacen falta), los enemigos se escalan por su nivel (la oleada) y
+   la oleada 10 es un hito: al superarla la partida continúa. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -36,10 +39,11 @@
     this.waveIndex = 0;
     this.spawnIndex = 0;
     this.spawnTimer = 0;
-    this.waveState = 'active'; // 'active' | 'break' | 'victory' | 'defeat' | 'done'
+    this.waveState = 'active'; // 'active' | 'break' | 'defeat' | 'done' (la partida sin techo no tiene 'victory' propia)
     this.breakTimer = 0;
     this.finishTimer = 0;
     this.finished = false;
+    this.milestoneReached = false; // ¿se ha superado el hito de la oleada 10?
     this.freezeMs = 0;
     this.flashMs = 0;
     this.banner = null;
@@ -71,6 +75,7 @@
     this.breakTimer = 0;
     this.finishTimer = 0;
     this.finished = false;
+    this.milestoneReached = false;
     this.freezeMs = 0;
     this.flashMs = 0;
     this.banner = null;
@@ -172,7 +177,8 @@
     var type = wave.enemies[this.spawnIndex];
     this.spawnIndex++;
     var pos = this.pickSpawnPosition();
-    var enemy = new DS.Enemy({ type: type, x: pos.x, y: pos.y });
+    // Nivel de la partida = número de oleada: el enemigo sale escalado de DS.LevelScaling.
+    var enemy = new DS.Enemy({ type: type, x: pos.x, y: pos.y, level: wave.number });
     this.enemies.push(enemy);
     // Siguiente marca: cuando este haya aparecido más el margen de la oleada.
     var markMs = (DS.ENEMY_CONFIG.shared && DS.ENEMY_CONFIG.shared.spawnMarkMs) || 0;
@@ -183,6 +189,20 @@
   /** Oleadas de la sesión en curso (generadas por el director; para pruebas y depuración). */
   RunScene.prototype.getWaves = function () {
     return this.waves;
+  };
+
+  /** Asegura que la escena tenga al menos `count` oleadas. El director las genera sin techo
+      (misma semilla -> mismas oleadas también más allá de la 10); las ya generadas no cambian. */
+  RunScene.prototype._ensureWaves = function (count) {
+    if (!this.director) return;
+    if (this.waves.length >= count) return;
+    var all = this.director.generate(undefined, count);
+    for (var i = this.waves.length; i < all.length; i++) this.waves.push(all[i]);
+  };
+
+  /** Oleada en curso (para el HUD y las pruebas). */
+  RunScene.prototype.getCurrentWave = function () {
+    return this.waves[this.waveIndex] || null;
   };
 
   /** Estado de la coordinación (turno, respiro, plazas) para depuración y pruebas. */
@@ -258,7 +278,8 @@
         // XP por demonio derrotado (dato en progressionConfig.enemyXp) con la mejora 'Ojo experto'
         // y las sinergias que multiplican xpMul. El modificador lo calcula Progression.
         var mods = this.progression.modifiers || this.progression.getModifiers();
-        var baseXp = this.progression.xpForEnemy(e.type);
+        // XP escalada por el nivel del enemigo (día 14) si el enemigo la trae; si no, la base.
+        var baseXp = (e.xp !== undefined) ? e.xp : this.progression.xpForEnemy(e.type);
         var xpMul = mods.xpMul > 0 ? mods.xpMul : 1;
         var xpGain = baseXp > 0 ? Math.max(1, Math.round(baseXp * xpMul)) : 0;
         if (xpGain > 0) {
@@ -288,6 +309,8 @@
     this.finished = true;
     this.waveState = 'done';
     this._syncStats();
+    var sc = DS.SESSION_CONFIG;
+    var milestone = sc.milestoneWave || sc.wavesCount || 10;
     var total = this.waves.length;
     var result = {
       outcome: outcome,
@@ -305,9 +328,11 @@
       xpEarned: Math.round(this.progression.totalXp),
       upgrades: this.progression.getPickedSummary(),
       synergies: this.progression.getActiveSynergies().map(function (s) { return { id: s.id, name: s.name, desc: s.desc }; }),
-      wavesCleared: outcome === 'victory' ? total : this.waveIndex,
-      wavesTotal: total,
-      waveReached: Math.min(total, this.waveIndex + 1)
+      // `wavesTotal` es el hito de la sesión (10), no un techo: la partida puede seguir más allá.
+      wavesCleared: outcome === 'victory' ? Math.max(total, milestone) : this.waveIndex,
+      wavesTotal: milestone,
+      waveReached: this.waveIndex + 1,
+      milestoneReached: !!this.milestoneReached || this.waveIndex >= milestone
     };
     if (typeof this.onFinish === 'function') this.onFinish(result);
   };
@@ -493,36 +518,34 @@
         }
       }
       if (allSpawned && !anyThreat) {
-        if (this.waveIndex >= this.waves.length - 1) {
-          this.waveState = 'victory';
-          this.finishTimer = sc.victoryDelayMs || 0;
-        } else {
-          // Descanso y curación de la oleada que se acaba de despejar (los pone el director).
-          var breakMs = (curWave && curWave.breakMs !== undefined) ? curWave.breakMs : (sc.waveBreakMs || 0);
-          var baseHeal = (curWave && curWave.clearHeal !== undefined) ? curWave.clearHeal : (sc.waveClearHeal || 0);
-          this.waveState = 'break';
-          this.breakTimer = breakMs;
-          // Respiro entre oleadas: curación de la oleada + lo que sumen las mejoras ('Segundo
-          // aliento'). El modificador de Progression parte de la curación base de sesión, así
-          // que el extra es su diferencia con esa base.
-          var mods = this.progression.modifiers;
-          var healBonus = (mods && mods.waveHeal !== undefined) ? Math.max(0, mods.waveHeal - (sc.waveClearHeal || 0)) : 0;
-          this.combat.heal(baseHeal + healBonus);
-          this.banner = { text: '¡OLEADA DESPEJADA!', msLeft: breakMs, lifeMs: breakMs };
-        }
+        // Partida sin techo (día 14): ninguna oleada cierra la partida. Cada oleada despejada
+        // da su descanso y su curación (los pone el director) y el director sigue con la
+        // siguiente. La oleada-hito (10) se anuncia como hito y la partida continúa.
+        var milestoneWave = sc.milestoneWave || sc.wavesCount || 10;
+        var isMilestone = !!curWave && curWave.number === milestoneWave;
+        if (isMilestone) this.milestoneReached = true;
+        var breakMs = (curWave && curWave.breakMs !== undefined) ? curWave.breakMs : (sc.waveBreakMs || 0);
+        var baseHeal = (curWave && curWave.clearHeal !== undefined) ? curWave.clearHeal : (sc.waveClearHeal || 0);
+        this.waveState = 'break';
+        this.breakTimer = breakMs;
+        // Respiro entre oleadas: curación de la oleada + lo que sumen las mejoras ('Segundo
+        // aliento'). El modificador de Progression parte de la curación base de sesión, así
+        // que el extra es su diferencia con esa base.
+        var mods = this.progression.modifiers;
+        var healBonus = (mods && mods.waveHeal !== undefined) ? Math.max(0, mods.waveHeal - (sc.waveClearHeal || 0)) : 0;
+        this.combat.heal(baseHeal + healBonus);
+        this.banner = { text: isMilestone ? '¡HITO! LA NOCHE SIGUE' : '¡OLEADA DESPEJADA!', msLeft: breakMs, lifeMs: breakMs };
       }
     } else if (this.waveState === 'break') {
       this.breakTimer -= dtMs;
       if (this.breakTimer <= 0) {
         this.waveIndex++;
+        this._ensureWaves(this.waveIndex + 1); // el director no se queda sin oleadas
         this.spawnIndex = 0;
         this.spawnTimer = 0;
         this.waveState = 'active';
         this._spawnFromQueue();
       }
-    } else if (this.waveState === 'victory') {
-      this.finishTimer -= dtMs;
-      if (this.finishTimer <= 0) this._finish('victory');
     }
 
     // Subida de nivel: abrir la oferta de 3 cartas al final del frame (si no hemos terminado
@@ -547,10 +570,13 @@
 
   /** Texto de oleada para el HUD. */
   RunScene.prototype.getWaveLabel = function () {
-    var total = this.waves.length;
-    var n = Math.min(total, this.waveIndex + 1);
-    if (this.waveState === 'break') return 'Oleada ' + n + '/' + total + ' · despejada';
-    return 'Oleada ' + n + '/' + total;
+    var sc = DS.SESSION_CONFIG;
+    var milestone = sc.milestoneWave || sc.wavesCount || 10;
+    var n = this.waveIndex + 1;
+    // Hasta el hito: «Oleada n/10». Más allá no hay techo: «Oleada 11 · sin techo».
+    var label = n <= milestone ? 'Oleada ' + n + '/' + milestone : 'Oleada ' + n + ' · sin techo';
+    if (this.waveState === 'break') return label + ' · despejada';
+    return label;
   };
 
   RunScene.prototype.getAliveCount = function () {

@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-24 (v0.8.0, día 10)
+Actualizado: 2026-12-24 (v1.1.0, día 13)
 
 ## Assets
 
@@ -36,6 +36,9 @@ referencia a ningún fotograma del anime.
 
 ## Notas por versión
 
+- **v1.1.0 (día 13):** sin arte nuevo. El director de oleadas no dibuja nada (solo datos y lógica);
+  el HUD y el resultado usan el texto de siempre («Oleada n/10», «Las diez oleadas han caído…»,
+  «… en la oleada n de 10.»). El paquete no añade imágenes, fuentes ni audio.
 - **v1.0.0 (día 12):** sin arte nuevo. La coordinación no dibuja nada propio; la marca «…» de los
   enemigos que esperan turno y el texto de depuración del coordinador se dibujan con `fillText` de
   Canvas y la fuente del sistema (monoespaciada en negrita 8 px), igual que el «?» y el «!». El

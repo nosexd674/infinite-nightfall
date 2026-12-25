@@ -29,6 +29,11 @@
       end: { stalker: 3, harrier: 4, brute: 4 }
     },
     maxEnemies: 16,
+    // Tope de presupuesto (día 14): la fórmula cuadrática sigue creciendo, pero a partir de
+    // cierto punto se queda en `budgetCap` para que la partida sin techo no desborde. Con el
+    // tope de 16 demonios y el presupuesto acotado, la amenaza de una oleada nunca pasa de
+    // maxEnemies * coste máximo.
+    budgetCap: 48,
     spawnGapMs: { first: 450, last: 280 },
     breakMs: { first: 1100, last: 900 },
     clearHeal: { first: 20, last: 30 },
@@ -88,17 +93,31 @@
     return Math.min(m.cap, m.base + extra);
   };
 
-  /** Presupuesto de amenaza de la oleada `n` (puntos que se reparten en demonios). */
+  /** Avance de la curva de tiempos (0 en la oleada 1, 1 desde la última oleada de la sesión).
+      Más allá de la oleada 10 se queda en 1: los tiempos no siguen creciendo sin techo. */
+  WaveDirector.prototype._progress = function (n) {
+    var total = this.cfg.waves;
+    var t = total > 1 ? (n - 1) / (total - 1) : 0;
+    if (!(t > 0)) t = 0;
+    if (t > 1) t = 1;
+    return t;
+  };
+
+  /** Presupuesto de amenaza de la oleada `n` (puntos que se reparten en demonios).
+      Fórmula acotada: base + step*(n-1) + accel*(n-1)^2, con tope `budgetCap` (48). */
   WaveDirector.prototype.budgetFor = function (n) {
-    var b = this.cfg.budget;
-    var k = n - 1;
-    return Math.max(0, Math.round(b.base + b.step * k + b.accel * k * k));
+    var cfg = this.cfg;
+    var b = cfg.budget;
+    var k = Math.max(0, n - 1);
+    var v = Math.round(b.base + b.step * k + b.accel * k * k);
+    if (!isFinite(v) || v < 0) v = 0;
+    if (cfg.budgetCap > 0 && v > cfg.budgetCap) v = cfg.budgetCap;
+    return v;
   };
 
   /** Pesos de sorteo de cada tipo en la oleada `n` (interpolados por el avance de la sesión). */
   WaveDirector.prototype.weightsFor = function (n) {
-    var total = this.cfg.waves;
-    var t = total > 1 ? (n - 1) / (total - 1) : 0;
+    var t = this._progress(n);
     var out = {};
     var w = this.cfg.weights;
     for (var type in w.start) {
@@ -144,8 +163,7 @@
 
   WaveDirector.prototype._buildWave = function (n, rng) {
     var cfg = this.cfg;
-    var total = cfg.waves;
-    var t = total > 1 ? (n - 1) / (total - 1) : 0;
+    var t = this._progress(n);
     var maxMelee = this.maxMeleeFor(n);
     var list;
     var budget;
@@ -231,24 +249,54 @@
 
   /** Garantiza que la curva sea legible: respecto a la oleada anterior, la amenaza sube
       (estricta) y ni la cantidad de demonios ni la vida total bajan. Si hace falta, añade
-      acechadores (el demonio más barato) hasta cumplirlo o hasta `maxEnemies`. */
+      acechadores (el demonio más barato) hasta `maxEnemies`; con las plazas llenas (oleadas
+      altas sin techo) mejora demonios (acechador -> bruto; si no, hostigador -> bruto, nunca
+      el último hostigador) hasta lograrlo o hasta que todos sean brutos. Así la amenaza sube
+      de forma acotada (tope: 15 brutos + 1 hostigador = 62) y luego se queda estable. */
   WaveDirector.prototype._ensureGrowth = function (w, prev) {
     if (!prev) return;
     var guard = 0;
-    while (w.enemies.length < this.cfg.maxEnemies && guard++ < 100 &&
-           (w.threat <= prev.threat || w.enemies.length < prev.enemies.length || w.totalHp < prev.totalHp)) {
-      w.enemies.push('stalker');
+    function needs() {
+      return w.threat <= prev.threat || w.enemies.length < prev.enemies.length || w.totalHp < prev.totalHp;
+    }
+    while (guard++ < 100 && needs()) {
+      if (w.enemies.length < this.cfg.maxEnemies) {
+        w.enemies.push('stalker');
+        this._recount(w);
+        continue;
+      }
+      var changed = false;
+      var i;
+      for (i = 0; i < w.enemies.length && !changed; i++) {
+        if (w.enemies[i] === 'stalker') { w.enemies[i] = 'brute'; changed = true; }
+      }
+      if (!changed) {
+        // Solo se mejora un hostigador si queda otro (siempre hay al menos uno a distancia).
+        var harriers = 0;
+        for (i = 0; i < w.enemies.length; i++) if (w.enemies[i] === 'harrier') harriers++;
+        if (harriers > 1) {
+          for (i = 0; i < w.enemies.length && !changed; i++) {
+            if (w.enemies[i] === 'harrier') { w.enemies[i] = 'brute'; changed = true; }
+          }
+        }
+      }
+      if (!changed) break; // tope: todos brutos salvo un hostigador; crecimiento estable
       this._recount(w);
     }
   };
 
-  /** Devuelve las `waves` oleadas de la sesión, en orden. Misma semilla -> mismo resultado. */
-  WaveDirector.prototype.generate = function (seed) {
+  /** Devuelve las `count` primeras oleadas (por defecto `waves`, la sesión de 10), en orden.
+      Misma semilla -> mismo resultado. Sin techo (día 14): con `count` mayor que 10 el
+      director sigue generando (oleada 11, 12, ...) con la misma secuencia pseudoaleatoria y
+      la curva acotada; las 10 primeras son idénticas sea cual sea `count`. */
+  WaveDirector.prototype.generate = function (seed, count) {
     var cfg = this.cfg;
     var rng = makeRng(seed === undefined ? cfg.seed : seed);
     var out = [];
-    var count = Math.max(0, Math.floor(cfg.waves));
-    for (var n = 1; n <= count; n++) {
+    var req = (count === undefined) ? cfg.waves : count;
+    var total = Math.floor(Number(req));
+    if (!isFinite(total) || total < 0) total = 0;
+    for (var n = 1; n <= total; n++) {
       var w = this._buildWave(n, rng);
       this._ensureGrowth(w, out[out.length - 1]);
       out.push(w);
@@ -257,8 +305,8 @@
   };
 
   /** Resumen para pruebas, documentos y depuración (sin efectos). */
-  WaveDirector.prototype.describe = function (seed) {
-    var waves = this.generate(seed);
+  WaveDirector.prototype.describe = function (seed, count) {
+    var waves = this.generate(seed, count);
     return waves.map(function (w) {
       return {
         n: w.number,

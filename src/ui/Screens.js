@@ -145,9 +145,14 @@
       if (!els.result) return;
       if (els.resultTitle) els.resultTitle.textContent = victory ? '¡NOCHE SUPERADA!' : 'HAS CAÍDO';
       if (els.resultSub) {
+        // La partida sin techo (día 14) solo acaba en derrota; `wavesTotal` es el hito (10).
+        var reached = r.waveReached || 1;
+        var milestone = r.wavesTotal || 10;
         els.resultSub.textContent = victory
           ? 'Las diez oleadas han caído. El pueblo aguanta hasta el amanecer.'
-          : 'Los demonios te superaron en la oleada ' + (r.waveReached || 1) + ' de ' + (r.wavesTotal || 10) + '.';
+          : (reached > milestone
+            ? 'Los demonios te superaron en la oleada ' + reached + '. Superaste el hito de ' + milestone + ' oleadas.'
+            : 'Los demonios te superaron en la oleada ' + reached + ' de ' + milestone + '.');
       }
       var totalMs = Math.max(0, st.timeMs || 0);
       var mins = Math.floor(totalMs / 60000);

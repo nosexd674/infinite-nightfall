@@ -30,14 +30,20 @@
     // La oleada 1 es fija (aprendizaje: 3 acechadores y 1 hostigador); de la 2 a la 10 el
     // presupuesto de amenaza crece y el sorteo se inclina a hostigadores y brutos.
     // El resultado se guarda en DS.SESSION_CONFIG.waves al cargar (abajo).
-    wavesCount: 10,           // oleadas de la sesión (se victoria al despejar la última)
+    // Día 14: la sesión ya no tiene techo. `wavesCount` / `milestoneWave` son el HITO de la
+    // oleada 10 (al superarlo la partida sigue); el director genera oleadas 11, 12... sin
+    // límite y el escalado por nivel (scalingConfig.js) se queda en el nivel 30.
+    wavesCount: 10,           // hito de oleadas de la sesión (el director no se queda aquí)
+    milestoneWave: 10,        // oleada-hito: al despejarla, hito y la partida continúa
     waveDirector: {
       seed: 'infinite-nightfall', // semilla por defecto (texto o número)
-      waves: 10,                  // oleadas por sesión
+      waves: 10,                  // oleadas de referencia de la sesión (hito); generate() sigue
       intro: ['stalker', 'stalker', 'stalker', 'harrier'], // oleada 1 fija, en este orden
-      // Presupuesto de amenaza de la oleada n (n = 1..10): base + step*(n-1) + accel*(n-1)^2.
-      // Se gasta en demonios según su coste; el sobrante menor que 1 punto se descarta.
+      // Presupuesto de amenaza de la oleada n: base + step*(n-1) + accel*(n-1)^2, con tope
+      // `budgetCap` (48) para que la partida sin techo no desborde. Se gasta en demonios según
+      // su coste; el sobrante menor que 1 punto se descarta.
       budget: { base: 6, step: 2.1, accel: 0.12 },
+      budgetCap: 48,              // tope del presupuesto de amenaza (oleadas altas)
       // Coste en puntos de amenaza de cada tipo.
       cost: { stalker: 1, harrier: 2, brute: 4 },
       bruteFromWave: 2,           // los brutos empiezan a salir en la oleada 2
@@ -50,7 +56,7 @@
       // Ritmo, descanso y curación al despejar: se interpolan de la oleada 1 a la 10.
       spawnGapMs: { first: 450, last: 280 }, // espera entre la aparición de un demonio y la marca del siguiente
       breakMs: { first: 1100, last: 900 },   // descanso entre oleadas
-      clearHeal: { first: 20, last: 30 },    // vida que recupera al despejar (la oleada 10 no cura: victoria)
+      clearHeal: { first: 20, last: 30 },    // vida que recupera al despejar (también en la 10: hito)
       // Plazas de presión cuerpo a cuerpo (día 12): 2 al inicio, +1 desde la oleada 3 y otra
       // cada 3 oleadas, con tope 4 -> [2, 2, 3, 3, 3, 4, 4, 4, 4, 4].
       maxMelee: { base: 2, from: 3, every: 3, cap: 4 }

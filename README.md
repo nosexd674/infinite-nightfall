@@ -3,8 +3,8 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.1.0 (día 13 — director de oleadas y 10 oleadas con semilla)**. Incluye menú,
-**introducción breve**, **partida completa de 10 oleadas** con enemigos reales (acechadores, brutos y
+Versión: **v1.2.0 (día 14 — escalado por nivel 1 a 30 y partida sin techo)**. Incluye menú,
+**introducción breve**, **partida sin techo** (la oleada 10 es un hito, no el final) con enemigos reales (acechadores, brutos y
 **hostigadores**, que se quedan a media distancia y disparan dardos telegrafiados) que
 **ven, oyen, recuerdan y reaccionan** (día 11): solo te perciben si no hay un obstáculo entre
 los dos, si te pierden de vista van a tu última posición conocida, la buscan un rato y, si no
@@ -17,8 +17,14 @@ a cuerpo al inicio (3 desde la oleada 3 y 4 desde la 6) pueden presionar a la ve
 **dirige un director con semilla** (día 13): 10 oleadas por partida, siempre las mismas con la
 misma semilla (misma composición, mismo orden y mismos tiempos), con más demonios, más brutos y
 hostigadores y menos descanso según avanzas; al despejar una oleada recuperas 20-30 PV según la
-oleada. **experiencia y nivel**: cada demonio derrotado da XP (acechador 14, bruto 26, hostigador
-10), el HUD muestra el
+oleada. **Y ahora la partida no tiene techo (día 14):** al despejar la **oleada 10** sale el
+cartel **«¡HITO! LA NOCHE SIGUE»** y la partida continúa con la oleada 11, 12, 13… que el director
+sigue generando (misma semilla → mismas oleadas también más allá de la 10). Los enemigos se
+**escalan por el nivel de la partida** (el número de oleada): del nivel 1 al 30 suben vida
+(hasta ×4,55), daño (hasta ×2,2), velocidad (hasta ×1,17) y XP (hasta ×3,58); del nivel 31 en
+adelante todo se queda en los valores del nivel 30, sin desbordes. El HUD muestra «Oleada 11 ·
+sin techo» a partir de la 11. **experiencia y nivel**: cada demonio derrotado da XP (en el nivel
+1: acechador 14, bruto 26, hostigador 10; después sube con el nivel), el HUD muestra el
 nivel y la barra de XP, y al subir de nivel la acción se pausa y se elige **una de tres cartas de
 mejora válidas y distintas** (con 1, 2 o 3, con el ratón o tocando la carta). Hay **20 mejoras**
 (daño, velocidad de ataque, alcance, área, vida, curación por oleada y al matar, defensa,
@@ -46,13 +52,16 @@ el día 17).
 
 1. **Menú → Iniciar partida** → pantalla de inicio con la premisa (o **Entrenamiento (maniquí)**
    para practicar sin riesgo: ahí el maniquí nunca te mata).
-2. **Comenzar** → arena con **10 oleadas** generadas por el director con la semilla por defecto
-   (`infinite-nightfall`): la oleada 1 es fija (3 acechadores y 1 hostigador) y de la 2 a la 10
-   crecen en demonios y en brutos/hostigadores (97 demonios en total: 47 acechadores, 21 brutos y
-   29 hostigadores). Cada demonio se anuncia con una marca en el suelo, lejos de ti; solo uno avisa
-   o golpea a la vez. Al despejar una oleada recuperas entre 20 y 30 PV según la oleada (hasta el
-   máximo) y el descanso baja de 1,1 s a 0,9 s. El HUD muestra «Oleada n/10».
-3. Cada demonio derrotado da **XP** (acechador 14, bruto 26, hostigador 10). Al **subir de nivel** la partida se
+2. **Comenzar** → arena con **oleadas sin techo** generadas por el director con la semilla por
+   defecto (`infinite-nightfall`): la oleada 1 es fija (3 acechadores y 1 hostigador), de la 2 a
+   la 10 crecen en demonios y en brutos/hostigadores (97 demonios en esos primeros 10 niveles) y
+   a partir de la 11 el director sigue sacando oleadas de 16 demonios con más brutos hasta
+   saturar en 15 brutos + 1 hostigador. Cada demonio se anuncia con una marca en el suelo, lejos
+   de ti; solo uno avisa o golpea a la vez. Al despejar una oleada recuperas entre 20 y 30 PV
+   según la oleada (hasta el máximo) y el descanso baja de 1,1 s a 0,9 s. **La oleada 10 es un
+   hito:** al despejarla sale «¡HITO! LA NOCHE SIGUE» y la partida sigue con la oleada 11. El HUD
+   muestra «Oleada n/10» hasta la 10 y «Oleada 11 · sin techo» (o la que toque) después.
+3. Cada demonio derrotado da **XP** (escalada por nivel: en el nivel 1, acechador 14, bruto 26, hostigador 10). Al **subir de nivel** la partida se
    pausa y aparecen **tres cartas**: elige una con **1, 2 o 3**, con el ratón o tocándola. La
    mejora se aplica al instante y la partida sigue. Con los 97 demonios de las 10 oleadas se llega
    al **nivel 11** y se eligen **10 cartas** (con 20 mejoras y 6 sinergias hay opciones de sobra;
@@ -60,10 +69,11 @@ el día 17).
    arriba a la izquierda. Las 20 mejoras y las
    6 sinergias están en `src/data/progressionConfig.js`; la carta que activa una sinergia muestra
    «Sinergia: …» debajo de la descripción.
-4. Al caer el último demonio: **resultado** con nivel alcanzado, XP, mejoras elegidas, sinergias
-   activas, tiempo, golpes, daño recibido, parrys, combo máximo y demonios derrotados →
-   **Jugar de nuevo** o **Volver al menú**.
-5. Si te quedas sin vida: **HAS CAÍDO** → **Reintentar** al instante o **Volver al menú**.
+4. La partida solo termina si te quedan a cero las vidas: **HAS CAÍDO** → **Reintentar** al
+   instante o **Volver al menú**. El resultado muestra nivel alcanzado, XP, mejoras elegidas,
+   sinergias activas, tiempo, golpes, daño recibido, parrys, combo máximo y demonios derrotados.
+   Si caíste más allá de la oleada 10, el texto dice «Los demonios te superaron en la oleada N.
+   Superaste el hito de 10 oleadas.».
 
 ### Demonios
 
@@ -94,12 +104,23 @@ la 10) esperan en ronda a unos
 llega un **respiro de 1,5 s** sin avisos ni ataques: es tu momento para respirar, moverte y
 leer la pantalla. Los hostigadores respetan el mismo turno y se alternan con los cuerpo a cuerpo.
 
-**Director de oleadas (día 13):** las 10 oleadas salen de `src/systems/WaveDirector.js` con la
+**Escalado por nivel y partida sin techo (día 14):** la vida, el daño, la velocidad y la XP de
+cada demonio salen de `src/data/scalingConfig.js` y `src/systems/LevelScaling.js` según el nivel
+de la partida (el número de oleada; del 1 al 30, luego se queda en el 30). En el nivel 1 no se
+nota (valores base); en el 10 la vida es ×1,65, el daño ×1,27, la velocidad ×1,05 y la XP ×1,62;
+en el 30, vida ×4,55, daño ×2,2, velocidad ×1,17 y XP ×3,58. La escala es suave en los primeros
+niveles y aprieta más al final, y el daño y la velocidad están acotados para que los avisos sigan
+siendo justos y legibles. El director sigue generando oleadas más allá de la 10 con presupuesto
+de amenaza topado en 48 y 16 demonios como máximo; la oleada 10 da descanso, curación y cartel de
+hito, y la partida continúa. La partida solo termina en derrota. **Director de oleadas (día 13):** las 10 oleadas salen de `src/systems/WaveDirector.js` con la
 semilla y la curva de `sessionConfig.js` (presupuesto de amenaza creciente, coste por tipo, pesos
 que pasan de los acechadores a hostigadores y brutos, tope de 16 demonios por oleada). Misma
 semilla → mismas oleadas, mismo orden y mismos tiempos. Curva con la semilla por defecto
 (demonios / vida total / plazas): 4/186/2, 4/226/2, 6/312/3, 9/476/3, 9/502/3, 10/524/4,
-11/628/4, 14/764/4, 14/804/4, 16/862/4. XP base de la sesión: 1494 → nivel 11 y 10 cartas.
+11/628/4, 14/764/4, 14/804/4, 16/862/4. XP base de los primeros 10 niveles: 1494 → nivel 11 y
+10 cartas. Con el escalado (día 14), la XP de esas 10 oleadas sube a 2080 y se llega al nivel 12
+(11 cartas); más allá de la 10 el director sigue: oleadas 11 a 20 con 16 demonios, amenaza
+38 → 62 y vida escalada 1728 → 3958.
 
 En la partida **puedes morir**; en el entrenamiento no.
 

@@ -210,7 +210,8 @@
             down: false
           });
         } else {
-          var remaining = DS.SESSION_CONFIG.waves[runScene.waveIndex] ? DS.SESSION_CONFIG.waves[runScene.waveIndex].enemies.length - runScene.spawnIndex : 0;
+          var curWave = runScene.getCurrentWave();
+          var remaining = curWave ? curWave.enemies.length - runScene.spawnIndex : 0;
           DS.Screens.setTargetInfo({
             name: 'OLEADA',
             pct: 0,

@@ -27,7 +27,20 @@
   function Enemy(options) {
     options = options || {};
     this.type = options.type || 'stalker';
-    this.cfg = typeCfg(this.type);
+    // Escalado por nivel (día 14): la vida, el daño, la velocidad y la XP salen de los datos
+    // base y de DS.LevelScaling según el nivel de la partida (options.level = oleada; por
+    // defecto 1, que no escala). La escena solo pasa el nivel; los números viven en datos.
+    this.level = (options.level !== undefined) ? options.level : 1;
+    this.baseCfg = typeCfg(this.type);
+    if (DS.LevelScaling) {
+      var st = DS.LevelScaling.enemyStats(this.type, this.level);
+      this.level = st.level;
+      this.cfg = DS.LevelScaling.applyToCfg(this.type, this.level);
+      this.xp = st.xp;       // XP base escalada que da al morir (RunScene la aplica con mejoras)
+    } else {
+      this.cfg = this.baseCfg;
+      this.xp = undefined;
+    }
     this.shared = sharedCfg();
     this.id = options.id || ('enemy-' + this.type + '-' + (Enemy._seq = (Enemy._seq || 0) + 1));
     this.name = this.cfg.name || this.type;
