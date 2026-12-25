@@ -13,58 +13,59 @@
   var DEF = CC.defense || {};
   var PL = (DS.CONFIG && DS.CONFIG.player) || {};
 
-  // Habilidades manuales (datos para el día 17). `kind` describe el efecto previsto; los números
-  // son la base de partida y se ajustarán al programar el efecto con el sistema de combate.
+  // Habilidades manuales (día 17). `kind` describe el efecto (ver CombatSystem.requestSkill);
+  // `hitstop` y `knockback` se añadieron al programar los efectos (D-076). `armor` y
+  // `postureDamage` quedan como datos reservados: no hay medidor de postura todavía (D-077).
   var SKILLS = {
     tanjiro: {
       h1: {
         id: 'corte_agua', name: 'Corte de Agua', kind: 'dash_arc',
-        desc: 'Avance en arco', cooldownMs: 4000, startupMs: 120, activeMs: 160,
-        damage: 18, advancePx: 44, reach: 42, width: 50, arc: 120
+        desc: 'Avance en arco', cooldownMs: 4000, startupMs: 120, activeMs: 160, recoveryMs: 260,
+        damage: 18, advancePx: 44, reach: 42, width: 50, arc: 120, hitstop: 70, knockback: 160
       },
       h2: {
         id: 'danza_fuego', name: 'Danza del Dios del Fuego', kind: 'burst',
-        desc: 'Ráfaga', cooldownMs: 6000, startupMs: 150, activeMs: 260,
-        damage: 12, hits: 2, reach: 56, width: 48, arc: 180
+        desc: 'Ráfaga', cooldownMs: 6000, startupMs: 150, activeMs: 260, recoveryMs: 340,
+        damage: 12, hits: 2, reach: 56, width: 48, arc: 180, hitstop: 45, knockback: 90
       },
       ult: {
         id: 'sol_mediodia', name: 'Sol de mediodía', kind: 'burst_area',
-        desc: 'Ráfaga amplia alrededor', cooldownMs: 25000, startupMs: 300, activeMs: 500,
-        damage: 30, hits: 3, radius: 96
+        desc: 'Ráfaga amplia alrededor', cooldownMs: 25000, startupMs: 300, activeMs: 500, recoveryMs: 520,
+        damage: 30, hits: 3, radius: 96, hitstop: 60, knockback: 180
       }
     },
     zenitsu: {
       h1: {
         id: 'primera_forma', name: 'Primera Forma', kind: 'dash_line',
-        desc: 'Desplazamiento relámpago', cooldownMs: 4000, startupMs: 70, activeMs: 180,
-        damage: 20, advancePx: 84, reach: 34, width: 36
+        desc: 'Desplazamiento relámpago', cooldownMs: 4000, startupMs: 70, activeMs: 180, recoveryMs: 240,
+        damage: 20, advancePx: 84, reach: 34, width: 36, hitstop: 70, knockback: 140
       },
       h2: {
         id: 'contraataque', name: 'Contraataque instantáneo', kind: 'counter',
-        desc: 'Contraataque tras esquiva o parry', cooldownMs: 5000, startupMs: 60, activeMs: 140,
-        damage: 26, windowMs: 420, reach: 38, width: 42, arc: 120
+        desc: 'Contraataque tras esquiva o parry', cooldownMs: 5000, startupMs: 60, activeMs: 140, recoveryMs: 300,
+        damage: 26, windowMs: 420, reach: 38, width: 42, arc: 120, hitstop: 90, knockback: 180
       },
       ult: {
         id: 'trueno_furia', name: 'Trueno y furia', kind: 'dash_multi',
-        desc: 'Embestidas relámpago encadenadas', cooldownMs: 25000, startupMs: 120, activeMs: 520,
-        damage: 22, hits: 5, advancePx: 70, reach: 38, width: 40
+        desc: 'Embestidas relámpago encadenadas', cooldownMs: 25000, startupMs: 120, activeMs: 520, recoveryMs: 480,
+        damage: 22, hits: 5, advancePx: 70, reach: 38, width: 40, hitstop: 40, knockback: 80
       }
     },
     inosuke: {
       h1: {
         id: 'carga_bestial', name: 'Carga bestial', kind: 'dash_ram',
-        desc: 'Embestida', cooldownMs: 4500, startupMs: 160, activeMs: 260,
-        damage: 24, advancePx: 70, reach: 44, width: 50, armor: true, postureDamage: 40
+        desc: 'Embestida', cooldownMs: 4500, startupMs: 160, activeMs: 260, recoveryMs: 420,
+        damage: 24, advancePx: 70, reach: 44, width: 50, hitstop: 90, knockback: 220, armor: true, postureDamage: 40
       },
       h2: {
         id: 'desgarro_doble', name: 'Desgarro doble', kind: 'area',
-        desc: 'Área cercana con retroceso', cooldownMs: 6000, startupMs: 140, activeMs: 240,
-        damage: 16, hits: 2, radius: 58, knockback: 240, postureDamage: 35
+        desc: 'Área cercana con retroceso', cooldownMs: 6000, startupMs: 140, activeMs: 240, recoveryMs: 360,
+        damage: 16, hits: 2, radius: 58, hitstop: 45, knockback: 240, postureDamage: 35
       },
       ult: {
         id: 'frenesi_colmillos', name: 'Frenesí de colmillos', kind: 'spin',
-        desc: 'Giro de dos espadas alrededor', cooldownMs: 25000, startupMs: 220, activeMs: 640,
-        damage: 18, hits: 6, radius: 72, postureDamage: 60
+        desc: 'Giro de dos espadas alrededor', cooldownMs: 25000, startupMs: 220, activeMs: 640, recoveryMs: 560,
+        damage: 18, hits: 6, radius: 72, hitstop: 35, knockback: 120, postureDamage: 60
       }
     }
   };

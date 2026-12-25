@@ -68,7 +68,11 @@
         playerHpFill: doc.getElementById('hud-player-hp-fill'),
         playerStaminaFill: doc.getElementById('hud-player-stamina-fill'),
         hudCombo: doc.getElementById('hud-combo'),
-        hudParry: doc.getElementById('hud-parry')
+        hudParry: doc.getElementById('hud-parry'),
+        skillH1: doc.getElementById('hud-skill-h1'),
+        skillH2: doc.getElementById('hud-skill-h2'),
+        skillUlt: doc.getElementById('hud-skill-ult'),
+        skillCast: doc.getElementById('hud-skill-cast')
       };
       this._dummy = { name: '', pct: -1, txt: '', down: null, stunned: null };
       this._player = { hp: -1, st: -1, cls: '' };
@@ -76,6 +80,7 @@
       this._parry = { n: -1 };
       this._level = { level: -1, pct: -1, shown: null };
       this._character = '';
+      this._skills = { h1: '', h2: '', ult: '', cast: '' };
       this._handlers = handlers;
       this.els = els;
 
@@ -463,6 +468,51 @@
       if (this._combo.hot !== hot) {
         this.els.hudCombo.classList.toggle('is-hot', hot);
         this._combo.hot = hot;
+      }
+    },
+
+    /**
+     * Habilidades del HUD (día 17): estado de H1/H2/ULT (enfriamiento en segundos o «listo»)
+     * y nombre de la habilidad en curso mientras se lanza. list = [{ slot, name, cooldownLeft,
+     * ready }]; cast = { slot, name, ... } o null.
+     */
+    setSkills: function (list, cast) {
+      if (!this.els) return;
+      if (!this._skills) this._skills = { h1: '', h2: '', ult: '', cast: '' };
+      var labels = { h1: 'H1', h2: 'H2', ult: 'ULT' };
+      var els = { h1: this.els.skillH1, h2: this.els.skillH2, ult: this.els.skillUlt };
+      var arr = list || [];
+      var seen = {};
+      for (var i = 0; i < arr.length; i++) {
+        var s = arr[i];
+        var el = els[s.slot];
+        if (!el) continue;
+        seen[s.slot] = true;
+        var cool = s.cooldownLeft > 0;
+        var secs = cool ? Math.ceil(s.cooldownLeft / 1000) : 0;
+        var txt = labels[s.slot] + ' · ' + (cool ? secs + 's' : 'listo');
+        var key = txt + '|' + (cool ? '1' : '0') + '|' + (s.name || '') + '|' + (s.slot === 'ult' ? '1' : '0');
+        if (this._skills[s.slot] !== key) {
+          el.textContent = txt;
+          el.classList.toggle('is-cool', cool);
+          el.setAttribute('title', s.name || labels[s.slot]);
+          el.setAttribute('aria-label', (s.name || labels[s.slot]) + ': ' + (cool ? secs + ' s de enfriamiento' : 'lista'));
+          this._skills[s.slot] = key;
+        }
+      }
+      // Si una habilidad no viene en la lista (personaje sin datos), su chip queda oculto.
+      for (var slot in els) {
+        if (!els[slot]) continue;
+        var hide = !seen[slot];
+        if (this._skills[slot + 'Hide'] !== hide) {
+          els[slot].hidden = hide;
+          this._skills[slot + 'Hide'] = hide;
+        }
+      }
+      var castText = cast && cast.name ? cast.name.toUpperCase() : '';
+      if (this.els.skillCast && this._skills.cast !== castText) {
+        this.els.skillCast.textContent = castText;
+        this._skills.cast = castText;
       }
     },
 

@@ -489,6 +489,9 @@
     var guardPressed = false;
     var guardDown = false;
     var debugToggled = false;
+    var skill1Pressed = false;
+    var skill2Pressed = false;
+    var ultPressed = false;
     var mv = { x: 0, y: 0 };
     if (this.input) {
       if (typeof this.input.getMoveVector === 'function') mv = this.input.getMoveVector() || mv;
@@ -498,6 +501,9 @@
         dodgePressed = this.input.consumePressed('dodge');
         guardPressed = this.input.consumePressed('guard');
         debugToggled = this.input.consumePressed('debug');
+        skill1Pressed = this.input.consumePressed('skill1');
+        skill2Pressed = this.input.consumePressed('skill2');
+        ultPressed = this.input.consumePressed('ultimate');
       }
       if (typeof this.input.isActionDown === 'function') guardDown = this.input.isActionDown('guard');
     }
@@ -527,12 +533,19 @@
       if (dodgePressed) this.combat.requestDodge(mv.x, mv.y);
       if (heavyPressed) this.combat.requestHeavy();
       if (attackPressed) this.combat.requestAttack();
+      // Habilidades manuales (día 17): H1 (U), H2 (I) y ULT (O). Cada una gasta su enfriamiento.
+      if (skill1Pressed) this.combat.requestSkill('h1');
+      if (skill2Pressed) this.combat.requestSkill('h2');
+      if (ultPressed) this.combat.requestSkill('ult');
       this.combat.setGuard(guardPressed, guardDown);
     }
     var factor = this.combat.getMoveFactor();
     if (this.combat.isDodging()) {
       var dv = this.combat.getDodgeVelocity();
       this.player.update(dt, 0, 0, this.arena, true, dv);
+    } else if (this.combat.isCastingSkill()) {
+      // La habilidad avanza hacia delante lo que dice su dato (`advancePx`).
+      this.player.update(dt, 0, 0, this.arena, true, this.combat.getSkillVelocity());
     } else {
       this.player.update(dt, (this.combat.isDead() ? 0 : mv.x) * factor, (this.combat.isDead() ? 0 : mv.y) * factor, this.arena, this.combat.locksFacing());
     }
@@ -757,6 +770,9 @@
     if (phase !== 'idle') {
       outline(this.combat.getHitbox(), phase === 'active' ? '#ff5a6e' : (phase === 'startup' ? '#ffd75a' : '#9c8fb5'));
     }
+    if (this.combat.isCastingSkill()) {
+      outline(this.combat.getHitbox(), this.combat.getSkillPhase() === 'active' ? '#ff5a6e' : '#ffd75a');
+    }
     ctx.save();
     ctx.fillStyle = '#f3ead9';
           ctx.font = '6px monospace';
@@ -821,10 +837,11 @@
     }
 
     this.player.draw(ctx, origin);
-    // Defensa y corte del jugador: se reutilizan los dibujos de la escena de arena.
+    // Defensa, corte y habilidad del jugador: se reutilizan los dibujos de la escena de arena.
     if (DS.ArenaScene) {
       DS.ArenaScene.prototype._drawDefense.call(this, ctx);
       DS.ArenaScene.prototype._drawAttack.call(this, ctx);
+      DS.ArenaScene.prototype._drawSkill.call(this, ctx);
     }
     // Efectos del slice: estela de katana, ondas de agua/fuego y partículas.
     this.effects.draw(ctx, origin);

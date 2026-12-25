@@ -197,6 +197,7 @@
         DS.Screens.setPlayerStatus(c.hp, c.maxHp, c.stamina, c.maxStamina, c.getState());
         DS.Screens.setCombo(c.combo);
         DS.Screens.setParry(c.parryCount);
+        DS.Screens.setSkills(c.getSkillStatus(), c.getSkillCast());
         return;
       }
       if (app.mode === 'run') {
@@ -206,6 +207,7 @@
         DS.Screens.setPlayerStatus(rc.hp, rc.maxHp, rc.stamina, rc.maxStamina, rc.getState());
         DS.Screens.setCombo(rc.combo);
         DS.Screens.setParry(rc.parryCount);
+        DS.Screens.setSkills(rc.getSkillStatus(), rc.getSkillCast());
         var focus = runScene.getFocusEnemy();
         if (focus) {
           var stunned = focus.isStunned();

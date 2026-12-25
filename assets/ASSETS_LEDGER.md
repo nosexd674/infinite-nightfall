@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-25 (v1.3.0, día 15)
+Actualizado: 2026-12-25 (v1.4.0, día 16)
 
 ## Assets
 
@@ -36,6 +36,14 @@ referencia a ningún fotograma del anime.
 
 ## Notas por versión
 
+- **v1.4.0 (día 16):** sin arte ni audio nuevos: los personajes (Tanjiro, Zenitsu e Inosuke) se
+  dibujan con primitivas de Canvas en `Player.draw` (haori verde; haori amarillo con triángulos;
+  torso desnudo, máscara de jabalí y dos espadas) y la vista previa del menú usa el mismo dibujo
+  sobre un lienzo de 40×40. Textos nuevos: selector del menú, «PV … · Vel … · Daño ×… · Cadena …
+  golpes», «Personaje: …» en el resultado y la tarjeta de cada personaje. Las capturas
+  `docs/capturas/dia16-menu-personajes.png` y `docs/capturas/dia16-zenitsu-oleada2.png` son
+  pantallas del propio juego en Chrome (no son assets del paquete). El paquete no añade imágenes,
+  fuentes ni audio.
 - **v1.3.0 (día 15):** sin arte nuevo ni archivos de imagen: el jefe «Demonio de la mano» se dibuja
   en el momento con Canvas (`Boss.draw`, igual que los demonios; sin recursos externos). Textos
   nuevos del HUD: «DEMONIO DE LA MANO · FASE 2», «BARRIDO», «¡AGARRE! ESQUIVA O PARRY», «¡FASE 2!»,
@@ -58,6 +66,14 @@ referencia a ningún fotograma del anime.
   jugador y el texto de depuración se dibujan con `fillText` de Canvas y la fuente del sistema
   (monoespaciada en negrita 8 px), igual que los números de daño y el «!» del hostigador. El
   paquete no añade imágenes, fuentes ni audio.
+
+- **v1.5.0 (día 17):** sin arte nuevo. Las habilidades H1/H2/ULT se dibujan en el momento con
+  primitivas de Canvas (`ArenaScene._drawSkill`, reutilizado por `RunScene`): arcos delante en
+  las direccionales, anillos en las de área, radios giratorios en el giro y puntos de estela en
+  las embestidas, con los colores `#57b7e8` (Tanjiro, agua), `#ffe24a` (Zenitsu, rayo) y
+  `#9be36a` (Inosuke, verde bestial). El nombre de la habilidad sobre el personaje usa el
+  `fillText` y la fuente del sistema del feedback existente; los chips del HUD (`H1`, `H2`,
+  `ULT`) son texto y CSS. El paquete no añade imágenes, fuentes ni audio.
 
 ## Archivos referenciados
 

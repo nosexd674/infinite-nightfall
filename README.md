@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.4.0 (día 16 — personajes 2 y 3: Tanjiro, Zenitsu e Inosuke)**. Incluye menú,
+Versión: **v1.5.0 (día 17 — habilidades H1/H2 y ULT de Tanjiro, Zenitsu e Inosuke)**. Incluye menú,
 **introducción breve**, **partida sin techo** (la oleada 10 es un hito, no el final) con enemigos reales (acechadores, brutos y
 **hostigadores**, que se quedan a media distancia y disparan dardos telegrafiados) que
 **ven, oyen, recuerdan y reaccionan** (día 11): solo te perciben si no hay un obstáculo entre
@@ -38,10 +38,19 @@ de siempre), **Zenitsu Agatsuma** (velocidad explosiva: 150 px/s, cadena de 4 go
 larga y con menos enfriamiento) e **Inosuke Hashibira** (agresivo: 120 PV, daño ×1,15, cadena de
 5 golpes con más alcance y ancho, pesado de 32; algo más lento: 108 px/s, esquiva más corta y
 enfriamiento mayor). Cada uno tiene su dibujo, su cadena, su pesado, su esquiva, su guardia/parry
-y sus habilidades H1/H2/ULT en datos (Corte de Agua y Danza del Dios del Fuego; Primera Forma y
-Contraataque instantáneo; Carga bestial y Desgarro doble); los botones H1/H2/ULT todavía no
-tienen efecto (llegan el día 17). El personaje elegido se recuerda en memoria, se usa también en
-el entrenamiento y se ve en el resultado («Personaje: …»). **experiencia y nivel**: cada demonio derrotado da XP (en el nivel
+y sus habilidades H1/H2/ULT, que ya **funcionan (día 17)**: **Tanjiro** tiene Corte de Agua (H1:
+avanza 44 px en arco, un golpe de 18), Danza del Dios del Fuego (H2: ráfaga de 2 golpes de 12)
+y Sol de mediodía (ULT: ráfaga de radio 96, 3 golpes de 30); **Zenitsu** tiene Primera Forma (H1:
+desplazamiento relámpago de 84 px, un golpe de 20 × 0,9), Contraataque instantáneo (H2: 26 × 0,9,
+solo tras esquivar o hacer parry dentro de su ventana de 420 ms; si no, no se lanza ni gasta
+enfriamiento) y Trueno y furia (ULT: 5 embestidas de 22 × 0,9 con avance de 70 px); **Inosuke**
+tiene Carga bestial (H1: embestida de 70 px, 24 × 1,15 y retroceso 220), Desgarro doble (H2:
+área de radio 58, 2 golpes de 16 × 1,15 y retroceso 240) y Frenesí de colmillos (ULT: giro de
+radio 72, 6 golpes de 18 × 1,15). Cada habilidad gasta el enfriamiento de su dato (4-6 s en H1/H2,
+25 s en la ULT), muestra su nombre al lanzarla (texto sobre el personaje y en el HUD) y su
+enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`), y dibuja su efecto con Canvas
+(arcos, anillos, estela; agua, rayo o verde bestial según el personaje). El personaje elegido se
+recuerda en memoria, se usa también en el entrenamiento y se ve en el resultado («Personaje: …»). **experiencia y nivel**: cada demonio derrotado da XP (en el nivel
 1: acechador 14, bruto 26, hostigador 10; después sube con el nivel), el HUD muestra el
 nivel y la barra de XP, y al subir de nivel la acción se pausa y se elige **una de tres cartas de
 mejora válidas y distintas** (con 1, 2 o 3, con el ratón o tocando la carta). Hay **20 mejoras**
@@ -57,8 +66,8 @@ colisión, cámara, pausa, FPS y controles táctiles; **ataque ligero encadenado
 (aturde al enemigo) y **contador de combo**. Efectos provisionales: estela de la katana, onda de
 agua en el tercer golpe ligero, estallido de fuego en el pesado, partículas y pausa breve al
 derrotar a un demonio. El **menú** permite elegir personaje (Tanjiro, Zenitsu o Inosuke) con una
-vista previa de su dibujo, su descripción y sus cifras. Los botones H1, H2 y ULT aún registran la
-pulsación sin efecto (llegan en el día 17).
+vista previa de su dibujo, su descripción y sus cifras. Las habilidades se lanzan con **U** (H1), **I** (H2) y **O** (ULT) o con los botones táctiles H1, H2
+  y ULT; cada una tiene su enfriamiento visible en el HUD.
 
 ## Cómo se juega
 
@@ -177,10 +186,13 @@ Esquiva, bloquea o haz parry (con el hostigador, el parry al dardo lo aturde a d
 **contador de combo** sube con cada golpe que impacta y vuelve a 0 tras
 1,8 s sin impactar. El tercer golpe ligero dibuja una **onda de agua** y el pesado un
 **estallido de fuego**; al derrotar a un demonio hay partículas, un destello y una pausa breve.
-También funcionan **pausar** (Esc, P o botón II) y el **modo debug** de hitboxes (H o F1). Los
-botones H1, H2 y ULT se ven y registran la pulsación, pero su efecto llega más adelante. Los
-controles táctiles solo aparecen en pantallas táctiles, y solo durante la partida o el
-entrenamiento.
+También funcionan **pausar** (Esc, P o botón II) y el **modo debug** de hitboxes (H o F1).
+**Habilidades (día 17):** H1 con U o botón H1, H2 con I o botón H2 y ULT con O o botón ULT. Al
+lanzarlas aparece su nombre sobre el personaje y en el HUD, y el chip de la habilidad muestra su
+enfriamiento en segundos hasta volver a «listo». Mientras dura una habilidad no puedes atacar,
+esquivar ni guardar; el Contraataque instantáneo de Zenitsu solo se lanza justo después de una
+esquiva o de un parry. Los controles táctiles solo aparecen en pantallas táctiles, y solo durante
+la partida o el entrenamiento.
 
 ## Créditos y licencia
 

@@ -73,12 +73,13 @@
     merged.defense = def;
     this.cfg = merged;
     this.chain = (merged.lightChain || []).slice();
+    this.skillDefs = char.skills || {};
   };
 
   CombatSystem.prototype.reset = function () {
     var def = this.cfg.defense || {};
     var st = def.stamina || {};
-    this.state = 'idle';          // 'idle' | 'attack' | 'dodge' | 'guard' | 'recovery' | 'stun'
+    this.state = 'idle';          // 'idle' | 'attack' | 'skill' | 'dodge' | 'guard' | 'recovery' | 'stun'
     this.stepIndex = -1;          // 0..2 dentro de lightChain (-1 en el pesado o fuera de ataque)
     this.attack = null;           // definición del golpe actual
     this.heavy = false;           // true = el golpe actual es el ataque pesado
@@ -113,6 +114,14 @@
     this.damageTakenMul = 1;      // multiplica el daño recibido por el propietario
     this.dodgeCooldownMul = 1;    // multiplica el enfriamiento de la esquiva
     this.parryEmpowered = false;  // true = el siguiente golpe que acierte lleva el contragolpe
+    // Habilidades manuales (día 17): H1, H2 y ULT salen de characterConfig.skills.
+    this.skillDefs = (this.character && this.character.skills) || this.skillDefs || {};
+    this.skill = null;            // definición de la habilidad en curso (o null)
+    this.skillSlot = null;        // 'h1' | 'h2' | 'ult'
+    this.skillT = 0;              // ms transcurridos de la habilidad
+    this.skillHitIndex = 0;       // tandas de golpe ya aplicadas (multi-golpe)
+    this.skillCooldowns = { h1: 0, h2: 0, ult: 0 }; // ms de enfriamiento restantes por botón
+    this.sinceDefenseMs = Infinity; // ms desde la última esquiva o parry (para Contraataque instantáneo)
     this.staminaRegenDelayLeft = 0;
     this.dodgeT = 0;
     this.dodgeDir = { x: 0, y: 1 };
@@ -176,7 +185,83 @@
     return this.state === 'dodge' && this.dodgeT < (d.iframesMs || 0);
   };
   /** El atacante no gira a mitad del golpe; el que esquiva ya fijó su orientación al salir. */
-  CombatSystem.prototype.locksFacing = function () { return this.isAttacking() || this.isDodging() || this.state === 'dead'; };
+  CombatSystem.prototype.locksFacing = function () { return this.isAttacking() || this.isDodging() || this.isCastingSkill() || this.state === 'dead'; };
+
+  // --- Habilidades manuales (día 17) ---
+
+  CombatSystem.prototype.isCastingSkill = function () { return this.state === 'skill'; };
+  CombatSystem.prototype.getSkill = function () { return this.state === 'skill' ? this.skill : null; };
+  CombatSystem.prototype.getSkillSlot = function () { return this.state === 'skill' ? this.skillSlot : null; };
+  CombatSystem.prototype.getSkillT = function () { return this.state === 'skill' ? this.skillT : 0; };
+
+  /** Habilidad configurada para un botón ('h1' | 'h2' | 'ult') o null. */
+  CombatSystem.prototype.getSkillDef = function (slot) {
+    return (this.skillDefs && this.skillDefs[slot]) || null;
+  };
+
+  /** Enfriamiento restante (ms) de un botón de habilidad. */
+  CombatSystem.prototype.getSkillCooldown = function (slot) {
+    var v = this.skillCooldowns ? this.skillCooldowns[slot] : 0;
+    return v > 0 ? v : 0;
+  };
+
+  /** ¿Está la habilidad lista para lanzarse? (definida y sin enfriamiento) */
+  CombatSystem.prototype.isSkillReady = function (slot) {
+    var def = this.getSkillDef(slot);
+    return !!def && this.getSkillCooldown(slot) <= 0;
+  };
+
+  /** Estado de las tres habilidades para el HUD: [{ slot, id, name, cooldownMs, cooldownLeft, ready }]. */
+  CombatSystem.prototype.getSkillStatus = function () {
+    var out = [];
+    var slots = ['h1', 'h2', 'ult'];
+    for (var i = 0; i < slots.length; i++) {
+      var slot = slots[i];
+      var def = this.getSkillDef(slot);
+      if (!def) continue;
+      var left = this.getSkillCooldown(slot);
+      out.push({
+        slot: slot,
+        id: def.id,
+        name: def.name,
+        cooldownMs: def.cooldownMs || 0,
+        cooldownLeft: left,
+        ready: left <= 0
+      });
+    }
+    return out;
+  };
+
+  /** Habilidad en curso para el HUD (nombre al lanzar) o null. */
+  CombatSystem.prototype.getSkillCast = function () {
+    if (this.state !== 'skill' || !this.skill) return null;
+    return { slot: this.skillSlot, id: this.skill.id, name: this.skill.name, t: this.skillT, totalMs: this.getSkillTotalMs() };
+  };
+
+  /** Fase de la habilidad en curso: 'startup' | 'active' | 'recovery' | 'idle'. */
+  CombatSystem.prototype.getSkillPhase = function () {
+    if (this.state !== 'skill' || !this.skill) return 'idle';
+    if (this.skillT < this.skill.startupMs) return 'startup';
+    if (this.skillT < this.skill.startupMs + this.skill.activeMs) return 'active';
+    return 'recovery';
+  };
+
+  CombatSystem.prototype.getSkillTotalMs = function () {
+    var s = this.skill;
+    return s ? s.startupMs + s.activeMs + s.recoveryMs : 0;
+  };
+
+  /** Velocidad de avance de la habilidad en curso (px/s) durante anticipación y fase activa. */
+  CombatSystem.prototype.getSkillVelocity = function () {
+    if (this.state !== 'skill' || !this.skill) return { x: 0, y: 0 };
+    var s = this.skill;
+    var adv = s.advancePx || 0;
+    var ms = (s.startupMs || 0) + (s.activeMs || 0);
+    if (!(adv > 0) || !(ms > 0)) return { x: 0, y: 0 };
+    if (this.skillT >= ms) return { x: 0, y: 0 };
+    var speed = adv / (ms / 1000);
+    return { x: this.facing.x * speed, y: this.facing.y * speed };
+  };
   CombatSystem.prototype.getAttack = function () { return this.attack; };
   CombatSystem.prototype.getStepIndex = function () { return this.stepIndex; };
 
@@ -202,6 +287,7 @@
   CombatSystem.prototype.getMoveFactor = function () {
     var def = this.cfg.defense || {};
     if (this.state === 'dead') return 0;
+    if (this.state === 'skill') return 0; // durante una habilidad solo cuenta su avance
     if (this.state === 'attack' && this.attack) {
       if (this.attack.moveFactor !== undefined) return this.attack.moveFactor;
       return this.cfg.moveFactor === undefined ? 1 : this.cfg.moveFactor;
@@ -316,9 +402,52 @@
     this.guardHeld = false;
     this.parryWindowLeft = 0;
     this.parryEmpowered = false;
+    this.sinceDefenseMs = 0; // desde aquí cuenta la ventana de Contraataque instantáneo
     this.dodgeCooldownLeft = (d.cooldownMs || 0) * (this.dodgeCooldownMul > 0 ? this.dodgeCooldownMul : 1);
     if (this.owner && typeof this.owner.face === 'function') this.owner.face(dx, dy);
     return true;
+  };
+
+  /**
+   * Petición de habilidad manual (día 17): slot = 'h1' | 'h2' | 'ult'.
+   * - Solo desde reposo (idle), como el pesado; durante ataque, esquiva, guardia, habilidad,
+   *   aturdimiento o recuperación se ignora.
+   * - Si la habilidad está en enfriamiento o no existe, devuelve false y no gasta nada.
+   * - `kind: 'counter'` (Contraataque instantáneo) solo se puede lanzar si la última esquiva o
+   *   parry fue hace `windowMs` o menos; si no, devuelve false sin gastar enfriamiento.
+   * - Al lanzarla gasta el enfriamiento del dato (`cooldownMs`) y fija la orientación.
+   */
+  CombatSystem.prototype.requestSkill = function (slot) {
+    var def = this.getSkillDef(slot);
+    if (!def || this.state !== 'idle') return false;
+    if (this.getSkillCooldown(slot) > 0) return false;
+    if (def.kind === 'counter') {
+      var win = def.windowMs || 0;
+      if (!(win > 0) || !(this.sinceDefenseMs <= win)) return false;
+    }
+    this._startSkill(slot, def);
+    return true;
+  };
+
+  CombatSystem.prototype._startSkill = function (slot, def) {
+    this.state = 'skill';
+    this.skill = def;
+    this.skillSlot = slot;
+    this.skillT = 0;
+    this.skillHitIndex = 0;
+    // Punto de lanzamiento: la caja de las habilidades que avanzan cubre el corredor recorrido.
+    this.skillStartX = this.owner ? this.owner.x : 0;
+    this.skillStartY = this.owner ? this.owner.y : 0;
+    this.attack = null;
+    this.stepIndex = -1;
+    this.heavy = false;
+    this.buffered = false;
+    this.hitTargets = new Set();
+    this.guardHeld = false;
+    this.parryWindowLeft = 0;
+    this._captureFacing();
+    if (def.cooldownMs > 0) this.skillCooldowns[slot] = def.cooldownMs;
+    this._setFeedback(def.name, 'skill');
   };
 
   /** Velocidad (px/s) del desplazamiento de esquiva actual; {0,0} si no se está esquivando. */
@@ -435,6 +564,7 @@
       if (this.parryWindowLeft > 0) {
         this.parryWindowLeft = 0;
         this.parryCount++;
+        this.sinceDefenseMs = 0; // un parry abre la ventana de Contraataque instantáneo
         out.result = 'parried';
         this._setFeedback('¡PARRY!', 'parry');
         if (source && typeof source.stun === 'function') source.stun((p.stunMs || 0) + this.parryStunAdd);
@@ -499,6 +629,10 @@
     this.stunMsLeft = 0;
     this.recoveryMsLeft = 0;
     this.feedback = null;
+    this.skill = null;
+    this.skillSlot = null;
+    this.skillT = 0;
+    this.skillHitIndex = 0;
   };
 
   /** Al acabar (o cancelar) la esquiva se quita la velocidad del impulso: sin derrape posterior. */
@@ -526,8 +660,35 @@
 
   /** Hitbox del golpe actual (misma durante todo el ataque; solo hace daño en fase activa). */
   CombatSystem.prototype.getHitbox = function () {
+    if (this.owner && this.state === 'skill' && this.skill) {
+      return this._skillHitbox(this.skill);
+    }
     if (!this.attack || !this.owner) return null;
     return computeHitbox(this.owner.x, this.owner.y, this.facing, { reach: this.getEffectiveReach(this.attack), width: this.getEffectiveWidth(this.attack) });
+  };
+
+  /** Caja de una habilidad: círculo (cuadrado que lo envuelve) si tiene `radius`; si no,
+      caja cardinal delante del jugador con su alcance y ancho. */
+  CombatSystem.prototype._skillHitbox = function (def) {
+    if (!def || !this.owner) return null;
+    if (def.radius > 0) {
+      return { x: this.owner.x - def.radius, y: this.owner.y - def.radius, w: def.radius * 2, h: def.radius * 2 };
+    }
+    var box = computeHitbox(this.owner.x, this.owner.y, this.facing, { reach: def.reach || 0, width: def.width || 0 });
+    // Si la habilidad avanza, durante su fase activa la caja incluye también el tramo ya
+    // recorrido desde el punto de lanzamiento (corredor), para no perder objetivos al pasar.
+    if (def.advancePx > 0 && this.skillStartX !== undefined) {
+      var fx = this.facing.x, fy = this.facing.y;
+      if (Math.abs(fx) >= Math.abs(fy)) {
+        if (fx >= 0) { var x0 = Math.min(box.x, this.skillStartX); box.w = (box.x + box.w) - x0; box.x = x0; }
+        else { var x1 = Math.max(box.x + box.w, this.skillStartX); box.x = Math.min(box.x, x1); box.w = x1 - box.x; }
+      } else if (fy >= 0) {
+        var y0 = Math.min(box.y, this.skillStartY); box.h = (box.y + box.h) - y0; box.y = y0;
+      } else {
+        var y1 = Math.max(box.y + box.h, this.skillStartY); box.y = Math.min(box.y, y1); box.h = y1 - box.y;
+      }
+    }
+    return box;
   };
 
   /** Temporizadores que no dependen del ataque (enfriamiento, parry, resistencia, combo). */
@@ -538,6 +699,12 @@
     if (this.state === 'guard' && this.parryWindowLeft > 0) {
       this.parryWindowLeft = Math.max(0, this.parryWindowLeft - dtMs);
     }
+    if (this.skillCooldowns) {
+      if (this.skillCooldowns.h1 > 0) this.skillCooldowns.h1 = Math.max(0, this.skillCooldowns.h1 - dtMs);
+      if (this.skillCooldowns.h2 > 0) this.skillCooldowns.h2 = Math.max(0, this.skillCooldowns.h2 - dtMs);
+      if (this.skillCooldowns.ult > 0) this.skillCooldowns.ult = Math.max(0, this.skillCooldowns.ult - dtMs);
+    }
+    if (this.sinceDefenseMs !== Infinity) this.sinceDefenseMs += dtMs;
     if (this.staminaRegenDelayLeft > 0) this.staminaRegenDelayLeft = Math.max(0, this.staminaRegenDelayLeft - dtMs);
     if (this.state !== 'guard' && this.stamina < this.maxStamina && this.staminaRegenDelayLeft <= 0) {
       this.stamina = Math.min(this.maxStamina, this.stamina + (st.regenPerSec || 0) * dtMs / 1000);
@@ -607,6 +774,11 @@
       return;
     }
 
+    if (this.state === 'skill' && this.skill) {
+      this._updateSkill(dtMs, targets || []);
+      return;
+    }
+
     if (this.state !== 'attack' || !this.attack) return;
 
     var def = this.attack;
@@ -637,8 +809,49 @@
     }
   };
 
+  /**
+   * Avanza la habilidad en curso (día 17). Mismo esquema que un ataque: anticipación, fase
+   * activa y recuperación. En la fase activa los golpes se reparten en `hits` tandas (1 por
+   * defecto): cada tanda vacía la lista de objetivos ya golpeados (un golpe por objetivo y
+   * tanda) y aplica el daño del personaje con knockback, hitstop y números flotantes.
+   */
+  CombatSystem.prototype._updateSkill = function (dtMs, targets) {
+    var def = this.skill;
+    var prevT = this.skillT;
+    var activeStart = def.startupMs || 0;
+    var activeEnd = activeStart + (def.activeMs || 0);
+    var total = this.getSkillTotalMs();
+    var nextT = Math.min(prevT + dtMs, total);
+    this.skillT = nextT;
+    var hits = def.hits > 0 ? Math.floor(def.hits) : 1;
+    var slice = (def.activeMs || 0) / hits;
+    if (nextT > activeStart && prevT < activeEnd && slice > 0) {
+      for (var k = this.skillHitIndex; k < hits; k++) {
+        var wStart = activeStart + k * slice;
+        var wEnd = wStart + slice;
+        if (nextT > wStart && prevT < wEnd) {
+          this.hitTargets = new Set();
+          this._applyHits(def, targets);
+          this.skillHitIndex = k + 1;
+        } else if (wStart >= nextT) {
+          break;
+        }
+      }
+    }
+    if (this.skillT >= total) {
+      this.state = 'idle';
+      this.skill = null;
+      this.skillSlot = null;
+      this.skillT = 0;
+      this.skillHitIndex = 0;
+      this.hitTargets = new Set();
+    }
+  };
+
   CombatSystem.prototype._applyHits = function (def, targets) {
-    var box = computeHitbox(this.owner.x, this.owner.y, this.facing, { reach: this.getEffectiveReach(def), width: this.getEffectiveWidth(def) });
+    var box = (this.state === 'skill' && def === this.skill)
+      ? this._skillHitbox(def)
+      : computeHitbox(this.owner.x, this.owner.y, this.facing, { reach: this.getEffectiveReach(def), width: this.getEffectiveWidth(def) });
     var dmg = Math.max(1, Math.round(def.damage * (this.damageMul > 0 ? this.damageMul : 1)));
     var comboWindow = (this.cfg.combo && this.cfg.combo.windowMs) || 0;
     for (var i = 0; i < targets.length; i++) {

@@ -54,6 +54,9 @@
     var guardPressed = false;
     var guardDown = false;
     var debugToggled = false;
+    var skill1Pressed = false;
+    var skill2Pressed = false;
+    var ultPressed = false;
     var mv = { x: 0, y: 0 };
     if (this.input) {
       if (typeof this.input.getMoveVector === 'function') mv = this.input.getMoveVector() || mv;
@@ -63,6 +66,9 @@
         dodgePressed = this.input.consumePressed('dodge');
         guardPressed = this.input.consumePressed('guard');
         debugToggled = this.input.consumePressed('debug');
+        skill1Pressed = this.input.consumePressed('skill1');
+        skill2Pressed = this.input.consumePressed('skill2');
+        ultPressed = this.input.consumePressed('ultimate');
       }
       if (typeof this.input.isActionDown === 'function') guardDown = this.input.isActionDown('guard');
     }
@@ -77,16 +83,22 @@
 
     this.time += dt;
 
-    // Defensa y ataques: la esquiva manda ese frame; la guardia se mantiene mientras se pulse.
+    // Defensa, ataques y habilidades: la esquiva manda ese frame; la guardia se mantiene
+    // mientras se pulse; H1 (U), H2 (I) y ULT (O) lanzan la habilidad del personaje (día 17).
     if (dodgePressed) this.combat.requestDodge(mv.x, mv.y);
     if (heavyPressed) this.combat.requestHeavy();
     if (attackPressed) this.combat.requestAttack();
+    if (skill1Pressed) this.combat.requestSkill('h1');
+    if (skill2Pressed) this.combat.requestSkill('h2');
+    if (ultPressed) this.combat.requestSkill('ult');
     this.combat.setGuard(guardPressed, guardDown);
 
     var factor = this.combat.getMoveFactor();
     if (this.combat.isDodging()) {
       var dv = this.combat.getDodgeVelocity();
       this.player.update(dt, 0, 0, this.arena, true, dv);
+    } else if (this.combat.isCastingSkill()) {
+      this.player.update(dt, 0, 0, this.arena, true, this.combat.getSkillVelocity());
     } else {
       this.player.update(dt, mv.x * factor, mv.y * factor, this.arena, this.combat.locksFacing());
     }
@@ -143,6 +155,95 @@
     ctx.restore();
   };
 
+  /** Dibuja la habilidad en curso (día 17): formas geométricas originales con Canvas, sin
+      imágenes: arcos delante en las direccionales, anillos en las de área y estela en las
+      embestidas. El color es el del personaje (agua, rayo o verde bestial). */
+  ArenaScene.prototype._drawSkill = function (ctx) {
+    var c = this.combat;
+    if (!c.isCastingSkill || !c.isCastingSkill()) return;
+    var def = c.getSkill();
+    var phase = c.getSkillPhase();
+    var t = c.getSkillT();
+    var origin = this.camera.getOrigin();
+    var sx = Math.round(this.player.x) - origin.x;
+    var sy = Math.round(this.player.y) - origin.y;
+    var colors = {
+      tanjiro: { main: '#57b7e8', glow: '#e8fbff' },
+      zenitsu: { main: '#ffe24a', glow: '#fff7c2' },
+      inosuke: { main: '#9be36a', glow: '#e9ffd6' }
+    };
+    var col = colors[this.player.characterId] || colors.tanjiro;
+    var f = c.facing;
+    var ang = Math.atan2(f.y, f.x);
+    var i, d, a;
+    ctx.save();
+    if (def.radius > 0) {
+      // Área alrededor del jugador: anillo que se abre y, en el giro, radios giratorios.
+      var k = phase === 'startup' ? 0.4 : (phase === 'active' ? 0.7 + 0.3 * ((t - def.startupMs) / Math.max(1, def.activeMs)) : 1);
+      var r = def.radius * Math.max(0.25, Math.min(1, k));
+      ctx.globalAlpha = phase === 'active' ? 0.85 : 0.45;
+      ctx.strokeStyle = col.main;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = col.glow;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r * 0.65, 0, Math.PI * 2);
+      ctx.stroke();
+      if (def.kind === 'spin' && phase === 'active') {
+        ctx.globalAlpha = 0.7;
+        ctx.fillStyle = col.main;
+        for (i = 0; i < 4; i++) {
+          a = t * 0.02 + i * Math.PI / 2;
+          ctx.fillRect(Math.round(sx + Math.cos(a) * r) - 2, Math.round(sy + Math.sin(a) * r) - 2, 4, 4);
+        }
+      }
+    } else {
+      // Direccional: arco delante; en embestidas, estela detrás.
+      var half = ((def.arc || 100) * Math.PI / 180) / 2;
+      var reach = def.reach || 36;
+      var isDash = def.kind === 'dash_line' || def.kind === 'dash_arc' || def.kind === 'dash_ram' || def.kind === 'dash_multi';
+      if (phase === 'startup') {
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = col.glow;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(sx, sy + 1, Math.max(6, reach - 4), ang - half * 0.6, ang + half * 0.6);
+        ctx.stroke();
+      } else if (phase === 'active') {
+        ctx.globalAlpha = 0.95;
+        ctx.strokeStyle = col.main;
+        ctx.lineWidth = (def.kind === 'counter' || def.kind === 'dash_ram') ? 5 : 3;
+        ctx.beginPath();
+        ctx.arc(sx, sy + 1, Math.max(8, reach - 3), ang - half, ang + half);
+        ctx.stroke();
+        ctx.strokeStyle = col.glow;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(sx, sy + 1, Math.max(6, reach - 1), ang - half * 0.85, ang + half * 0.85);
+        ctx.stroke();
+        if (isDash) {
+          ctx.globalAlpha = 0.6;
+          ctx.fillStyle = col.main;
+          for (d = 1; d <= 3; d++) {
+            ctx.fillRect(Math.round(sx - f.x * (8 + d * 9)) - 2, Math.round(sy - f.y * (8 + d * 9)) - 2, 4, 4);
+          }
+        }
+      } else {
+        var rec = (t - def.startupMs - def.activeMs) / Math.max(1, def.recoveryMs);
+        ctx.globalAlpha = Math.max(0, 0.4 * (1 - rec));
+        ctx.strokeStyle = col.main;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sx, sy + 1, Math.max(6, reach - 6), ang - half, ang + half);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  };
+
   /** Dibuja la defensa del jugador: guardia, parry, esquiva/i-frames y aturdimiento. */
   ArenaScene.prototype._drawDefense = function (ctx) {
     var c = this.combat;
@@ -193,7 +294,7 @@
     var origin = this.camera.getOrigin();
     var sx = Math.round(this.player.x) - origin.x;
     var sy = Math.round(this.player.y) - origin.y - 20;
-    var colors = { parry: '#ffd75a', block: '#7fd0ff', dodge: '#e8f4ff', break: '#ff5a6e', hurt: '#ff8a8a' };
+    var colors = { parry: '#ffd75a', block: '#7fd0ff', dodge: '#e8f4ff', break: '#ff5a6e', hurt: '#ff8a8a', skill: '#ffe9a8' };
     var k = fb.lifeMs > 0 ? fb.msLeft / fb.lifeMs : 0;
     ctx.save();
     ctx.font = 'bold 8px monospace';
@@ -248,6 +349,9 @@
     outline(this.dummy.getHurtbox(), '#6fb7ff');  // cuerpo del maniquí (azul)
 
     var phase = this.combat.getPhase();
+    if (this.combat.isCastingSkill()) {
+      outline(this.combat.getHitbox(), this.combat.getSkillPhase() === 'active' ? '#ff5a6e' : '#ffd75a');
+    }
     if (phase !== 'idle') {
       var color = phase === 'active' ? '#ff5a6e' : (phase === 'startup' ? '#ffd75a' : '#9c8fb5');
       outline(this.combat.getHitbox(), color); // hitbox del ataque (roja cuando es activa)
@@ -330,6 +434,7 @@
     this.player.draw(ctx, origin);
     this._drawDefense(ctx);
     this._drawAttack(ctx);
+    this._drawSkill(ctx);
     this._drawDamageNumbers(ctx);
     this._drawFeedback(ctx);
     if (this.debugHitboxes) this._drawDebug(ctx);
