@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.2.0 (día 14 — escalado por nivel 1 a 30 y partida sin techo)**. Incluye menú,
+Versión: **v1.3.0 (día 15 — primer jefe: «Demonio de la mano»)**. Incluye menú,
 **introducción breve**, **partida sin techo** (la oleada 10 es un hito, no el final) con enemigos reales (acechadores, brutos y
 **hostigadores**, que se quedan a media distancia y disparan dardos telegrafiados) que
 **ven, oyen, recuerdan y reaccionan** (día 11): solo te perciben si no hay un obstáculo entre
@@ -23,7 +23,15 @@ sigue generando (misma semilla → mismas oleadas también más allá de la 10).
 **escalan por el nivel de la partida** (el número de oleada): del nivel 1 al 30 suben vida
 (hasta ×4,55), daño (hasta ×2,2), velocidad (hasta ×1,17) y XP (hasta ×3,58); del nivel 31 en
 adelante todo se queda en los valores del nivel 30, sin desbordes. El HUD muestra «Oleada 11 ·
-sin techo» a partir de la 11. **experiencia y nivel**: cada demonio derrotado da XP (en el nivel
+sin techo» a partir de la 11. **Y ahora hay jefe (día 15):** la oleada 10 (y cada 10 oleadas:
+20, 30…) es el encuentro del **DEMONIO DE LA MANO**, un jefe de **dos fases** (la fase 2 llega al
+50 % de su vida: se vuelve rojo, ataca más rápido y más lejos, y llama a acechadores menores).
+Tiene dos ataques avisados de 640-820 ms: el **barrido** amplio (se esquiva o se bloquea; el parry
+lo rechaza) y el **agarre** (¡no se puede bloquear! se esquiva con la esquiva o saliendo del
+carril, y el parry lo rechaza y aturde al jefe). El HUD muestra su nombre, **FASE 1/2** y el aviso
+en curso («BARRIDO» o «¡AGARRE! ESQUIVA O PARRY»). El resultado añade una línea con el jefe: si se
+superó, fase alcanzada, daño hecho y tiempo de combate. La tropa normal de esa oleada no sale: el
+encuentro es el jefe y sus adds. **experiencia y nivel**: cada demonio derrotado da XP (en el nivel
 1: acechador 14, bruto 26, hostigador 10; después sube con el nivel), el HUD muestra el
 nivel y la barra de XP, y al subir de nivel la acción se pausa y se elige **una de tres cartas de
 mejora válidas y distintas** (con 1, 2 o 3, con el ratón o tocando la carta). Hay **20 mejoras**
@@ -79,6 +87,11 @@ el día 17).
 
 - **Acechador:** rápido y frágil, persigue y golpea de cerca (12 de daño, aviso de 620 ms).
 - **Bruto:** lento y duro, golpe amplio y más daño (18, aviso de 850 ms).
+- **Jefe Demonio de la mano (oleada 10 y cada 10):** barrido amplio (22 de daño base; se
+  esquiva o se bloquea) y agarre (30 de daño base; **no se puede bloquear**, se esquiva o se hace
+  parry). Su vida, daño, velocidad y XP escalan con el nivel igual que los demonios (nivel 10:
+  495 PV, barrido 28, agarre 38, 227 XP). En la fase 2 pide acechadores menores (hasta 2 vivos y
+  4 en total) que respetan el turno y el respiro como cualquier demonio.
 - **Hostigador:** se queda a media distancia, retrocede si te acercas y hostiga con **dardos
   rápidos** (9 de daño, aviso de 380 ms). El aviso dibuja una **línea de tiro** cardinal que se
   llena hacia el punto de mira; el dardo sigue recto cuando sale. Se puede **esquivar** (salir del

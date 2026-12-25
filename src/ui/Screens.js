@@ -50,6 +50,7 @@
         resultXp: doc.getElementById('result-xp'),
         resultUpgrades: doc.getElementById('result-upgrades'),
         resultSynergies: doc.getElementById('result-synergies'),
+        resultBoss: doc.getElementById('result-boss'),
         hudLevel: doc.getElementById('hud-level'),
         hudLevelText: doc.getElementById('hud-level-text'),
         hudXpFill: doc.getElementById('hud-xp-fill'),
@@ -183,6 +184,17 @@
           var sParts = [];
           for (var s = 0; s < syn.length; s++) sParts.push(syn[s].name);
           els.resultSynergies.textContent = 'Sinergias: ' + sParts.join(' · ');
+        }
+      }
+      // Registro del jefe (día 15): nombre, si se superó, fase alcanzada, daño y tiempo.
+      if (els.resultBoss) {
+        var b = r.boss;
+        if (!b) {
+          els.resultBoss.textContent = 'Jefe: no encontrado';
+        } else {
+          var bSecs = Math.max(0, Math.round((b.combatTimeMs || 0) / 1000));
+          els.resultBoss.textContent = 'Jefe: ' + b.name + ' · ' + (b.defeated ? 'derrotado' : 'no superado') +
+            ' · fase ' + (b.phasesReached || 1) + ' · ' + (b.damageDealt || 0) + ' de daño · ' + bSecs + ' s';
         }
       }
       els.result.classList.toggle('is-defeat', !victory);

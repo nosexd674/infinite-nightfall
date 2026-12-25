@@ -41,7 +41,7 @@
                   <tr><td>Hitboxes de depuración</td><td>H / F1</td></tr>
                 </tbody>
               </table>
-              <p class="note">Mover: WASD/flechas o joystick táctil. Ataque ligero: J, clic izquierdo o botón A (cadena de 3 golpes). Ataque pesado: K o botón PES. Esquiva: Espacio o botón ESQ (invulnerable al inicio). Guardia: mantener L, Shift o botón GRD; pulsa justo antes del golpe para hacer parry y aturdir al enemigo. Los demonios avisan antes de golpear. En la partida puedes morir; en el entrenamiento el maniquí no te mata. Pausa: Esc, P o el botón II. Depuración de hitboxes: H o F1. Los botones H1, H2 y ULT aún no tienen efecto.</p>
+              <p class="note">Mover: WASD/flechas o joystick táctil. Ataque ligero: J, clic izquierdo o botón A (cadena de 3 golpes). Ataque pesado: K o botón PES. Esquiva: Espacio o botón ESQ (invulnerable al inicio). Guardia: mantener L, Shift o botón GRD; pulsa justo antes del golpe para hacer parry y aturdir al enemigo. Los demonios avisan antes de golpear. En la partida puedes morir; en el entrenamiento el maniquí no te mata. Pausa: Esc, P o el botón II. Depuración de hitboxes: H o F1. Los botones H1, H2 y ULT aún no tienen efecto. En la oleada 10 y cada 10 oleadas aparece el jefe Demonio de la mano: su barrido se esquiva o se bloquea; su agarre no se puede bloquear (esquiva o parry).</p>
             </div>
             <p class="version" id="version-label">v0.1.0</p>
           </div>
@@ -53,7 +53,8 @@
             <h2 class="panel-title">LA NOCHE EMPIEZA</h2>
             <p class="intro-text">Un pueblo de montaña ha quedado aislado por los demonios. Eres un cazador de Demon Slayer: resiste hasta que amanezca.</p>
             <ul class="intro-list">
-              <li>Tres oleadas: acechadores rápidos y brutos resistentes.</li>
+              <li>Oleadas sin techo: acechadores rápidos, brutos resistentes y hostigadores a distancia.</li>
+              <li>En la oleada 10 espera el DEMONIO DE LA MANO: barrido (esquiva o bloquea) y agarre (esquiva o parry: no se bloquea).</li>
               <li>Esquiva, bloquea o haz parry cuando veas el aviso rojo.</li>
               <li>Si caes, puedes reintentar al instante.</li>
             </ul>
@@ -82,6 +83,7 @@
             </dl>
             <p id="result-upgrades" class="result-upgrades">Mejoras: ninguna</p>
             <p id="result-synergies" class="result-upgrades result-synergies">Sinergias: ninguna</p>
+            <p id="result-boss" class="result-upgrades result-boss">Jefe: no encontrado</p>
             <div class="menu-actions">
               <button id="btn-retry" class="btn btn-primary" type="button">Jugar de nuevo</button>
               <button id="btn-result-menu" class="btn" type="button">Volver al menú</button>
@@ -148,6 +150,7 @@
   <script src="src/data/touchConfig.js"></script>
   <script src="src/data/combatConfig.js"></script>
   <script src="src/data/enemyConfig.js"></script>
+  <script src="src/data/bossConfig.js"></script>
   <script src="src/data/scalingConfig.js"></script>
   <script src="src/systems/LevelScaling.js"></script>
   <script src="src/systems/WaveDirector.js"></script>
@@ -165,6 +168,7 @@
   <script src="src/systems/Coordinator.js"></script>
   <script src="src/entities/Enemy.js"></script>
   <script src="src/systems/CombatSystem.js"></script>
+  <script src="src/entities/Boss.js"></script>
   <script src="src/systems/Effects.js"></script>
   <script src="src/systems/Progression.js"></script>
   <script src="src/systems/SessionFlow.js"></script>

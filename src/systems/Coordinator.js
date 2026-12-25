@@ -16,7 +16,11 @@
      alrededor del jugador (`waitRadius`), repartidos y dentro de la arena; los que tienen plaza
      pero no el token se apartan hasta `standoffRadius` (no se pegan al jugador).
    - La percepción (día 11) no cambia: un enemigo que no ve al jugador no recibe plaza ni permiso
-     de ataque; sigue con su memoria (va a la última posición vista, busca y vuelve a su zona). */
+     de ataque; sigue con su memoria (va a la última posición vista, busca y vuelve a su zona).
+   - Jefes (día 15): un enemigo con `isBoss` no ocupa plaza de presión y tiene prioridad en el
+     turno: si está listo (en reposo, sin enfriamiento) se lleva el token. Mientras el jefe avisa
+     o golpea, los adds esperan como cualquier otro enemigo; si el jefe está en recuperación o
+     enfriamiento, el turno puede pasar a un add (siempre uno a la vez, con hueco y respiro). */
 
 (function (root) {
   'use strict';
@@ -107,7 +111,7 @@
     for (i = 0; i < enemies.length; i++) {
       e = enemies[i];
       var th = (e.state === 'telegraph' || e.state === 'active');
-      if (th) threatening++;
+      if (th) threatening++; // incluye al jefe: mientras avisa o golpea, nadie más ataca
       var was = !!this._threat[e.id];
       if (was && !th && playerAlive) {
         this.turnGapLeftMs = cfg.turnGapMs;
@@ -139,7 +143,7 @@
     var cands = [];
     for (i = 0; i < enemies.length; i++) {
       e = enemies[i];
-      if (!e.alive || e.cfg.ranged) continue;
+      if (!e.alive || e.cfg.ranged || e.isBoss) continue; // el jefe no ocupa plaza de presión
       if (e.state === 'stunned' || e.state === 'dying' || e.state === 'dead' || e.state === 'mark') continue;
       var attacking = (e.state === 'telegraph' || e.state === 'active' || e.state === 'recovery');
       if (!e.reacted && !attacking) continue; // sin ver al jugador: manda la memoria (día 11)
@@ -161,10 +165,17 @@
     //    el más cercano al jugador. Solo ese puede acercarse a atacar y avisar.
     var tokenId = null;
     if (open) {
+      // Prioridad del jefe (día 15): si está listo, se lleva el turno; los adds esperan.
+      for (i = 0; i < enemies.length; i++) {
+        e = enemies[i];
+        if (e.isBoss && e.alive && e.state === 'idle' && e.reacted && (e.attackCooldownLeft || 0) <= 0) { tokenId = e.id; break; }
+      }
+    }
+    if (open && tokenId === null) {
       var prev = this._tokenId;
       for (i = 0; i < enemies.length; i++) {
         e = enemies[i];
-        if (e.id !== prev) continue;
+        if (e.id !== prev || e.isBoss) continue;
         if (e.alive && e.state === 'idle' && e.reacted && (e.attackCooldownLeft || 0) <= 0 && (e.cfg.ranged || engaged[e.id])) tokenId = prev;
         break;
       }
@@ -172,7 +183,7 @@
         var ready = [];
         for (i = 0; i < enemies.length; i++) {
           e = enemies[i];
-          if (!e.alive || e.state !== 'idle' || !e.reacted) continue;
+          if (!e.alive || e.isBoss || e.state !== 'idle' || !e.reacted) continue;
           if ((e.attackCooldownLeft || 0) > 0) continue;
           if (!e.cfg.ranged && !engaged[e.id]) continue;
           var tdx = e.x - player.x;
@@ -208,6 +219,13 @@
       plan.waitY = e.y;
       if (!playerAlive || !e.alive) continue;
       var isThreat = (e.state === 'telegraph' || e.state === 'active');
+      if (e.isBoss) {
+        // El jefe ataca con el turno (prioridad arriba); no cuenta como plaza de presión.
+        plan.role = 'engage';
+        plan.canAttack = isThreat || (open && tokenId === e.id);
+        plan.standoff = 0;
+        continue;
+      }
       if (e.cfg.ranged) {
         plan.role = 'ranged';
         plan.canAttack = isThreat || (open && tokenId === e.id); // el hostigador respeta el mismo turno

@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-24 (v1.1.0, día 13)
+Actualizado: 2026-12-25 (v1.2.0, día 14)
 
 ## Assets
 
@@ -36,6 +36,10 @@ referencia a ningún fotograma del anime.
 
 ## Notas por versión
 
+- **v1.2.0 (día 14):** sin arte nuevo. El escalado (`scalingConfig.js`, `LevelScaling.js`) no
+  dibuja nada; el HUD usa el mismo texto de siempre («Oleada n/10» / «Oleada n · sin techo») y la
+  captura `docs/capturas/dia14-oleada11.png` es una pantalla del propio juego en Chrome (no es un
+  asset del paquete). El paquete no añade imágenes, fuentes ni audio.
 - **v1.1.0 (día 13):** sin arte nuevo. El director de oleadas no dibuja nada (solo datos y lógica);
   el HUD y el resultado usan el texto de siempre («Oleada n/10», «Las diez oleadas han caído…»,
   «… en la oleada n de 10.»). El paquete no añade imágenes, fuentes ni audio.

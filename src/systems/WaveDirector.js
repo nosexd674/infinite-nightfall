@@ -34,6 +34,12 @@
     // tope de 16 demonios y el presupuesto acotado, la amenaza de una oleada nunca pasa de
     // maxEnemies * coste máximo.
     budgetCap: 48,
+    // Jefes (día 15): la oleada n lleva jefe si n >= bossFromWave y (n - bossFromWave) es
+    // múltiplo de bossEvery. Con 10 y 10: oleadas 10, 20, 30... La escena sustituye la tropa
+    // de esa oleada por el encuentro del jefe (ver RunScene / bossConfig.js).
+    bossId: 'mano',
+    bossFromWave: 10,
+    bossEvery: 10,
     spawnGapMs: { first: 450, last: 280 },
     breakMs: { first: 1100, last: 900 },
     clearHeal: { first: 20, last: 30 },
@@ -214,11 +220,18 @@
       threat += cfg.cost[ty] || 0;
       if (!(types[ty] && types[ty].ranged)) melee++;
     }
+    // Jefe de la oleada (día 15): marca la oleada-hito y cada bossEvery oleadas más, de modo
+    // que la partida sin techo no se queda en la monotonía de la saturación del día 14.
+    var boss = null;
+    if (cfg.bossEvery > 0 && n >= cfg.bossFromWave && ((n - cfg.bossFromWave) % cfg.bossEvery) === 0) {
+      boss = cfg.bossId || 'mano';
+    }
     return {
       id: 'wave' + n,
       number: n,
       index: n - 1,
       title: 'Oleada ' + n,
+      boss: boss,
       enemies: list,
       spawnGapMs: Math.round(lerp(cfg.spawnGapMs, t)),
       breakMs: Math.round(lerp(cfg.breakMs, t)),
@@ -310,6 +323,7 @@
     return waves.map(function (w) {
       return {
         n: w.number,
+        boss: w.boss || null,
         enemies: w.enemies.length,
         stalkers: w.enemies.filter(function (t) { return t === 'stalker'; }).length,
         brutes: w.enemies.filter(function (t) { return t === 'brute'; }).length,

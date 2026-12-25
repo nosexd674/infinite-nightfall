@@ -202,10 +202,21 @@
         var focus = runScene.getFocusEnemy();
         if (focus) {
           var stunned = focus.isStunned();
+          var fname = focus.name.toUpperCase();
+          var ftext = stunned ? 'ATURDIDO' : Math.ceil(focus.hp) + '/' + focus.maxHp;
+          if (focus.isBoss) {
+            // Jefe (día 15): la fase se ve siempre en el panel y el aviso del ataque en curso
+            // (barrido o agarre) sustituye al número mientras dura el telegraph.
+            fname += ' · FASE ' + focus.getPhase();
+            if (!stunned && typeof focus.getTelegraphLabel === 'function') {
+              var tLabel = focus.getTelegraphLabel();
+              if (tLabel) ftext = tLabel;
+            }
+          }
           DS.Screens.setTargetInfo({
-            name: focus.name.toUpperCase(),
+            name: fname,
             pct: (focus.hp / focus.maxHp) * 100,
-            text: stunned ? 'ATURDIDO' : Math.ceil(focus.hp) + '/' + focus.maxHp,
+            text: ftext,
             stunned: stunned,
             down: false
           });

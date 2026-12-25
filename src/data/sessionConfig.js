@@ -47,6 +47,12 @@
       // Coste en puntos de amenaza de cada tipo.
       cost: { stalker: 1, harrier: 2, brute: 4 },
       bruteFromWave: 2,           // los brutos empiezan a salir en la oleada 2
+      // Jefes (día 15): la oleada n lleva jefe si n >= bossFromWave y (n - bossFromWave) es
+      // múltiplo de bossEvery -> oleadas 10, 20, 30... (el hito y cada 10 oleadas sin techo).
+      // La escena sustituye la tropa normal de esa oleada por el encuentro del jefe.
+      bossId: 'mano',
+      bossFromWave: 10,
+      bossEvery: 10,
       // Pesos de sorteo de cada tipo al principio y al final de la sesión; se interpolan.
       weights: {
         start: { stalker: 6, harrier: 2, brute: 0 },

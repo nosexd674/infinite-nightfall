@@ -368,8 +368,10 @@
    * source } donde source es el atacante (si tiene stun(ms), se le aturde con un parry).
    * Devuelve { result, damage, hp, stamina }. result:
    *   'dodged'      i-frames de la esquiva: no pasa nada
-   *   'parried'     parry en ventana: sin daño y el atacante queda aturdido
+   *   'parried'     parry en ventana: sin daño y el atacante queda aturdido (también con agarres)
    *   'blocked'     guardia: daño reducido y gasto de resistencia
+   *   (incoming.unblockable = true, día 15: el agarre del jefe; la guardia no lo reduce y no
+   *   gasta resistencia: daño completo salvo que se esquive o se haga parry)
    *   'guardBroken' guardia rota: daño reducido, resistencia a 0 y aturdimiento
    *   'hit'         daño completo
    */
@@ -403,6 +405,16 @@
         if (source && typeof source.stun === 'function') source.stun((p.stunMs || 0) + this.parryStunAdd);
         // Contragolpe: el primer golpe que acierte después de este parry hace más daño.
         if (this.parryCounterMul > 1) this.parryEmpowered = true;
+        return out;
+      }
+      // Golpe que no se puede bloquear (agarre del jefe, día 15): la guardia no lo frena.
+      // El parry en ventana ya se comprobó arriba (lo rechaza y aturde al atacante).
+      if (incoming.unblockable) {
+        out.damage = this._applyPlayerDamage(dmg);
+        out.hp = this.hp;
+        out.stamina = this.stamina;
+        out.result = 'hit';
+        this._setFeedback(this.dead ? '¡CAÍDO!' : '¡AGARRE!', this.dead ? 'break' : 'hurt');
         return out;
       }
       var reduction = g.damageReduction || 0;

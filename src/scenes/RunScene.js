@@ -1,10 +1,14 @@
 /* Escena de partida del vertical slice (día 7): arena, jugador (ahora sí puede morir),
    oleadas de enemigos reales con aparición ordenada, efectos (estela de katana, agua, fuego,
    partículas y pausa breve al matar) y cierre con resultado (victoria o derrota).
-   Todos los valores salen de DS.COMBAT_CONFIG, DS.ENEMY_CONFIG, DS.SCALING_CONFIG y
-   DS.SESSION_CONFIG. Día 14: la partida no tiene techo. Las oleadas salen del director sin
-   límite (se piden conforme hacen falta), los enemigos se escalan por su nivel (la oleada) y
-   la oleada 10 es un hito: al superarla la partida continúa. */
+   Todos los valores salen de DS.COMBAT_CONFIG, DS.ENEMY_CONFIG, DS.SCALING_CONFIG,
+   DS.BOSS_CONFIG y DS.SESSION_CONFIG. Día 14: la partida no tiene techo. Las oleadas salen del
+   director sin límite (se piden conforme hacen falta), los enemigos se escalan por su nivel (la
+   oleada) y la oleada 10 es un hito: al superarla la partida continúa.
+   Día 15: las oleadas que el director marca con `boss` (10, 20, 30...) son encuentros de jefe:
+   en lugar de la tropa normal sale el jefe (DS.Boss, datos en bossConfig.js) con su marca; los
+   adds de su fase 2 los coloca la escena con `pickSpawnPosition` respetando los topes. La
+   escena solo consume los datos del jefe y registra su daño, tiempo y fases para el resultado. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -27,6 +31,8 @@
     // curva de datos. La escena no tiene valores mágicos de oleadas: todo sale de `this.waves`.
     this.director = deps.director || (DS.WaveDirector ? new DS.WaveDirector(DS.SESSION_CONFIG.waveDirector) : null);
     this.waves = [];
+    this.boss = null;        // jefe de la oleada en curso (también está en `this.enemies`)
+    this.bossStats = null;   // registro del jefe: daño, tiempo, fases y si se superó
     this.debugHitboxes = false;
     this.time = 0;
     this._init();
@@ -35,6 +41,8 @@
   RunScene.prototype._init = function () {
     var sc = DS.SESSION_CONFIG;
     this.enemies = [];
+    this.boss = null;
+    this.bossStats = null;
     this.waves = this.director ? this.director.generate() : DS.SESSION_CONFIG.waves.slice();
     this.waveIndex = 0;
     this.spawnIndex = 0;
@@ -67,6 +75,8 @@
     this.combat.setLethal(true); // en la partida real el jugador puede morir
     this.effects.reset();
     this.enemies = [];
+    this.boss = null;
+    this.bossStats = null;
     this.waves = this.director ? this.director.generate() : DS.SESSION_CONFIG.waves.slice();
     this.waveIndex = 0;
     this.spawnIndex = 0;
@@ -93,7 +103,40 @@
     this._notifyOffer();
     this.camera.setWorldSize(a.width, a.height);
     this.camera.snapTo(this.player.x, this.player.y);
-    this._spawnFromQueue(); // la marca de la primera oleada aparece de inmediato
+    this._startWave(); // la primera marca (o la del jefe) aparece de inmediato
+  };
+
+  /** Arranca la oleada en curso: si el director la marca con jefe, sale el jefe (la tropa
+      normal de esa oleada se sustituye por el encuentro del jefe y sus adds); si no, sale la
+      primera marca de la cola de siempre. */
+  RunScene.prototype._startWave = function () {
+    var wave = this.waves[this.waveIndex];
+    if (wave && wave.boss && DS.Boss) {
+      this.spawnIndex = wave.enemies.length; // la lista normal de la oleada no se despliega
+      this.spawnTimer = 0;
+      this._spawnBoss(wave);
+      return;
+    }
+    this._spawnFromQueue();
+  };
+
+  /** Coloca al jefe de la oleada (con su marca) lejos del jugador. */
+  RunScene.prototype._spawnBoss = function (wave) {
+    var pos = this.pickSpawnPosition();
+    var boss = new DS.Boss({ boss: wave.boss, x: pos.x, y: pos.y, level: wave.number });
+    this.enemies.push(boss);
+    this.boss = boss;
+    this.bossStats = {
+      id: boss.type,
+      name: boss.name,
+      level: boss.level,
+      maxHp: boss.maxHp,
+      defeated: false,
+      phasesReached: 1,
+      damageDealt: 0,
+      combatTimeMs: 0
+    };
+    return boss;
   };
 
   /** Avisa a la interfaz de la oferta de cartas actual (o de que ya no hay). */
@@ -265,12 +308,17 @@
     var cx = 0;
     var cy = 0;
     var died = false;
+    var bossDied = false;
     for (var i = 0; i < this.enemies.length; i++) {
       var e = this.enemies[i];
       if (e.hitSeq === this._lastSeq) continue;
       if (e.isDying() && e.deaths > (e._countedDeaths || 0)) {
         e._countedDeaths = e.deaths;
         died = true;
+        if (e.isBoss) {
+          bossDied = true;
+          if (this.bossStats) this.bossStats.defeated = true;
+        }
         cx = e.x;
         cy = e.y;
         this.effects.spawnDeath(e.x, e.y, e.cfg.palette);
@@ -295,8 +343,24 @@
       // Pausa breve del mundo y destello claro al matar.
       this.freezeMs = Math.max(this.freezeMs, fx.killPauseMs || 0);
       this.flashMs = Math.max(this.flashMs, fx.flashMs || 0);
-      this.banner = { text: '¡DERROTADO!', msLeft: 650, lifeMs: 650 };
+      var killText = bossDied ? '¡JEFE DERROTADO!' : '¡DERROTADO!';
+      this.banner = { text: killText, msLeft: 650, lifeMs: 650 };
     }
+  };
+
+  /** Registro del jefe (para pruebas y HUD): daño hecho, tiempo de combate, fases y si cayó. */
+  RunScene.prototype.getBossInfo = function () {
+    return this.bossStats;
+  };
+
+  /** Actualiza el registro del jefe con lo que lleva la entidad (daño, fases, tiempo). */
+  RunScene.prototype._syncBossStats = function (dtMs) {
+    var b = this.boss, s = this.bossStats;
+    if (!b || !s) return;
+    s.damageDealt = Math.round(b.damageTakenTotal || 0);
+    s.phasesReached = Math.max(s.phasesReached, b.phasesReached || 1);
+    if (b.deaths > 0) s.defeated = true;
+    if (b.state !== 'mark' && b.state !== 'dead') s.combatTimeMs += dtMs;
   };
 
   RunScene.prototype._syncStats = function () {
@@ -309,6 +373,7 @@
     this.finished = true;
     this.waveState = 'done';
     this._syncStats();
+    this._syncBossStats(0);
     var sc = DS.SESSION_CONFIG;
     var milestone = sc.milestoneWave || sc.wavesCount || 10;
     var total = this.waves.length;
@@ -332,7 +397,19 @@
       wavesCleared: outcome === 'victory' ? Math.max(total, milestone) : this.waveIndex,
       wavesTotal: milestone,
       waveReached: this.waveIndex + 1,
-      milestoneReached: !!this.milestoneReached || this.waveIndex >= milestone
+      milestoneReached: !!this.milestoneReached || this.waveIndex >= milestone,
+      // Registro del jefe (día 15): null si la partida no llegó a verlo; si no, daño hecho,
+      // tiempo de combate, fases alcanzadas y si se superó.
+      boss: this.bossStats ? {
+        id: this.bossStats.id,
+        name: this.bossStats.name,
+        level: this.bossStats.level,
+        maxHp: this.bossStats.maxHp,
+        defeated: !!this.bossStats.defeated,
+        phasesReached: this.bossStats.phasesReached,
+        damageDealt: Math.round(this.bossStats.damageDealt),
+        combatTimeMs: Math.round(this.bossStats.combatTimeMs)
+      } : null
     };
     if (typeof this.onFinish === 'function') this.onFinish(result);
   };
@@ -455,6 +532,16 @@
       this.coordinator.update(dtMs, this.enemies, this.player, playerAlive, this.waves[this.waveIndex], this.arena);
     }
     var incomingAll = [];
+    var addsToSpawn = [];
+    var addsAlive = 0;
+    var liveCount = 0;
+    for (var a0 = 0; a0 < this.enemies.length; a0++) {
+      var ea = this.enemies[a0];
+      if (ea.state === 'dead' || ea.state === 'dying') continue;
+      liveCount++;
+      if (ea.alive && !ea.isBoss) addsAlive++;
+    }
+    var maxEnemiesCfg = (sc.waveDirector && sc.waveDirector.maxEnemies) || 16;
     for (var i = 0; i < this.enemies.length; i++) {
       var e = this.enemies[i];
       var plan = this.coordinator ? this.coordinator.getPlan(e) : null;
@@ -465,11 +552,27 @@
         eopts.waitY = plan.waitY;
         eopts.standoff = plan.standoff;
       }
+      if (e.isBoss) {
+        eopts.addsAlive = addsAlive;
+        eopts.addsBlocked = liveCount >= maxEnemiesCfg;
+      }
       e.update(dt, this.arena, playerAlive ? this.player : null, eopts);
       if (e.pendingHits && e.pendingHits.length > 0) {
         for (var k = 0; k < e.pendingHits.length; k++) incomingAll.push(e.pendingHits[k]);
         e.pendingHits.length = 0;
       }
+      // Adds menores del jefe (fase 2): se colocan después del bucle, con su marca.
+      if (e.isBoss && e.pendingAdds && e.pendingAdds.length > 0) {
+        for (var pa = 0; pa < e.pendingAdds.length; pa++) {
+          if (liveCount + addsToSpawn.length < maxEnemiesCfg) addsToSpawn.push(e.pendingAdds[pa]);
+        }
+        e.pendingAdds.length = 0;
+      }
+    }
+    for (var sa = 0; sa < addsToSpawn.length; sa++) {
+      var apos = this.pickSpawnPosition();
+      // Mismo nivel que la oleada: el add sale escalado como cualquier demonio.
+      this.enemies.push(new DS.Enemy({ type: addsToSpawn[sa], x: apos.x, y: apos.y, level: (this.waves[this.waveIndex] && this.waves[this.waveIndex].number) || 1 }));
     }
     for (var h = 0; h < incomingAll.length; h++) {
       var hpBefore = this.combat.hp;
@@ -485,6 +588,13 @@
     this._processSwingFx();
     this._processHits();
     this._checkDeaths();
+    // El jefe cambia de fase al recibir daño (en `combat.update`): se anuncia aquí.
+    if (this.boss && this.boss.phaseEventPending) {
+      this.boss.phaseEventPending = false;
+      if (this.bossStats) this.bossStats.phasesReached = 2;
+      this.banner = { text: '¡FASE 2!', msLeft: 900, lifeMs: 900 };
+    }
+    this._syncBossStats(dtMs);
     this._syncStats();
 
     // Fuera los que ya terminaron su animación de muerte.
@@ -544,7 +654,7 @@
         this.spawnIndex = 0;
         this.spawnTimer = 0;
         this.waveState = 'active';
-        this._spawnFromQueue();
+        this._startWave();
       }
     }
 
@@ -553,8 +663,10 @@
     if (!this.finished && !this.combat.isDead()) this._checkLevelUpOffer();
   };
 
-  /** Enemigo más cercano que esté vivo (para el HUD). */
+  /** Objetivo del HUD: el jefe mientras esté en juego (también en su marca); si no, el
+      enemigo más cercano. */
   RunScene.prototype.getFocusEnemy = function () {
+    if (this.boss && this.boss.state !== 'dying' && this.boss.state !== 'dead') return this.boss;
     var best = null;
     var bestD = Infinity;
     for (var i = 0; i < this.enemies.length; i++) {
@@ -576,6 +688,8 @@
     // Hasta el hito: «Oleada n/10». Más allá no hay techo: «Oleada 11 · sin techo».
     var label = n <= milestone ? 'Oleada ' + n + '/' + milestone : 'Oleada ' + n + ' · sin techo';
     if (this.waveState === 'break') return label + ' · despejada';
+    var wave = this.waves[this.waveIndex];
+    if (wave && wave.boss && DS.Boss) label += ' · JEFE';
     return label;
   };
 
@@ -607,7 +721,9 @@
       ctx.fillText(e.state + '/' + (e.intent || '') + (e.waiting ? ' w' : '') + ' v' + Math.round(e.trackMs || 0), Math.round(e.x) - origin.x + 10, Math.round(e.y) - origin.y - 8);
       ctx.restore();
       if (e.state === 'telegraph' || e.state === 'active') {
-        var box = DS.CombatSystem.computeHitbox(e.x, e.y, e.attackDir, { reach: e.cfg.reach, width: e.cfg.width });
+        var box = typeof e.getAttackHitbox === 'function'
+          ? e.getAttackHitbox()
+          : DS.CombatSystem.computeHitbox(e.x, e.y, e.attackDir, { reach: e.cfg.reach, width: e.cfg.width });
         outline(box, e.state === 'active' ? '#ff5a6e' : '#ffb454');
       }
     }
