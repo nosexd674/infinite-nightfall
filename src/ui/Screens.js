@@ -52,7 +52,11 @@
         resultSynergies: doc.getElementById('result-synergies'),
         resultBoss: doc.getElementById('result-boss'),
         resultCharacter: doc.getElementById('result-character'),
+        resultArena: doc.getElementById('result-arena'),
         characterSelect: doc.getElementById('character-select'),
+        arenaSelect: doc.getElementById('arena-select'),
+        arenaDesc: doc.getElementById('arena-desc'),
+        hudEvent: doc.getElementById('hud-event'),
         characterPreview: doc.getElementById('character-preview'),
         characterName: doc.getElementById('character-name'),
         characterDesc: doc.getElementById('character-desc'),
@@ -80,6 +84,8 @@
       this._parry = { n: -1 };
       this._level = { level: -1, pct: -1, shown: null };
       this._character = '';
+      this._arena = '';
+      this._event = { key: '' };
       this._skills = { h1: '', h2: '', ult: '', cast: '' };
       this._handlers = handlers;
       this.els = els;
@@ -106,6 +112,16 @@
           if (!t || t === els.characterSelect) return;
           event.preventDefault();
           if (typeof handlers.onSelectCharacter === 'function') handlers.onSelectCharacter(t.getAttribute('data-character'));
+        });
+      }
+      // Selector de arena (día 18): un botón por arena, con delegación de clic.
+      if (els.arenaSelect) {
+        els.arenaSelect.addEventListener('click', function (event) {
+          var t = event.target;
+          while (t && t !== els.arenaSelect && !(t.getAttribute && t.getAttribute('data-arena'))) t = t.parentNode;
+          if (!t || t === els.arenaSelect) return;
+          event.preventDefault();
+          if (typeof handlers.onSelectArena === 'function') handlers.onSelectArena(t.getAttribute('data-arena'));
         });
       }
       // Cartas de mejora: un listener delegado; cada carta es un <button data-card="i">.
@@ -139,7 +155,60 @@
         }
         if (DS.Characters.defaultId) this.setCharacter(DS.Characters.get(DS.Characters.defaultId()));
       }
+      // Botones de arena a partir de los datos (DS.ARENA_CONFIG → DS.Arena).
+      if (els.arenaSelect && DS.Arena && DS.Arena.list) {
+        while (els.arenaSelect.firstChild) els.arenaSelect.removeChild(els.arenaSelect.firstChild);
+        var arenas = DS.Arena.list();
+        for (var ai = 0; ai < arenas.length; ai++) {
+          var ar = arenas[ai];
+          var abtn = doc.createElement('button');
+          abtn.type = 'button';
+          abtn.className = 'arena-btn';
+          abtn.setAttribute('data-arena', ar.id);
+          abtn.setAttribute('role', 'radio');
+          abtn.setAttribute('aria-label', ar.name + ': ' + ar.desc);
+          abtn.textContent = ar.short || ar.name;
+          els.arenaSelect.appendChild(abtn);
+        }
+        this.setArena(DS.Arena.get(DS.Arena.defaultId()));
+      }
       return this;
+    },
+
+    /** Muestra la arena elegida en el menú (día 18): botón activo y descripción. */
+    setArena: function (arena) {
+      if (!this.els || !arena) return;
+      this._arena = arena.id;
+      var els = this.els;
+      if (els.arenaSelect) {
+        var btns = els.arenaSelect.querySelectorAll ? els.arenaSelect.querySelectorAll('button[data-arena]') : [];
+        for (var i = 0; i < btns.length; i++) {
+          var on = btns[i].getAttribute('data-arena') === arena.id;
+          btns[i].classList.toggle('is-selected', on);
+          btns[i].setAttribute('aria-checked', String(on));
+        }
+      }
+      if (els.arenaDesc) els.arenaDesc.textContent = 'Arena: ' + arena.name + ' · ' + (arena.desc || '');
+    },
+
+    /** Evento temporal del HUD (día 18): info = { name, short, phase, ... } o null.
+        Durante el aviso parpadea (clase is-warn); después queda fijo con el nombre. */
+    setEvent: function (info) {
+      if (!this.els || !this.els.hudEvent) return;
+      var el = this.els.hudEvent;
+      var txt = info ? ('EVENTO: ' + (info.name || '') + ' · ' + (info.phase === 'warn' ? 'EN CAMINO' : 'ACTIVO')) : '';
+      var warn = !!(info && info.phase === 'warn');
+      var key = txt + '|' + (warn ? '1' : '0');
+      if (this._event.key === key) return;
+      this._event.key = key;
+      el.hidden = !info;
+      el.textContent = txt;
+      el.classList.toggle('is-warn', warn);
+      if (info) {
+        el.setAttribute('title', info.desc || '');
+        el.style.borderColor = info.color || '';
+        el.style.color = warn ? '' : (info.color || '');
+      }
     },
 
     /** Muestra el personaje elegido en el menú: botón activo, nombre, descripción, cifras y
@@ -265,6 +334,10 @@
       // Personaje usado en la partida (día 16).
       if (els.resultCharacter) {
         els.resultCharacter.textContent = 'Personaje: ' + (r.character && r.character.name ? r.character.name : 'Tanjiro Kamado');
+      }
+      // Arena usada en la partida (día 18).
+      if (els.resultArena) {
+        els.resultArena.textContent = 'Arena: ' + (r.arena && r.arena.name ? r.arena.name : 'Patio de la Casa Mariposa');
       }
       // Registro del jefe (día 15): nombre, si se superó, fase alcanzada, daño y tiempo.
       if (els.resultBoss) {

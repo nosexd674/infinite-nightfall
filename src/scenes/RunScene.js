@@ -19,7 +19,14 @@
     this.input = deps.input || null;
     this.camera = deps.camera || new DS.Camera({ viewW: CONFIG.logicalWidth, viewH: CONFIG.logicalHeight });
     this.player = deps.player || new DS.Player(CONFIG.player);
-    this.arena = CONFIG.arena;
+    // Arena (día 18): datos de DS.ARENA_CONFIG; por defecto el patio de siempre. La escena la
+    // resuelve en `enter()` con `DS.Arena.resolve(this.arenaId)` (así un id desconocido cae al patio).
+    this.arenaId = (DS.Arena && DS.Arena.resolve) ? DS.Arena.resolve(deps.arena).id : 'patio';
+    this.arena = (DS.Arena && DS.Arena.resolve) ? DS.Arena.resolve(this.arenaId) : CONFIG.arena;
+    // Eventos temporales de la oleada (día 18): schedule por oleada y evento en curso.
+    this.eventSchedule = {};
+    this.eventState = null;
+    this.eventsSeen = [];
     this.combat = deps.combat || new DS.CombatSystem(this.player, DS.COMBAT_CONFIG);
     this.effects = deps.effects || new DS.Effects(DS.COMBAT_CONFIG.effects);
     this.progression = deps.progression || new DS.Progression();
@@ -54,6 +61,98 @@
     return DS.Characters ? DS.Characters.get(this.characterId) : null;
   };
 
+  /** Elige la arena de la próxima partida (id de DS.ARENA_CONFIG; desconocido = patio). */
+  RunScene.prototype.setArena = function (id) {
+    if (DS.Arena && DS.Arena.has(id)) this.arenaId = id;
+    this.arena = DS.Arena ? DS.Arena.resolve(this.arenaId) : this.arena;
+    return this.getArena();
+  };
+
+  /** Arena activa (datos completos). */
+  RunScene.prototype.getArena = function () {
+    return this.arena;
+  };
+
+  /** Plan de eventos por oleada (determinista; ver DS.Arena.planEvents). */
+  RunScene.prototype._eventPlan = function () {
+    var cfg = DS.ARENA_CONFIG && DS.ARENA_CONFIG.events;
+    if (!cfg || !DS.Arena) return {};
+    var wd = DS.SESSION_CONFIG.waveDirector || {};
+    var bossFrom = wd.bossFromWave || 0;
+    var bossEvery = wd.bossEvery || 10;
+    var isBoss = function (n) { return bossFrom > 0 && n >= bossFrom && ((n - bossFrom) % bossEvery) === 0; };
+    return DS.Arena.planEvents(cfg, Math.max(60, (this.waves.length || 0) + 30), isBoss);
+  };
+
+  /** Evento temporal en curso para el HUD y las pruebas: { id, name, short, desc, color, phase,
+      msLeft, totalMs } o null. */
+  RunScene.prototype.getEventInfo = function () {
+    var e = this.eventState;
+    if (!e) return null;
+    return {
+      id: e.id, name: e.name, short: e.short, desc: e.desc, color: e.color,
+      phase: e.phase, msLeft: Math.max(0, Math.round(e.msLeft)), totalMs: Math.round(e.totalMs)
+    };
+  };
+
+  /** ¿Qué evento le toca a esta oleada? null si ninguna. */
+  RunScene.prototype.getEventForWave = function (number) {
+    if (!this.eventSchedule || !this.eventSchedule[number]) return null;
+    var cfg = DS.ARENA_CONFIG && DS.ARENA_CONFIG.events;
+    return (cfg && cfg.modifiers && cfg.modifiers[this.eventSchedule[number]]) || null;
+  };
+
+  /** Activa (o limpia) el evento de la oleada que empieza, con su aviso de `warnMs`. */
+  RunScene.prototype._startEventForWave = function (wave) {
+    this.eventState = null;
+    if (!wave) return null;
+    var mod = this.getEventForWave(wave.number);
+    if (!mod) return null;
+    var warn = (DS.ARENA_CONFIG.events.warnMs || 0);
+    this.eventState = {
+      id: mod.id, name: mod.name, short: mod.short, desc: mod.desc, color: mod.color,
+      effects: mod.effects || {}, phase: warn > 0 ? 'warn' : 'active', msLeft: warn, totalMs: warn
+    };
+    if (this.eventsSeen.indexOf(mod.id) === -1) this.eventsSeen.push(mod.id);
+    if (warn > 0) this.banner = { text: 'EVENTO: ' + mod.name.toUpperCase(), msLeft: warn, lifeMs: warn };
+    return this.eventState;
+  };
+
+  /** Reloj del evento: el aviso pasa a activo cuando termina `warnMs`. El evento dura lo que
+      dure su oleada (la siguiente oleada lo sustituye o lo limpia). */
+  RunScene.prototype._updateEvent = function (dtMs) {
+    var e = this.eventState;
+    if (!e || e.phase !== 'warn') return;
+    e.msLeft -= dtMs;
+    if (e.msLeft <= 0) {
+      e.msLeft = 0;
+      e.phase = 'active';
+    }
+  };
+
+  /** Efectos activos del evento (vacío durante el aviso o sin evento). */
+  RunScene.prototype._eventEffects = function () {
+    var e = this.eventState;
+    return (e && e.phase === 'active' && e.effects) ? e.effects : {};
+  };
+
+  /** Viento (evento): empuja a jugador y demonios en +x; la colisión de la arena lo frena. */
+  RunScene.prototype._applyWind = function (dt, pushX) {
+    if (!(pushX > 0)) return;
+    var dx = pushX * dt;
+    var list = [this.player];
+    for (var i = 0; i < this.enemies.length; i++) {
+      if (this.enemies[i].alive && !this.enemies[i].isBoss) list.push(this.enemies[i]);
+    }
+    for (var k = 0; k < list.length; k++) {
+      var ent = list[k];
+      var ox = ent.x, oy = ent.y;
+      ent.x += dx;
+      if (DS.Arena && this.arena) DS.Arena.resolveMove(ent, ox, oy, this.arena);
+      else if (this.arena) ent.x = Math.min(this.arena.width - (this.arena.wall || 0) - (ent.halfW || 0), ent.x);
+    }
+  };
+
   RunScene.prototype._init = function () {
     var sc = DS.SESSION_CONFIG;
     this.enemies = [];
@@ -79,11 +178,16 @@
     this._swingKey = '';
     this._playerHpBefore = this.combat ? this.combat.hp : 0;
     this._start = { x: sc.start.x, y: sc.start.y };
+    this.eventSchedule = this._eventPlan();
+    this.eventState = null;
+    this.eventsSeen = [];
   };
 
   RunScene.prototype.enter = function () {
-    var a = this.arena;
     var sc = DS.SESSION_CONFIG;
+    // Arena (día 18): se resuelve aquí otra vez (setArena pudo cambiar antes de entrar).
+    this.arena = DS.Arena ? DS.Arena.resolve(this.arenaId) : this.arena;
+    var a = this.arena;
     this.time = 0;
     this.debugHitboxes = false;
     this.player.reset(sc.start.x, sc.start.y);
@@ -112,6 +216,9 @@
     this._swingKey = '';
     this._playerHpBefore = this.combat.hp;
     this._start = { x: sc.start.x, y: sc.start.y };
+    this.eventSchedule = this._eventPlan();
+    this.eventState = null;
+    this.eventsSeen = [];
     if (this.coordinator) this.coordinator.reset();
     // Progresión: nivel 1, sin mejoras, modificadores neutros aplicados en un solo lugar.
     // Día 16: el personaje se aplica en el mismo punto (DS.Characters.applyTo) y encima van
@@ -129,6 +236,7 @@
       primera marca de la cola de siempre. */
   RunScene.prototype._startWave = function () {
     var wave = this.waves[this.waveIndex];
+    this._startEventForWave(wave);
     if (wave && wave.boss && DS.Boss) {
       this.spawnIndex = wave.enemies.length; // la lista normal de la oleada no se despliega
       this.spawnTimer = 0;
@@ -215,11 +323,19 @@
   /** Elige el punto candidato más lejano al jugador (nunca aparece encima de él). */
   RunScene.prototype.pickSpawnPosition = function () {
     var sp = DS.SESSION_CONFIG.spawn;
+    // La arena activa (día 18) trae sus propios puntos candidatos; si no, los de sesión.
+    var positions = (this.arena && this.arena.spawnPositions && this.arena.spawnPositions.length)
+      ? this.arena.spawnPositions : sp.positions;
     var best = null;
     var bestD = -1;
-    for (var i = 0; i < sp.positions.length; i++) {
-      var px = sp.positions[i][0];
-      var py = sp.positions[i][1];
+    for (var i = 0; i < positions.length; i++) {
+      var px = positions[i][0];
+      var py = positions[i][1];
+      // Nunca una marca dentro de una columna ni de un muro (día 18).
+      if (DS.Arena && this.arena) {
+        if (!DS.Arena.insideWalls(this.arena, px, py)) continue;
+        if (DS.Arena.collides(this.arena, px, py, 10, 10)) continue;
+      }
       var dx = px - this.player.x;
       var dy = py - this.player.y;
       var d = Math.sqrt(dx * dx + dy * dy);
@@ -235,7 +351,12 @@
       var score = d - penalty;
       if (score > bestD) { bestD = score; best = { x: px, y: py }; }
     }
-    return best || { x: sp.positions[0][0], y: sp.positions[0][1] };
+    if (best) return best;
+    // Sin candidato libre: el centro del jugador si está libre; si no, el centro de la arena.
+    if (!DS.Arena || !this.arena || !DS.Arena.collides(this.arena, this.player.x, this.player.y, 12, 12)) {
+      return { x: this.player.x, y: this.player.y };
+    }
+    return { x: (this.arena.width || 768) / 2, y: (this.arena.height || 432) / 2 };
   };
 
   RunScene.prototype._spawnFromQueue = function () {
@@ -424,6 +545,9 @@
       milestoneReached: !!this.milestoneReached || this.waveIndex >= milestone,
       // Personaje usado en la partida (día 16): { id, name }.
       character: (function (ch) { return ch ? { id: ch.id, name: ch.name } : null; })(this.getCharacter()),
+      // Arena usada (día 18): { id, name } y modificadores/eventos que se vieron.
+      arena: this.arena ? { id: this.arena.id, name: this.arena.name } : null,
+      events: this.eventsSeen.slice(),
       // Registro del jefe (día 15): null si la partida no llegó a verlo; si no, daño hecho,
       // tiempo de combate, fases alcanzadas y si se superó.
       boss: this.bossStats ? {
@@ -519,6 +643,9 @@
 
     this.stats.timeMs += dtMs;
 
+    // Evento temporal (día 18): el aviso pasa a activo al cumplir su warnMs.
+    this._updateEvent(dtMs);
+
     // Aparición ordenada: una marca cada spawnTimer, dentro de la oleada actual.
     if (this.waveState === 'active') {
       var wave = this.waves[this.waveIndex];
@@ -540,6 +667,7 @@
       this.combat.setGuard(guardPressed, guardDown);
     }
     var factor = this.combat.getMoveFactor();
+    var pOldX = this.player.x, pOldY = this.player.y;
     if (this.combat.isDodging()) {
       var dv = this.combat.getDodgeVelocity();
       this.player.update(dt, 0, 0, this.arena, true, dv);
@@ -549,6 +677,8 @@
     } else {
       this.player.update(dt, (this.combat.isDead() ? 0 : mv.x) * factor, (this.combat.isDead() ? 0 : mv.y) * factor, this.arena, this.combat.locksFacing());
     }
+    // Columnas de la arena (día 18): el jugador no las atraviesa (desliza a lo largo de ellas).
+    if (DS.Arena && this.arena) DS.Arena.resolveMove(this.player, pOldX, pOldY, this.arena);
 
     // Estela de la katana: puntos durante la fase activa del golpe.
     if (this.combat.isAttacking() && this.combat.getPhase() === 'active') {
@@ -574,6 +704,7 @@
     var addsToSpawn = [];
     var addsAlive = 0;
     var liveCount = 0;
+    var evFx = this._eventEffects();
     for (var a0 = 0; a0 < this.enemies.length; a0++) {
       var ea = this.enemies[a0];
       if (ea.state === 'dead' || ea.state === 'dying') continue;
@@ -595,7 +726,15 @@
         eopts.addsAlive = addsAlive;
         eopts.addsBlocked = liveCount >= maxEnemiesCfg;
       }
+      // Evento temporal (día 18): vista y velocidad de los demonios (no del jefe); avisos intactos.
+      if (!e.isBoss) {
+        e.viewMul = evFx.enemyViewMul || 1;
+        e.speedMul = evFx.enemySpeedMul || 1;
+      }
+      var eOldX = e.x, eOldY = e.y;
       e.update(dt, this.arena, playerAlive ? this.player : null, eopts);
+      // Columnas de la arena (día 18): los demonios tampoco las atraviesan.
+      if (DS.Arena && this.arena && !e.isBoss) DS.Arena.resolveMove(e, eOldX, eOldY, this.arena);
       if (e.pendingHits && e.pendingHits.length > 0) {
         for (var k = 0; k < e.pendingHits.length; k++) incomingAll.push(e.pendingHits[k]);
         e.pendingHits.length = 0;
@@ -613,6 +752,8 @@
       // Mismo nivel que la oleada: el add sale escalado como cualquier demonio.
       this.enemies.push(new DS.Enemy({ type: addsToSpawn[sa], x: apos.x, y: apos.y, level: (this.waves[this.waveIndex] && this.waves[this.waveIndex].number) || 1 }));
     }
+    // Viento (evento): empuje suave hacia la derecha, frenado por muros y columnas.
+    this._applyWind(dt, evFx.pushX || 0);
     for (var h = 0; h < incomingAll.length; h++) {
       var hpBefore = this.combat.hp;
       var beforeDead = this.combat.isDead();
@@ -794,8 +935,10 @@
     var tile = a.tile;
     var i;
 
+    // Tema de la arena (día 18): el patio de siempre o el templo de la niebla.
+    var theme = a.theme || {};
     // Fondo exterior
-    ctx.fillStyle = '#07060c';
+    ctx.fillStyle = theme.outer || '#07060c';
     ctx.fillRect(0, 0, CONFIG.logicalWidth, CONFIG.logicalHeight);
 
     // Suelo embaldosado (solo las celdas visibles)
@@ -805,11 +948,11 @@
     var endRow = Math.ceil(Math.min(a.height, view.bottom) / tile);
     for (var row = startRow; row < endRow; row++) {
       for (var col = startCol; col < endCol; col++) {
-        ctx.fillStyle = (row + col) % 2 === 0 ? '#1b1828' : '#181523';
+        ctx.fillStyle = (row + col) % 2 === 0 ? (theme.floorA || '#1b1828') : (theme.floorB || '#181523');
         ctx.fillRect(col * tile - origin.x, row * tile - origin.y, tile, tile);
       }
     }
-    ctx.fillStyle = '#221e33';
+    ctx.fillStyle = theme.line || '#221e33';
     var cy = Math.floor(a.height / 2) - origin.y;
     var cx = Math.floor(a.width / 2) - origin.x;
     ctx.fillRect(0, cy, CONFIG.logicalWidth, 1);
@@ -817,16 +960,35 @@
 
     // Muros
     var w = a.wall;
-    ctx.fillStyle = '#3a2f52';
+    ctx.fillStyle = theme.wall || '#3a2f52';
     ctx.fillRect(-origin.x, -origin.y, a.width, w);
     ctx.fillRect(-origin.x, a.height - w - origin.y, a.width, w);
     ctx.fillRect(-origin.x, -origin.y, w, a.height);
     ctx.fillRect(a.width - w - origin.x, -origin.y, w, a.height);
-    ctx.fillStyle = '#57457a';
+    ctx.fillStyle = theme.wallEdge || '#57457a';
     ctx.fillRect(-origin.x, -origin.y + w - 2, a.width, 2);
     ctx.fillRect(-origin.x, a.height - w - origin.y, a.width, 2);
     ctx.fillRect(-origin.x + w - 2, -origin.y, 2, a.height);
     ctx.fillRect(a.width - w - origin.x, -origin.y, 2, a.height);
+
+    // Columnas de la arena (día 18): sombra, cara y borde con el tema de la arena. Son las de
+    // `arena.obstacles`: frenan el paso y cortan la visión (DS.Perception).
+    var pil = theme.pillar || {};
+    var obs = a.obstacles || [];
+    for (i = 0; i < obs.length; i++) {
+      var ob = obs[i];
+      var ox = Math.round(ob.x - origin.x), oy = Math.round(ob.y - origin.y);
+      var ow = Math.round(ob.w), oh = Math.round(ob.h);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      ctx.fillRect(ox + 3, oy + oh - 5, ow, 5);
+      ctx.fillStyle = pil.face || '#2f2647';
+      ctx.fillRect(ox, oy + 6, ow, oh - 6);
+      ctx.fillStyle = pil.top || '#4a3d66';
+      ctx.fillRect(ox, oy, ow, 6);
+      ctx.fillStyle = pil.edge || '#6f5c94';
+      ctx.fillRect(ox, oy, ow, 2);
+      ctx.fillRect(ox, oy + 6, 2, oh - 6);
+    }
 
     // Enemigos: primero las marcas del suelo, luego los cuerpos.
     for (i = 0; i < this.enemies.length; i++) {

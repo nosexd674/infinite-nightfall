@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.5.0 (día 17 — habilidades H1/H2 y ULT de Tanjiro, Zenitsu e Inosuke)**. Incluye menú,
+Versión: **v1.6.0 (día 18 — dos arenas, columnas y eventos temporales)**. Incluye menú,
 **introducción breve**, **partida sin techo** (la oleada 10 es un hito, no el final) con enemigos reales (acechadores, brutos y
 **hostigadores**, que se quedan a media distancia y disparan dardos telegrafiados) que
 **ven, oyen, recuerdan y reaccionan** (día 11): solo te perciben si no hay un obstáculo entre
@@ -50,7 +50,19 @@ radio 72, 6 golpes de 18 × 1,15). Cada habilidad gasta el enfriamiento de su da
 25 s en la ULT), muestra su nombre al lanzarla (texto sobre el personaje y en el HUD) y su
 enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`), y dibuja su efecto con Canvas
 (arcos, anillos, estela; agua, rayo o verde bestial según el personaje). El personaje elegido se
-recuerda en memoria, se usa también en el entrenamiento y se ve en el resultado («Personaje: …»). **experiencia y nivel**: cada demonio derrotado da XP (en el nivel
+recuerda en memoria, se usa también en el entrenamiento y se ve en el resultado («Personaje: …»). **Y ahora dos arenas y eventos (día 18):** en el menú se elige entre el **Patio de la Casa
+Mariposa** (la arena de siempre, abierta, sin columnas ni cambios de balance) y el **Templo de
+la Niebla** (cuatro columnas de piedra que **cortan el paso y la visión**; el jugador, los
+demonios y el viento no las atraviesan, y el dibujo usa un tema oscuro verdemar propio). La
+colisión, la cámara, la percepción, las marcas de aparición y la espera respetan la arena activa;
+el entrenamiento conserva el patio y el resultado anota la arena («Arena: …»). Cada 2 oleadas
+(desde la 2; nunca en las de jefe) hay un **evento temporal** avisado en el HUD (`EVENTO: … ·
+EN CAMINO`, parpadeante) durante 1200 ms y después activo hasta el fin de la oleada, con su
+modificador en datos: **Niebla densa** (la vista de los demonios ×0,7), **Frenesí demoníaco**
+(velocidad ×1,15; los avisos siguen igual) o **Viento del este** (empuja 28 px/s hacia la
+derecha). La rotación evita encadenar incompatibles, ningún modificador anula evasión, guardia o
+parry, no teletransporta enemigos ni cambia el número de demonios o la coordinación, y la IA
+sigue sin leer las entradas. **experiencia y nivel**: cada demonio derrotado da XP (en el nivel
 1: acechador 14, bruto 26, hostigador 10; después sube con el nivel), el HUD muestra el
 nivel y la barra de XP, y al subir de nivel la acción se pausa y se elige **una de tres cartas de
 mejora válidas y distintas** (con 1, 2 o 3, con el ratón o tocando la carta). Hay **20 mejoras**
@@ -154,6 +166,14 @@ semilla → mismas oleadas, mismo orden y mismos tiempos. Curva con la semilla p
 10 cartas. Con el escalado (día 14), la XP de esas 10 oleadas sube a 2080 y se llega al nivel 12
 (11 cartas); más allá de la 10 el director sigue: oleadas 11 a 20 con 16 demonios, amenaza
 38 → 62 y vida escalada 1728 → 3958.
+
+**Arenas y eventos (día 18):** datos en `src/data/arenaConfig.js` (`DS.ARENA_CONFIG`) y lógica en
+`src/systems/Arena.js` (`DS.Arena`). El **Patio de la Casa Mariposa** es la arena por defecto
+(768×432, muro de 12, sin columnas) y el **Templo de la Niebla** añade 4 columnas de 40×40 en
+(192,120), (536,120), (192,272) y (536,272) con 12 puntos de aparición libres. Eventos: oleadas
+2, 4, 6, 8, 12… (se saltan la 10, 20, 30…); aviso de 1200 ms y efecto hasta despejar la oleada;
+plan determinista (`DS.Arena.planEvents`). El evento en curso se ve en el HUD; el resultado
+incluye «Arena: …» y la lista de eventos vistos.
 
 En la partida **puedes morir**; en el entrenamiento no.
 

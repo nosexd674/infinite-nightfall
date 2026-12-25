@@ -77,6 +77,8 @@
     // Percepción y memoria (día 11).
     this.sees = false;           // ¿ve u oye al jugador ahora mismo?
     this.reacted = false;        // ¿ya reaccionó (tiempo de reacción cumplido con el jugador a la vista)?
+    this.speedMul = 1;           // multiplicador de velocidad por evento temporal (día 18, frenesí)
+    this.viewMul = 1;            // multiplicador de vista por evento temporal (día 18, niebla)
     // Al colocarse directamente en 'idle' (pruebas) se considera ya alertado; la marca de
     // aparición lo pone a 0 para que todo enemigo que entra en juego tenga su tiempo de reacción.
     this.trackMs = this.cfg.reactionMs || 0;
@@ -311,7 +313,7 @@
         var wty = (opts.waitY !== undefined ? opts.waitY : this.y) - this.y;
         var wd = Math.sqrt(wtx * wtx + wty * wty);
         if (wd > 3) {
-          var ws = Math.min((cfg.speed || 0) * 0.85 * dtMs / 1000, wd);
+          var ws = Math.min(((cfg.speed || 0) * (this.speedMul || 1)) * 0.85 * dtMs / 1000, wd);
           this.x += (wtx / wd) * ws;
           this.y += (wty / wd) * ws;
         }
@@ -324,7 +326,7 @@
 
       if (cfg.ranged) {
         // A media distancia: retrocede si el jugador se acerca y se aproxima si está lejos.
-        var sp0 = cfg.speed || 0;
+        var sp0 = (cfg.speed || 0) * (this.speedMul || 1);
         if (dist < (cfg.keepMin || 0) && dist > 0.001) {
           var back = (cfg.retreatSpeed || sp0) * dtMs / 1000;
           this.x -= (dx / dist) * back;
@@ -342,11 +344,11 @@
       var standoff = opts.standoff || 0;
       if (hold && standoff > 0 && dist > 0.001) {
         if (dist < standoff) {
-          var backStep = (cfg.speed || 0) * 0.75 * dtMs / 1000;
+          var backStep = ((cfg.speed || 0) * (this.speedMul || 1)) * 0.75 * dtMs / 1000;
           this.x -= (dx / dist) * backStep;
           this.y -= (dy / dist) * backStep;
         } else if (dist > standoff + 8) {
-          var holdStep = Math.min((cfg.speed || 0) * dtMs / 1000, dist - standoff);
+          var holdStep = Math.min(((cfg.speed || 0) * (this.speedMul || 1)) * dtMs / 1000, dist - standoff);
           this.x += (dx / dist) * holdStep;
           this.y += (dy / dist) * holdStep;
         }
@@ -355,7 +357,7 @@
 
       // Persigue hasta quedar a distancia de golpe (no se pega al jugador).
       if (dist > trig * 0.8) {
-        var sp = cfg.speed || 0;
+        var sp = (cfg.speed || 0) * (this.speedMul || 1);
         var step = sp * dtMs / 1000;
         this.x += (dx / dist) * step;
         this.y += (dy / dist) * step;
@@ -427,7 +429,7 @@
       var dx = target.x - this.x;
       var dy = target.y - this.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
-      var range = cfg.visionRange || 0;
+      var range = (cfg.visionRange || 0) * (this.viewMul || 1);
       var hear = cfg.hearRange || 0;
       if (dist <= hear) {
         seen = true; // lo oye aunque no haya línea de visión
@@ -455,7 +457,7 @@
   Enemy.prototype._updateIdleMemory = function (dtMs) {
     var cfg = this.cfg;
     var shared = this.shared || {};
-    var step = (cfg.speed || 0) * dtMs / 1000;
+    var step = ((cfg.speed || 0) * (this.speedMul || 1)) * dtMs / 1000;
     var arrive = shared.memoryArriveRadius || 10;
     var ls = this.lastSeen;
     if (ls) {

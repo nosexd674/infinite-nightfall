@@ -43,6 +43,8 @@
     // Personaje elegido en el menú (día 16): se recuerda en memoria; partida y entrenamiento
     // lo usan. Tanjiro es el de por defecto.
     var selectedCharacter = (DS.CHARACTER_CONFIG && DS.CHARACTER_CONFIG.defaultId) || 'tanjiro';
+    // Arena elegida en el menú (día 18): se recuerda en memoria; el entrenamiento usa el patio.
+    var selectedArena = (DS.Arena && DS.Arena.defaultId) ? DS.Arena.defaultId() : 'patio';
 
     var scenes = new DS.SceneManager();
     var menuScene = new DS.MenuScene();
@@ -79,6 +81,7 @@
         // El personaje elegido en el menú (SessionFlow lo recuerda) se pasa a la escena.
         if (flow.character) selectedCharacter = flow.character;
         runScene.setCharacter(selectedCharacter);
+        runScene.setArena(selectedArena);
         // Si venimos del resultado (reintentar), la escena 'run' ya está activa: se reinicia a mano.
         if (scenes.currentName === 'run') runScene.enter();
         else scenes.change('run');
@@ -198,6 +201,7 @@
         DS.Screens.setCombo(c.combo);
         DS.Screens.setParry(c.parryCount);
         DS.Screens.setSkills(c.getSkillStatus(), c.getSkillCast());
+        DS.Screens.setEvent(null); // el entrenamiento conserva la arena de siempre y no tiene eventos
         return;
       }
       if (app.mode === 'run') {
@@ -208,6 +212,7 @@
         DS.Screens.setCombo(rc.combo);
         DS.Screens.setParry(rc.parryCount);
         DS.Screens.setSkills(rc.getSkillStatus(), rc.getSkillCast());
+        DS.Screens.setEvent(runScene.getEventInfo());
         var focus = runScene.getFocusEnemy();
         if (focus) {
           var stunned = focus.isStunned();
@@ -276,6 +281,11 @@
         flow.setCharacter(id);
         DS.Screens.setCharacter(DS.Characters.get(id));
       },
+      onSelectArena: function (id) {
+        if (!DS.Arena || !DS.Arena.has(id)) return;
+        selectedArena = id;
+        DS.Screens.setArena(DS.Arena.get(id));
+      },
       onPickCard: function (index) { pickCard(index); },
       onPause: function () { if (inPlayable()) setPaused(true); },
       onResume: function () { setPaused(false); },
@@ -294,6 +304,7 @@
 
     flow.setCharacter(selectedCharacter);
     if (DS.Characters && DS.Screens.setCharacter) DS.Screens.setCharacter(DS.Characters.get(selectedCharacter));
+    if (DS.Arena && DS.Screens.setArena) DS.Screens.setArena(DS.Arena.get(selectedArena));
 
     function onResize() {
       viewport.resize();

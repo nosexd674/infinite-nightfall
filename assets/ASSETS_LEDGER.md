@@ -75,6 +75,13 @@ referencia a ningún fotograma del anime.
   `fillText` y la fuente del sistema del feedback existente; los chips del HUD (`H1`, `H2`,
   `ULT`) son texto y CSS. El paquete no añade imágenes, fuentes ni audio.
 
+- **v1.6.0 (día 18):** sin arte nuevo. Las columnas del Templo de la Niebla y el suelo/tejado
+  verdemar se dibujan en el momento con `fillRect` de Canvas (`RunScene.render` → `a.theme`,
+  `a.obstacles`); el Patio conserva su tema. El selector de arena del menú, el aviso del evento del
+  HUD (`EVENTO: … · EN CAMINO` / `ACTIVO`) y la línea «Arena: …» del resultado son texto y CSS. La
+  captura `docs/capturas/dia18-templo-evento.png` es una pantalla del propio juego en Chrome (no es
+  un asset del paquete). El paquete no añade imágenes, fuentes ni audio.
+
 ## Archivos referenciados
 
 Ninguno. `index.html` solo carga CSS y scripts del propio proyecto; no hay fuentes, imágenes ni

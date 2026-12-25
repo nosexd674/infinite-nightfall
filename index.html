@@ -29,6 +29,8 @@
                 <p id="character-stats" class="character-stats">PV 100 · Vel 120 · Daño ×1,00 · Cadena 3 golpes</p>
               </div>
             </div>
+            <div class="arena-select" id="arena-select" role="radiogroup" aria-label="Elige arena"></div>
+            <p id="arena-desc" class="arena-desc">Arena: Patio de la Casa Mariposa · la de siempre, abierta y sin columnas.</p>
             <div class="menu-actions">
               <button id="btn-start" class="btn btn-primary" type="button">Iniciar partida</button>
               <button id="btn-training" class="btn" type="button">Entrenamiento (maniquí)</button>
@@ -50,7 +52,7 @@
                   <tr><td>Hitboxes de depuración</td><td>H / F1</td></tr>
                 </tbody>
               </table>
-              <p class="note">Mover: WASD/flechas o joystick táctil. Ataque ligero: J, clic izquierdo o botón A (cadena de 3 golpes). Ataque pesado: K o botón PES. Esquiva: Espacio o botón ESQ (invulnerable al inicio). Guardia: mantener L, Shift o botón GRD; pulsa justo antes del golpe para hacer parry y aturdir al enemigo. Los demonios avisan antes de golpear. En la partida puedes morir; en el entrenamiento el maniquí no te mata. Pausa: Esc, P o el botón II. Depuración de hitboxes: H o F1. Habilidades: U (H1), I (H2) y O (ULT) o los botones H1, H2 y ULT; cada una tiene su enfriamiento (se ve en el HUD) y el nombre del personaje al lanzarla. Elige personaje en el menú: Tanjiro (Corte de Agua, Danza del Dios del Fuego, Sol de mediodía), Zenitsu (Primera Forma, Contraataque instantáneo tras esquivar o parry, Trueno y furia) o Inosuke (Carga bestial, Desgarro doble, Frenesí de colmillos). En la oleada 10 y cada 10 oleadas aparece el jefe Demonio de la mano: su barrido se esquiva o se bloquea; su agarre no se puede bloquear (esquiva o parry).</p>
+              <p class="note">Mover: WASD/flechas o joystick táctil. Ataque ligero: J, clic izquierdo o botón A (cadena de 3 golpes). Ataque pesado: K o botón PES. Esquiva: Espacio o botón ESQ (invulnerable al inicio). Guardia: mantener L, Shift o botón GRD; pulsa justo antes del golpe para hacer parry y aturdir al enemigo. Los demonios avisan antes de golpear. En la partida puedes morir; en el entrenamiento el maniquí no te mata. Pausa: Esc, P o el botón II. Depuración de hitboxes: H o F1. Habilidades: U (H1), I (H2) y O (ULT) o los botones H1, H2 y ULT; cada una tiene su enfriamiento (se ve en el HUD) y el nombre del personaje al lanzarla. Elige personaje en el menú: Tanjiro (Corte de Agua, Danza del Dios del Fuego, Sol de mediodía), Zenitsu (Primera Forma, Contraataque instantáneo tras esquivar o parry, Trueno y furia) o Inosuke (Carga bestial, Desgarro doble, Frenesí de colmillos). En la oleada 10 y cada 10 oleadas aparece el jefe Demonio de la mano: su barrido se esquiva o se bloquea; su agarre no se puede bloquear (esquiva o parry). Elige también la arena en el menú: el Patio de la Casa Mariposa o el Templo de la Niebla (cuatro columnas que cortan el paso y la visión). Cada 2 oleadas (desde la 2, salvo las de jefe) hay un evento temporal avisado en el HUD: niebla (la vista de los demonios se recorta), frenesí (se mueven más rápido, con los mismos avisos) o viento del este (empuja hacia la derecha).</p>
             </div>
             <p class="version" id="version-label">v0.1.0</p>
           </div>
@@ -93,6 +95,7 @@
             <p id="result-upgrades" class="result-upgrades">Mejoras: ninguna</p>
             <p id="result-synergies" class="result-upgrades result-synergies">Sinergias: ninguna</p>
             <p id="result-character" class="result-upgrades result-character">Personaje: Tanjiro Kamado</p>
+            <p id="result-arena" class="result-upgrades result-arena">Arena: Patio de la Casa Mariposa</p>
             <p id="result-boss" class="result-upgrades result-boss">Jefe: no encontrado</p>
             <div class="menu-actions">
               <button id="btn-retry" class="btn btn-primary" type="button">Jugar de nuevo</button>
@@ -128,6 +131,7 @@
               <span id="hud-skill-ult" class="hud-skill" aria-label="Ultimate">ULT · listo</span>
               <span id="hud-skill-cast" class="hud-skill-cast" aria-live="polite"></span>
             </div>
+            <span id="hud-event" class="hud-event" hidden></span>
           </div>
           <div id="hud-dummy" class="hud-dummy" aria-label="Objetivo">
             <span id="hud-dummy-name" class="hud-dummy-name">MANIQUÍ</span>
@@ -172,6 +176,7 @@
   <script src="src/systems/LevelScaling.js"></script>
   <script src="src/systems/WaveDirector.js"></script>
   <script src="src/data/sessionConfig.js"></script>
+  <script src="src/data/arenaConfig.js"></script>
   <script src="src/data/progressionConfig.js"></script>
   <script src="src/core/Viewport.js"></script>
   <script src="src/core/GameLoop.js"></script>
@@ -183,6 +188,7 @@
   <script src="src/entities/TrainingDummy.js"></script>
   <script src="src/systems/Perception.js"></script>
   <script src="src/systems/Coordinator.js"></script>
+  <script src="src/systems/Arena.js"></script>
   <script src="src/entities/Enemy.js"></script>
   <script src="src/systems/CombatSystem.js"></script>
   <script src="src/entities/Boss.js"></script>
