@@ -51,6 +51,12 @@
         resultUpgrades: doc.getElementById('result-upgrades'),
         resultSynergies: doc.getElementById('result-synergies'),
         resultBoss: doc.getElementById('result-boss'),
+        resultCharacter: doc.getElementById('result-character'),
+        characterSelect: doc.getElementById('character-select'),
+        characterPreview: doc.getElementById('character-preview'),
+        characterName: doc.getElementById('character-name'),
+        characterDesc: doc.getElementById('character-desc'),
+        characterStats: doc.getElementById('character-stats'),
         hudLevel: doc.getElementById('hud-level'),
         hudLevelText: doc.getElementById('hud-level-text'),
         hudXpFill: doc.getElementById('hud-xp-fill'),
@@ -69,6 +75,7 @@
       this._combo = { n: -1, hot: null };
       this._parry = { n: -1 };
       this._level = { level: -1, pct: -1, shown: null };
+      this._character = '';
       this._handlers = handlers;
       this.els = els;
 
@@ -86,6 +93,16 @@
       on(els.btnRetry, handlers.onRetry);
       on(els.btnResultMenu, handlers.onResultMenu);
       on(els.btnControls, function () { self.toggleControls(); });
+      // Selector de personaje (día 16): un botón por personaje, con delegación de clic.
+      if (els.characterSelect) {
+        els.characterSelect.addEventListener('click', function (event) {
+          var t = event.target;
+          while (t && t !== els.characterSelect && !(t.getAttribute && t.getAttribute('data-character'))) t = t.parentNode;
+          if (!t || t === els.characterSelect) return;
+          event.preventDefault();
+          if (typeof handlers.onSelectCharacter === 'function') handlers.onSelectCharacter(t.getAttribute('data-character'));
+        });
+      }
       // Cartas de mejora: un listener delegado; cada carta es un <button data-card="i">.
       if (els.cardsList) {
         els.cardsList.addEventListener('click', function (event) {
@@ -100,7 +117,61 @@
       }
 
       if (els.version && DS.VERSION) els.version.textContent = 'v' + DS.VERSION;
+      // Botones de personaje a partir de los datos (DS.CHARACTER_CONFIG).
+      if (els.characterSelect && DS.Characters && DS.Characters.list) {
+        while (els.characterSelect.firstChild) els.characterSelect.removeChild(els.characterSelect.firstChild);
+        var chars = DS.Characters.list();
+        for (var ci = 0; ci < chars.length; ci++) {
+          var ch = chars[ci];
+          var cbtn = doc.createElement('button');
+          cbtn.type = 'button';
+          cbtn.className = 'character-btn';
+          cbtn.setAttribute('data-character', ch.id);
+          cbtn.setAttribute('role', 'radio');
+          cbtn.setAttribute('aria-label', ch.name + ': ' + ch.desc);
+          cbtn.textContent = ch.short || ch.name;
+          els.characterSelect.appendChild(cbtn);
+        }
+        if (DS.Characters.defaultId) this.setCharacter(DS.Characters.get(DS.Characters.defaultId()));
+      }
       return this;
+    },
+
+    /** Muestra el personaje elegido en el menú: botón activo, nombre, descripción, cifras y
+        vista previa dibujada con el propio Player (día 16). */
+    setCharacter: function (ch) {
+      if (!this.els || !ch) return;
+      this._character = ch.id;
+      var els = this.els;
+      if (els.characterSelect) {
+        var btns = els.characterSelect.querySelectorAll ? els.characterSelect.querySelectorAll('button[data-character]') : [];
+        for (var i = 0; i < btns.length; i++) {
+          var on = btns[i].getAttribute('data-character') === ch.id;
+          btns[i].classList.toggle('is-selected', on);
+          btns[i].setAttribute('aria-checked', String(on));
+        }
+      }
+      if (els.characterName) els.characterName.textContent = ch.name;
+      if (els.characterDesc) els.characterDesc.textContent = ch.desc;
+      if (els.characterStats) {
+        var dmg = Math.round((ch.damageMul || 1) * 100);
+        els.characterStats.textContent = 'PV ' + ch.maxHp + ' · Vel ' + ch.speed + ' · Daño ×' +
+          (dmg / 100).toFixed(2).replace('.', ',') + ' · Cadena ' + (ch.lightChain ? ch.lightChain.length : 0) + ' golpes';
+      }
+      // Vista previa: el mismo dibujo del jugador sobre un lienzo pequeño.
+      if (els.characterPreview && els.characterPreview.getContext && DS.Player) {
+        try {
+          var cv = els.characterPreview;
+          var c2 = cv.getContext('2d');
+          if (c2) {
+            c2.clearRect(0, 0, cv.width, cv.height);
+            var preview = new DS.Player({ character: ch.id });
+            preview.reset(cv.width / 2, cv.height / 2 + 4);
+            preview.characterId = ch.id;
+            preview.draw(c2, { x: 0, y: 0 });
+          }
+        } catch (e) { /* la vista previa es decorativa: sin contexto no falla */ }
+      }
     },
 
     _hideOverlays: function () {
@@ -185,6 +256,10 @@
           for (var s = 0; s < syn.length; s++) sParts.push(syn[s].name);
           els.resultSynergies.textContent = 'Sinergias: ' + sParts.join(' · ');
         }
+      }
+      // Personaje usado en la partida (día 16).
+      if (els.resultCharacter) {
+        els.resultCharacter.textContent = 'Personaje: ' + (r.character && r.character.name ? r.character.name : 'Tanjiro Kamado');
       }
       // Registro del jefe (día 15): nombre, si se superó, fase alcanzada, daño y tiempo.
       if (els.resultBoss) {

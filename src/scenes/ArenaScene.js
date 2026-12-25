@@ -14,9 +14,17 @@
     this.arena = CONFIG.arena;
     this.dummy = deps.dummy || new DS.TrainingDummy();
     this.combat = deps.combat || new DS.CombatSystem(this.player, DS.COMBAT_CONFIG);
+    // El entrenamiento usa el personaje elegido en el menú (o Tanjiro si no hay ninguno).
+    this.characterId = (DS.Characters && DS.Characters.resolve)
+      ? DS.Characters.resolve(deps.character)
+      : ((DS.CHARACTER_CONFIG && DS.CHARACTER_CONFIG.defaultId) || 'tanjiro');
     this.debugHitboxes = false;
     this.time = 0;
   }
+
+  ArenaScene.prototype.setCharacter = function (id) {
+    if (DS.Characters && DS.Characters.resolve) this.characterId = DS.Characters.resolve(id);
+  };
 
   ArenaScene.prototype.enter = function () {
     var a = this.arena;
@@ -25,6 +33,7 @@
     this.player.reset(a.width / 2, a.height / 2);
     this.dummy.reset();
     this.combat.reset();
+    if (DS.Characters) DS.Characters.applyTo(this.combat, this.player, this.characterId);
     this.camera.setWorldSize(a.width, a.height);
     this.camera.snapTo(this.player.x, this.player.y);
   };

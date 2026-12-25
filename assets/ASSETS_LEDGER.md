@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-25 (v1.2.0, día 14)
+Actualizado: 2026-12-25 (v1.3.0, día 15)
 
 ## Assets
 
@@ -36,6 +36,12 @@ referencia a ningún fotograma del anime.
 
 ## Notas por versión
 
+- **v1.3.0 (día 15):** sin arte nuevo ni archivos de imagen: el jefe «Demonio de la mano» se dibuja
+  en el momento con Canvas (`Boss.draw`, igual que los demonios; sin recursos externos). Textos
+  nuevos del HUD: «DEMONIO DE LA MANO · FASE 2», «BARRIDO», «¡AGARRE! ESQUIVA O PARRY», «¡FASE 2!»,
+  «¡JEFE DERROTADO!», «Oleada 10/10 · JEFE», y la línea del resultado «Jefe: …». La captura
+  `docs/capturas/dia15-jefe-fase2.png` es una pantalla del propio juego en Chrome (no es un asset
+  del paquete). El paquete no añade imágenes, fuentes ni audio.
 - **v1.2.0 (día 14):** sin arte nuevo. El escalado (`scalingConfig.js`, `LevelScaling.js`) no
   dibuja nada; el HUD usa el mismo texto de siempre («Oleada n/10» / «Oleada n · sin techo») y la
   captura `docs/capturas/dia14-oleada11.png` es una pantalla del propio juego en Chrome (no es un

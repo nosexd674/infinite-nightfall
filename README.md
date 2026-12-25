@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.3.0 (día 15 — primer jefe: «Demonio de la mano»)**. Incluye menú,
+Versión: **v1.4.0 (día 16 — personajes 2 y 3: Tanjiro, Zenitsu e Inosuke)**. Incluye menú,
 **introducción breve**, **partida sin techo** (la oleada 10 es un hito, no el final) con enemigos reales (acechadores, brutos y
 **hostigadores**, que se quedan a media distancia y disparan dardos telegrafiados) que
 **ven, oyen, recuerdan y reaccionan** (día 11): solo te perciben si no hay un obstáculo entre
@@ -31,7 +31,17 @@ lo rechaza) y el **agarre** (¡no se puede bloquear! se esquiva con la esquiva o
 carril, y el parry lo rechaza y aturde al jefe). El HUD muestra su nombre, **FASE 1/2** y el aviso
 en curso («BARRIDO» o «¡AGARRE! ESQUIVA O PARRY»). El resultado añade una línea con el jefe: si se
 superó, fase alcanzada, daño hecho y tiempo de combate. La tropa normal de esa oleada no sale: el
-encuentro es el jefe y sus adds. **experiencia y nivel**: cada demonio derrotado da XP (en el nivel
+encuentro es el jefe y sus adds. **Y ahora tres personajes jugables (día 16):** elige en el menú
+entre **Tanjiro Kamado** (equilibrado, alcance medio, cadena de 3 golpes, buen parry: los valores
+de siempre), **Zenitsu Agatsuma** (velocidad explosiva: 150 px/s, cadena de 4 golpes muy rápida,
+80 PV y daño ×0,9 por golpe; ventana de parry corta de 130 ms pero aturde 1050 ms; esquiva más
+larga y con menos enfriamiento) e **Inosuke Hashibira** (agresivo: 120 PV, daño ×1,15, cadena de
+5 golpes con más alcance y ancho, pesado de 32; algo más lento: 108 px/s, esquiva más corta y
+enfriamiento mayor). Cada uno tiene su dibujo, su cadena, su pesado, su esquiva, su guardia/parry
+y sus habilidades H1/H2/ULT en datos (Corte de Agua y Danza del Dios del Fuego; Primera Forma y
+Contraataque instantáneo; Carga bestial y Desgarro doble); los botones H1/H2/ULT todavía no
+tienen efecto (llegan el día 17). El personaje elegido se recuerda en memoria, se usa también en
+el entrenamiento y se ve en el resultado («Personaje: …»). **experiencia y nivel**: cada demonio derrotado da XP (en el nivel
 1: acechador 14, bruto 26, hostigador 10; después sube con el nivel), el HUD muestra el
 nivel y la barra de XP, y al subir de nivel la acción se pausa y se elige **una de tres cartas de
 mejora válidas y distintas** (con 1, 2 o 3, con el ratón o tocando la carta). Hay **20 mejoras**
@@ -46,8 +56,9 @@ colisión, cámara, pausa, FPS y controles táctiles; **ataque ligero encadenado
 **ataque pesado**, **esquiva con invulnerabilidad**, **guardia con resistencia**, **parry**
 (aturde al enemigo) y **contador de combo**. Efectos provisionales: estela de la katana, onda de
 agua en el tercer golpe ligero, estallido de fuego en el pesado, partículas y pausa breve al
-derrotar a un demonio. Los botones H1, H2 y ULT aún registran la pulsación sin efecto (llegan en
-el día 17).
+derrotar a un demonio. El **menú** permite elegir personaje (Tanjiro, Zenitsu o Inosuke) con una
+vista previa de su dibujo, su descripción y sus cifras. Los botones H1, H2 y ULT aún registran la
+pulsación sin efecto (llegan en el día 17).
 
 ## Cómo se juega
 
@@ -58,7 +69,7 @@ el día 17).
 
 ### Flujo de la partida
 
-1. **Menú → Iniciar partida** → pantalla de inicio con la premisa (o **Entrenamiento (maniquí)**
+1. **Menú → elige personaje → Iniciar partida** → pantalla de inicio con la premisa (o **Entrenamiento (maniquí)**
    para practicar sin riesgo: ahí el maniquí nunca te mata).
 2. **Comenzar** → arena con **oleadas sin techo** generadas por el director con la semilla por
    defecto (`infinite-nightfall`): la oleada 1 es fija (3 acechadores y 1 hostigador), de la 2 a

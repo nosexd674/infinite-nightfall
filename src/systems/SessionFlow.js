@@ -9,7 +9,14 @@
     this.mode = 'menu';   // 'menu' | 'intro' | 'run' | 'result'
     this.result = null;   // último resultado { outcome, stats, ... }
     this.runCount = 0;    // cuántas partidas se han iniciado en esta sesión de la app
+    this.character = 'tanjiro'; // personaje elegido en el menú (id de DS.CHARACTER_CONFIG, día 16)
   }
+
+  /** Recuerda el personaje elegido para las próximas partidas (y reintentos). */
+  SessionFlow.prototype.setCharacter = function (id) {
+    if (id) this.character = id;
+    return this.character;
+  };
 
   SessionFlow.prototype._call = function (name, arg) {
     if (typeof this.hooks[name] === 'function') this.hooks[name](arg);
@@ -29,7 +36,7 @@
     this.result = null;
     this.mode = 'run';
     this.runCount++;
-    this._call('onRunStart', { run: this.runCount, retry: false });
+    this._call('onRunStart', { run: this.runCount, retry: false, character: this.character });
     return true;
   };
 
@@ -48,7 +55,7 @@
     this.result = null;
     this.mode = 'run';
     this.runCount++;
-    this._call('onRunStart', { run: this.runCount, retry: true });
+    this._call('onRunStart', { run: this.runCount, retry: true, character: this.character });
     return true;
   };
 

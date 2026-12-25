@@ -20,6 +20,15 @@
             <p class="kicker">Fan game no comercial</p>
             <h1 class="title">DEMON SLAYER<span>Infinite Nightfall</span></h1>
             <p class="tagline">Una noche interminable. Un filo. Sin rendirse.</p>
+            <div class="character-select" id="character-select" role="radiogroup" aria-label="Elige personaje"></div>
+            <div class="character-info" id="character-info">
+              <canvas id="character-preview" class="character-preview" width="40" height="40" aria-hidden="true"></canvas>
+              <div class="character-text">
+                <p id="character-name" class="character-name">Tanjiro Kamado</p>
+                <p id="character-desc" class="character-desc">Equilibrado · alcance medio · combos fluidos y buen parry.</p>
+                <p id="character-stats" class="character-stats">PV 100 · Vel 120 · Daño ×1,00 · Cadena 3 golpes</p>
+              </div>
+            </div>
             <div class="menu-actions">
               <button id="btn-start" class="btn btn-primary" type="button">Iniciar partida</button>
               <button id="btn-training" class="btn" type="button">Entrenamiento (maniquí)</button>
@@ -41,7 +50,7 @@
                   <tr><td>Hitboxes de depuración</td><td>H / F1</td></tr>
                 </tbody>
               </table>
-              <p class="note">Mover: WASD/flechas o joystick táctil. Ataque ligero: J, clic izquierdo o botón A (cadena de 3 golpes). Ataque pesado: K o botón PES. Esquiva: Espacio o botón ESQ (invulnerable al inicio). Guardia: mantener L, Shift o botón GRD; pulsa justo antes del golpe para hacer parry y aturdir al enemigo. Los demonios avisan antes de golpear. En la partida puedes morir; en el entrenamiento el maniquí no te mata. Pausa: Esc, P o el botón II. Depuración de hitboxes: H o F1. Los botones H1, H2 y ULT aún no tienen efecto. En la oleada 10 y cada 10 oleadas aparece el jefe Demonio de la mano: su barrido se esquiva o se bloquea; su agarre no se puede bloquear (esquiva o parry).</p>
+              <p class="note">Mover: WASD/flechas o joystick táctil. Ataque ligero: J, clic izquierdo o botón A (cadena de 3 golpes). Ataque pesado: K o botón PES. Esquiva: Espacio o botón ESQ (invulnerable al inicio). Guardia: mantener L, Shift o botón GRD; pulsa justo antes del golpe para hacer parry y aturdir al enemigo. Los demonios avisan antes de golpear. En la partida puedes morir; en el entrenamiento el maniquí no te mata. Pausa: Esc, P o el botón II. Depuración de hitboxes: H o F1. Los botones H1, H2 y ULT aún no tienen efecto. Elige personaje en el menú: Tanjiro (equilibrado), Zenitsu (rápido y frágil, 4 golpes) o Inosuke (fuerte y lento, 5 golpes). En la oleada 10 y cada 10 oleadas aparece el jefe Demonio de la mano: su barrido se esquiva o se bloquea; su agarre no se puede bloquear (esquiva o parry).</p>
             </div>
             <p class="version" id="version-label">v0.1.0</p>
           </div>
@@ -83,6 +92,7 @@
             </dl>
             <p id="result-upgrades" class="result-upgrades">Mejoras: ninguna</p>
             <p id="result-synergies" class="result-upgrades result-synergies">Sinergias: ninguna</p>
+            <p id="result-character" class="result-upgrades result-character">Personaje: Tanjiro Kamado</p>
             <p id="result-boss" class="result-upgrades result-boss">Jefe: no encontrado</p>
             <div class="menu-actions">
               <button id="btn-retry" class="btn btn-primary" type="button">Jugar de nuevo</button>
@@ -149,6 +159,7 @@
   <script src="src/data/config.js"></script>
   <script src="src/data/touchConfig.js"></script>
   <script src="src/data/combatConfig.js"></script>
+  <script src="src/data/characterConfig.js"></script>
   <script src="src/data/enemyConfig.js"></script>
   <script src="src/data/bossConfig.js"></script>
   <script src="src/data/scalingConfig.js"></script>
@@ -171,6 +182,7 @@
   <script src="src/entities/Boss.js"></script>
   <script src="src/systems/Effects.js"></script>
   <script src="src/systems/Progression.js"></script>
+  <script src="src/systems/Characters.js"></script>
   <script src="src/systems/SessionFlow.js"></script>
   <script src="src/scenes/MenuScene.js"></script>
   <script src="src/scenes/ArenaScene.js"></script>

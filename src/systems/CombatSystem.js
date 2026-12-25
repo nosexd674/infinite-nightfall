@@ -41,6 +41,40 @@
   CombatSystem.rectsOverlap = rectsOverlap;
   CombatSystem.computeHitbox = computeHitbox;
 
+  /**
+   * Aplica un personaje (día 16): sustituye la configuración base de combate por la del
+   * personaje (cadena ligera, pesado, esquiva, guardia/parry, vida y resistencia máximas).
+   * No toca el estado ni los modificadores: lo llama DS.Characters.applyTo. Sin llamar a esto,
+   * el sistema usa DS.COMBAT_CONFIG (Tanjiro).
+   */
+  CombatSystem.prototype.setCharacter = function (char) {
+    if (!char) return;
+    this.character = char;
+    var base = DS.COMBAT_CONFIG || {};
+    var baseDef = base.defense || {};
+    var baseSt = baseDef.stamina || {};
+    var merged = {};
+    var k;
+    for (k in base) merged[k] = base[k];
+    merged.lightChain = char.lightChain || base.lightChain || [];
+    merged.heavyAttack = char.heavyAttack || base.heavyAttack;
+    merged.dodge = char.dodge || base.dodge;
+    var def = {};
+    for (k in baseDef) def[k] = baseDef[k];
+    def.maxHp = char.maxHp;
+    def.stamina = {
+      max: char.stamina,
+      blockCost: baseSt.blockCost,
+      regenDelayMs: baseSt.regenDelayMs,
+      regenPerSec: baseSt.regenPerSec
+    };
+    def.guard = char.guard || baseDef.guard;
+    def.parry = char.parry || baseDef.parry;
+    merged.defense = def;
+    this.cfg = merged;
+    this.chain = (merged.lightChain || []).slice();
+  };
+
   CombatSystem.prototype.reset = function () {
     var def = this.cfg.defense || {};
     var st = def.stamina || {};
@@ -55,6 +89,7 @@
     this.facing = { x: 0, y: 1 }; // orientación fijada al empezar el golpe
     this.hits = [];               // impactos del último update
     this.totalHits = 0;
+    this.character = null;        // personaje aplicado con setCharacter (null = datos base)
     // Defensa
     this.baseMaxHp = def.maxHp || 100;
     this.maxHp = this.baseMaxHp;

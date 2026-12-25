@@ -40,6 +40,9 @@
       mode: 'menu',   // 'menu' | 'intro' | 'run' | 'result' | 'arena' (entrenamiento)
       paused: false
     };
+    // Personaje elegido en el menú (día 16): se recuerda en memoria; partida y entrenamiento
+    // lo usan. Tanjiro es el de por defecto.
+    var selectedCharacter = (DS.CHARACTER_CONFIG && DS.CHARACTER_CONFIG.defaultId) || 'tanjiro';
 
     var scenes = new DS.SceneManager();
     var menuScene = new DS.MenuScene();
@@ -73,6 +76,9 @@
         app.paused = false;
         loop.setPaused(false);
         input.clear();
+        // El personaje elegido en el menú (SessionFlow lo recuerda) se pasa a la escena.
+        if (flow.character) selectedCharacter = flow.character;
+        runScene.setCharacter(selectedCharacter);
         // Si venimos del resultado (reintentar), la escena 'run' ya está activa: se reinicia a mano.
         if (scenes.currentName === 'run') runScene.enter();
         else scenes.change('run');
@@ -139,6 +145,7 @@
       app.paused = false;
       loop.setPaused(false);
       input.clear();
+      arenaScene.setCharacter(selectedCharacter); // el entrenamiento usa el personaje elegido
       scenes.change('arena');
       DS.Screens.showArena();
       DS.Screens.setSceneLabel('Entrenamiento · maniquí');
@@ -261,6 +268,12 @@
       onIntroBack: function () { flow.backToMenu(); },
       onRetry: function () { flow.retry(); },
       onResultMenu: function () { flow.backToMenu(); },
+      onSelectCharacter: function (id) {
+        if (!DS.Characters || !DS.Characters.has(id)) return;
+        selectedCharacter = id;
+        flow.setCharacter(id);
+        DS.Screens.setCharacter(DS.Characters.get(id));
+      },
       onPickCard: function (index) { pickCard(index); },
       onPause: function () { if (inPlayable()) setPaused(true); },
       onResume: function () { setPaused(false); },
@@ -276,6 +289,9 @@
         goMenu();
       }
     });
+
+    flow.setCharacter(selectedCharacter);
+    if (DS.Characters && DS.Screens.setCharacter) DS.Screens.setCharacter(DS.Characters.get(selectedCharacter));
 
     function onResize() {
       viewport.resize();

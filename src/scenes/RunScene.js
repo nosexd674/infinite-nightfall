@@ -33,10 +33,26 @@
     this.waves = [];
     this.boss = null;        // jefe de la oleada en curso (también está en `this.enemies`)
     this.bossStats = null;   // registro del jefe: daño, tiempo, fases y si se superó
+    // Personaje (día 16): id de DS.CHARACTER_CONFIG. La escena solo lo pasa a
+    // DS.Characters.applyTo; no tiene valores mágicos de personaje.
+    this.characterId = (DS.Characters && DS.Characters.resolve)
+      ? DS.Characters.resolve(deps.character)
+      : ((DS.CHARACTER_CONFIG && DS.CHARACTER_CONFIG.defaultId) || 'tanjiro');
     this.debugHitboxes = false;
     this.time = 0;
     this._init();
   }
+
+  /** Elige el personaje de la próxima partida (id de DS.CHARACTER_CONFIG). */
+  RunScene.prototype.setCharacter = function (id) {
+    if (DS.Characters && DS.Characters.resolve) this.characterId = DS.Characters.resolve(id);
+    return this.getCharacter();
+  };
+
+  /** Personaje configurado (datos completos) o null. */
+  RunScene.prototype.getCharacter = function () {
+    return DS.Characters ? DS.Characters.get(this.characterId) : null;
+  };
 
   RunScene.prototype._init = function () {
     var sc = DS.SESSION_CONFIG;
@@ -98,8 +114,10 @@
     this._start = { x: sc.start.x, y: sc.start.y };
     if (this.coordinator) this.coordinator.reset();
     // Progresión: nivel 1, sin mejoras, modificadores neutros aplicados en un solo lugar.
+    // Día 16: el personaje se aplica en el mismo punto (DS.Characters.applyTo) y encima van
+    // las mejoras de Progression. La escena solo consume los datos del personaje.
     this.progression.reset();
-    this.progression.applyTo(this.combat, this.player);
+    this._applyBuild();
     this._notifyOffer();
     this.camera.setWorldSize(a.width, a.height);
     this.camera.snapTo(this.player.x, this.player.y);
@@ -139,6 +157,12 @@
     return boss;
   };
 
+  /** Único punto de aplicación de la build: personaje + mejoras/sinergias encima. */
+  RunScene.prototype._applyBuild = function () {
+    if (DS.Characters) DS.Characters.applyTo(this.combat, this.player, this.characterId, this.progression);
+    else this.progression.applyTo(this.combat, this.player);
+  };
+
   /** Avisa a la interfaz de la oferta de cartas actual (o de que ya no hay). */
   RunScene.prototype._notifyOffer = function () {
     if (typeof this.onOfferChange === 'function') {
@@ -165,8 +189,8 @@
     if (this.finished || this.combat.isDead()) return false;
     var chosen = this.progression.choose(index);
     if (!chosen) return false;
-    // Único punto de aplicación de los efectos de las mejoras.
-    this.progression.applyTo(this.combat, this.player);
+    // Único punto de aplicación de los efectos de las mejoras y del personaje.
+    this._applyBuild();
     if (this.progression.hasPending() && !this.progression.isOffering()) this.progression.beginOffer();
     this._notifyOffer();
     return true;
@@ -398,6 +422,8 @@
       wavesTotal: milestone,
       waveReached: this.waveIndex + 1,
       milestoneReached: !!this.milestoneReached || this.waveIndex >= milestone,
+      // Personaje usado en la partida (día 16): { id, name }.
+      character: (function (ch) { return ch ? { id: ch.id, name: ch.name } : null; })(this.getCharacter()),
       // Registro del jefe (día 15): null si la partida no llegó a verlo; si no, daño hecho,
       // tiempo de combate, fases alcanzadas y si se superó.
       boss: this.bossStats ? {

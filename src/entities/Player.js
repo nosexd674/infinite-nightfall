@@ -27,6 +27,7 @@
     this.facingVector = { x: 0, y: 1 };
     this.moving = false;
     this.walkPhase = 0;
+    this.characterId = options.character || 'tanjiro'; // personaje dibujado (día 16)
   }
 
   /** Coloca al jugador en un punto (por defecto, el centro de la arena) y limpia la velocidad. */
@@ -134,10 +135,12 @@
     else this.walkPhase = 0;
   };
 
-  /** Dibuja el placeholder provisional (arte original, primitivas de Canvas). */
+  /** Dibuja el placeholder provisional (arte original, primitivas de Canvas). Día 16: el cuerpo,
+      el pelo y el arma cambian según el personaje (Tanjiro, Zenitsu o Inosuke). */
   Player.prototype.draw = function (ctx, origin) {
     var sx = Math.round(this.x) - origin.x;
     var sy = Math.round(this.y) - origin.y;
+    var id = this.characterId || 'tanjiro';
 
     // Sombra
     ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
@@ -146,32 +149,76 @@
     var bob = this.moving && Math.floor(this.walkPhase) % 2 === 1 ? 1 : 0;
     var top = sy - this.halfH - bob;
 
-    // Cuerpo (haori verde a cuadros)
-    ctx.fillStyle = '#2f7a5f';
-    ctx.fillRect(sx - 5, top + 4, 10, 8);
-    ctx.fillStyle = '#3d9a78';
-    ctx.fillRect(sx - 5, top + 4, 5, 4);
-    ctx.fillRect(sx, top + 8, 5, 4);
-    // Cinturón
-    ctx.fillStyle = '#1c2a3a';
-    ctx.fillRect(sx - 5, top + 9, 10, 1);
-    // Cabeza
-    ctx.fillStyle = '#f0c8a0';
-    ctx.fillRect(sx - 3, top - 2, 6, 6);
-    // Pelo
-    ctx.fillStyle = '#3a1c1c';
-    ctx.fillRect(sx - 4, top - 3, 8, 3);
-    ctx.fillRect(sx - 4, top, 1, 3);
-    ctx.fillRect(sx + 3, top, 1, 3);
-    // Ojos según la orientación
-    ctx.fillStyle = '#1b1420';
-    if (this.facing === 'down') {
-      ctx.fillRect(sx - 2, top + 1, 1, 1);
+    if (id === 'zenitsu') {
+      // Zenitsu: haori amarillo anaranjado con triángulos blancos, pelo amarillo con puntas.
+      ctx.fillStyle = '#e8a33d';
+      ctx.fillRect(sx - 5, top + 4, 10, 8);
+      ctx.fillStyle = '#f7e6c4';
+      ctx.fillRect(sx - 4, top + 5, 2, 2);
+      ctx.fillRect(sx + 1, top + 8, 2, 2);
+      ctx.fillRect(sx - 4, top + 9, 2, 2);
+      ctx.fillStyle = '#8e5a1f';
+      ctx.fillRect(sx - 5, top + 9, 10, 1);
+      ctx.fillStyle = '#f0c8a0';
+      ctx.fillRect(sx - 3, top - 2, 6, 6);
+      ctx.fillStyle = '#f2c14e';
+      ctx.fillRect(sx - 4, top - 3, 8, 3);
+      ctx.fillStyle = '#c97a2b';
+      ctx.fillRect(sx - 4, top, 1, 3);
+      ctx.fillRect(sx + 3, top, 1, 3);
+    } else if (id === 'inosuke') {
+      // Inosuke: torso desnudo, pantalón de piel oscuro, máscara de jabalí y dos espadas.
+      ctx.fillStyle = '#e8b58c';
+      ctx.fillRect(sx - 5, top + 4, 10, 5);
+      ctx.fillStyle = '#2e3350';
+      ctx.fillRect(sx - 5, top + 9, 10, 4);
+      ctx.fillStyle = '#4a5178';
+      ctx.fillRect(sx - 5, top + 9, 10, 1);
+      // Dos espadas cruzadas a la espalda (asoman a los lados).
+      ctx.fillStyle = '#aab4c8';
+      ctx.fillRect(sx - 8, top + 3, 3, 1);
+      ctx.fillRect(sx + 5, top + 3, 3, 1);
+      ctx.fillRect(sx - 8, top + 12, 3, 1);
+      ctx.fillRect(sx + 5, top + 12, 3, 1);
+      // Máscara de jabalí: gris azulada con orejas y hocico.
+      ctx.fillStyle = '#8d9bbd';
+      ctx.fillRect(sx - 4, top - 3, 8, 7);
+      ctx.fillStyle = '#6c79a0';
+      ctx.fillRect(sx - 5, top - 4, 2, 2);
+      ctx.fillRect(sx + 3, top - 4, 2, 2);
+      ctx.fillStyle = '#e8b0a0';
+      ctx.fillRect(sx - 2, top + 2, 4, 2);
+      ctx.fillStyle = '#3b2a2a';
+      ctx.fillRect(sx - 1, top + 1, 1, 1);
       ctx.fillRect(sx + 1, top + 1, 1, 1);
-    } else if (this.facing === 'left') {
-      ctx.fillRect(sx - 3, top + 1, 1, 1);
-    } else if (this.facing === 'right') {
-      ctx.fillRect(sx + 2, top + 1, 1, 1);
+    } else {
+      // Tanjiro: haori verde a cuadros y pelo castaño rojizo.
+      ctx.fillStyle = '#2f7a5f';
+      ctx.fillRect(sx - 5, top + 4, 10, 8);
+      ctx.fillStyle = '#3d9a78';
+      ctx.fillRect(sx - 5, top + 4, 5, 4);
+      ctx.fillRect(sx, top + 8, 5, 4);
+      ctx.fillStyle = '#1c2a3a';
+      ctx.fillRect(sx - 5, top + 9, 10, 1);
+      ctx.fillStyle = '#f0c8a0';
+      ctx.fillRect(sx - 3, top - 2, 6, 6);
+      ctx.fillStyle = '#3a1c1c';
+      ctx.fillRect(sx - 4, top - 3, 8, 3);
+      ctx.fillRect(sx - 4, top, 1, 3);
+      ctx.fillRect(sx + 3, top, 1, 3);
+    }
+
+    // Ojos según la orientación (Inosuke lleva máscara: ya tiene sus ojos).
+    if (id !== 'inosuke') {
+      ctx.fillStyle = '#1b1420';
+      if (this.facing === 'down') {
+        ctx.fillRect(sx - 2, top + 1, 1, 1);
+        ctx.fillRect(sx + 1, top + 1, 1, 1);
+      } else if (this.facing === 'left') {
+        ctx.fillRect(sx - 3, top + 1, 1, 1);
+      } else if (this.facing === 'right') {
+        ctx.fillRect(sx + 2, top + 1, 1, 1);
+      }
     }
   };
 

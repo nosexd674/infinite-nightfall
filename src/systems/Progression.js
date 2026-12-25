@@ -223,13 +223,14 @@
    * resistencia de los datos de combate, velocidad de movimiento de los datos del jugador,
    * curación por oleada de la sesión, curación por muerte 0, XP ×1 y suerte de cartas 0.
    */
-  Progression.prototype.getModifiers = function () {
+  Progression.prototype.getModifiers = function (base) {
+    base = base || {};
     var cc = DS.COMBAT_CONFIG || { defense: { maxHp: 100, stamina: { max: 60 } } };
     var def = cc.defense || {};
     var sc = DS.SESSION_CONFIG || {};
     var pl = (DS.CONFIG && DS.CONFIG.player) || {};
     var out = {
-      damageMul: 1,
+      damageMul: base.damageMul > 0 ? base.damageMul : 1,
       attackSpeed: 1,
       heavyReachMul: 1,
       lightReachMul: 1,
@@ -237,11 +238,11 @@
       parryStunAdd: 0,
       parryWindowAdd: 0,
       parryCounterMul: 1,
-      maxHp: def.maxHp || 100,
-      maxStamina: (def.stamina && def.stamina.max) || 60,
+      maxHp: base.maxHp > 0 ? base.maxHp : (def.maxHp || 100),
+      maxStamina: base.maxStamina > 0 ? base.maxStamina : ((def.stamina && def.stamina.max) || 60),
       blockCostMul: 1,
       dodgeCooldownMul: 1,
-      moveSpeed: pl.maxSpeed || 120,
+      moveSpeed: base.moveSpeed > 0 ? base.moveSpeed : (pl.maxSpeed || 120),
       waveHeal: sc.waveClearHeal || 0,
       killHeal: 0,
       xpMul: 1,
@@ -288,8 +289,8 @@
    * - waveHeal / killHeal / xpMul: los lee RunScene (curación por oleada, curación al matar, XP).
    * - luckChance: lo lee Progression.choose() (probabilidad de nivel extra en la carta).
    */
-  Progression.prototype.applyTo = function (combat, player) {
-    var m = this.getModifiers();
+  Progression.prototype.applyTo = function (combat, player, base) {
+    var m = this.getModifiers(base);
     if (combat) {
       combat.damageMul = m.damageMul;
       combat.attackSpeedMul = m.attackSpeed;
