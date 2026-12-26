@@ -22,7 +22,14 @@
     waves: 10,
     intro: ['stalker', 'stalker', 'stalker', 'harrier'],
     budget: { base: 6, step: 2.1, accel: 0.12 },
-    cost: { stalker: 1, harrier: 2, brute: 4 },
+    cost: { stalker: 1, harrier: 2, brute: 4, ambusher: 2, controller: 3, support: 3 },
+    // Día 19: arquetipos nuevos por oleada (solo en la parte sin techo; las 10 primeras no
+    // cambian). fromWave = oleada en la que entra; weight = peso de sorteo desde entonces.
+    newTypes: {
+      ambusher: { fromWave: 11, weight: 3 },
+      controller: { fromWave: 12, weight: 2 },
+      support: { fromWave: 13, weight: 2 }
+    },
     bruteFromWave: 2,
     weights: {
       start: { stalker: 6, harrier: 2, brute: 0 },
@@ -121,7 +128,9 @@
     return v;
   };
 
-  /** Pesos de sorteo de cada tipo en la oleada `n` (interpolados por el avance de la sesión). */
+  /** Pesos de sorteo de cada tipo en la oleada `n` (interpolados por el avance de la sesión).
+      Día 19: los arquetipos nuevos (newTypes) no pesan nada hasta su oleada de entrada; desde
+      ella pesan `weight` en toda la parte sin techo. Las oleadas 1 a 10 no cambian. */
   WaveDirector.prototype.weightsFor = function (n) {
     var t = this._progress(n);
     var out = {};
@@ -131,6 +140,13 @@
       var a = w.start[type] || 0;
       var b = (w.end && w.end[type] !== undefined) ? w.end[type] : a;
       out[type] = a + (b - a) * t;
+    }
+    var nt = this.cfg.newTypes || {};
+    for (var k in nt) {
+      if (!Object.prototype.hasOwnProperty.call(nt, k)) continue;
+      var def = nt[k];
+      if (!def || !(def.weight > 0)) continue;
+      out[k] = (n >= (def.fromWave || 0)) ? def.weight : 0;
     }
     return out;
   };
@@ -192,6 +208,17 @@
         list.push('brute');
         remaining -= cost.brute || 0;
         brutes = 1;
+      }
+      // Día 19: mínimo de un ejemplar de cada arquetipo nuevo ya desbloqueado (si el presupuesto
+      // lo permite y cabe en el tope). Son roles distintos: acecho, control y apoyo.
+      var nt = cfg.newTypes || {};
+      for (var nk in nt) {
+        if (!Object.prototype.hasOwnProperty.call(nt, nk)) continue;
+        var nd = nt[nk];
+        if (!nd || n < (nd.fromWave || 0)) continue;
+        if ((cost[nk] || 0) > remaining || list.length >= cfg.maxEnemies) continue;
+        list.push(nk);
+        remaining -= cost[nk] || 0;
       }
       var stalkers = Math.max(1, maxMelee - brutes);
       for (var s = 0; s < stalkers; s++) {
@@ -283,6 +310,21 @@
       for (i = 0; i < w.enemies.length && !changed; i++) {
         if (w.enemies[i] === 'stalker') { w.enemies[i] = 'brute'; changed = true; }
       }
+      // Día 19: tras los acechadores se mejoran los arquetipos nuevos a bruto (el emboscador
+      // primero, luego el controlador y el apoyo, dejando siempre al menos uno de cada uno para
+      // que los roles sigan presentes en la parte sin techo).
+      if (!changed) {
+        var order = ['ambusher', 'controller', 'support'];
+        for (var oi = 0; oi < order.length && !changed; oi++) {
+          var kind = order[oi];
+          var count = 0;
+          for (i = 0; i < w.enemies.length; i++) if (w.enemies[i] === kind) count++;
+          if (count <= 1) continue;
+          for (i = 0; i < w.enemies.length && !changed; i++) {
+            if (w.enemies[i] === kind) { w.enemies[i] = 'brute'; changed = true; }
+          }
+        }
+      }
       if (!changed) {
         // Solo se mejora un hostigador si queda otro (siempre hay al menos uno a distancia).
         var harriers = 0;
@@ -298,13 +340,43 @@
     }
   };
 
+  /** Índices de los demonios élite de una oleada (día 19). Determinista y con su propio
+      generador (semilla + ':elites:' + oleada), así no altera la secuencia de las oleadas:
+      la composición de `enemies` y su orden son exactamente los de siempre. Reglas (datos en
+      DS.ENEMY_CONFIG.elites): desde `fromWave`, cada `everyWaves` oleadas (5, 15, 25...),
+      `perWave` élites (o `perWaveLate` desde `lateFromWave`), nunca en oleadas de jefe, nunca
+      el índice 0 (la primera marca de la oleada es normal), y máximo `enemies.length - 1`. */
+  WaveDirector.prototype._pickElites = function (n, usedSeed, wave, list) {
+    var ec = (DS.ENEMY_CONFIG && DS.ENEMY_CONFIG.elites) || null;
+    if (!ec || ec.enabled === false || !(ec.fromWave > 0)) return [];
+    if (n < ec.fromWave) return [];
+    var every = ec.everyWaves > 0 ? ec.everyWaves : 1;
+    if ((n - ec.fromWave) % every !== 0) return [];
+    if (wave && wave.boss) return [];
+    var want = ec.perWave > 0 ? ec.perWave : 1;
+    if (ec.lateFromWave > 0 && n >= ec.lateFromWave && ec.perWaveLate > 0) want = ec.perWaveLate;
+    var rng = makeRng(String(usedSeed) + ':elites:' + n);
+    var cands = [];
+    for (var i = 1; i < list.length; i++) cands.push(i);
+    var out = [];
+    while (out.length < want && cands.length > 0) {
+      var k = Math.floor(rng() * cands.length);
+      if (k >= cands.length) k = cands.length - 1;
+      out.push(cands.splice(k, 1)[0]);
+    }
+    out.sort(function (a, b) { return a - b; });
+    return out;
+  };
+
   /** Devuelve las `count` primeras oleadas (por defecto `waves`, la sesión de 10), en orden.
       Misma semilla -> mismo resultado. Sin techo (día 14): con `count` mayor que 10 el
       director sigue generando (oleada 11, 12, ...) con la misma secuencia pseudoaleatoria y
-      la curva acotada; las 10 primeras son idénticas sea cual sea `count`. */
+      la curva acotada; las 10 primeras son idénticas sea cual sea `count`. Día 19: cada
+      oleada lleva `elites` (índices de `enemies` que son variantes élite). */
   WaveDirector.prototype.generate = function (seed, count) {
     var cfg = this.cfg;
-    var rng = makeRng(seed === undefined ? cfg.seed : seed);
+    var usedSeed = (seed === undefined) ? cfg.seed : seed;
+    var rng = makeRng(usedSeed);
     var out = [];
     var req = (count === undefined) ? cfg.waves : count;
     var total = Math.floor(Number(req));
@@ -312,6 +384,7 @@
     for (var n = 1; n <= total; n++) {
       var w = this._buildWave(n, rng);
       this._ensureGrowth(w, out[out.length - 1]);
+      w.elites = this._pickElites(w.number, usedSeed, w, w.enemies);
       out.push(w);
     }
     return out;
@@ -328,6 +401,10 @@
         stalkers: w.enemies.filter(function (t) { return t === 'stalker'; }).length,
         brutes: w.enemies.filter(function (t) { return t === 'brute'; }).length,
         harriers: w.enemies.filter(function (t) { return t === 'harrier'; }).length,
+        ambushers: w.enemies.filter(function (t) { return t === 'ambusher'; }).length,
+        controllers: w.enemies.filter(function (t) { return t === 'controller'; }).length,
+        supporters: w.enemies.filter(function (t) { return t === 'support'; }).length,
+        elites: (w.elites || []).length,
         threat: w.threat,
         totalHp: w.totalHp,
         maxMelee: w.maxMelee,

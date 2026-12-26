@@ -1,5 +1,7 @@
-/* Datos de enemigos (días 7 y 10): acechador, bruto y hostigador.
-   Todos los tiempos van en milisegundos; distancias y velocidades en píxeles de mundo. */
+/* Datos de enemigos (días 7 y 10; día 19: emboscador, controlador, apoyo y variantes élite).
+   Todos los tiempos van en milisegundos; distancias y velocidades en píxeles de mundo.
+   Día 19: seis arquetipos con roles distintos (acechador, bruto y hostigador de los días 7-10
+   + emboscador, controlador y apoyo) y variantes élite declaradas en `elites`. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -127,7 +129,152 @@
         eye: '#8ff0ff',
         mark: '#3fb8ff',
         palette: ['#bff6ff', '#4ac8ff', '#3c6c86', '#14222c']
+      },
+      // --- Día 19: tres arquetipos nuevos -------------------------------------------------
+      // Demonio emboscador: rápido y frágil, acecha. Mientras no ve al jugador corre hacia la
+      // última posición conocida a `sprintMul` × su velocidad; cuando lo descubre reacciona muy
+      // rápido (90 ms) y avisa en 450 ms (entre 250 y 900). Cuerpo a cuerpo, ocupa plaza.
+      ambusher: {
+        id: 'ambusher',
+        name: 'Demonio emboscador',
+        shape: 'ambusher',
+        maxHp: 40,
+        halfW: 6,
+        halfH: 8,
+        speed: 60,             // px/s al perseguir
+        sprintMul: 1.45,       // × al acechar (ir a la última posición conocida sin ver al jugador)
+        attackTrigger: 30,
+        telegraphMs: 450,
+        activeMs: 70,
+        recoveryMs: 520,
+        cooldownMs: 1200,
+        firstDelayMs: 350,
+        reach: 30,
+        width: 26,
+        damage: 9,
+        knockback: 120,
+        hitstop: 45,
+        knockbackScale: 1.15,
+        visionRange: 150,      // vista corta: se acerca mucho antes de descubrirte
+        hearRange: 34,
+        reactionMs: 90,        // reacciona muy rápido al descubrirte (sorpresa)
+        searchMs: 2200,
+        body: '#2f3d2b',
+        body2: '#41573a',
+        horn: '#141c12',
+        eye: '#c8ff6e',
+        mark: '#9be36a',
+        palette: ['#d8ff9a', '#8fd85a', '#41573a', '#16200f']
+      },
+      // Demonio controlador: a media distancia, lanza una onda ralentizante (violeta) lenta y
+      // legible. El impacto aplicar `slow` (movimiento ×0,7 durante 2200 ms) con daño bajo
+      // (5). Contrajuuego: la esquiva (i-frames) la anula, la guardia la bloquea (sin efecto) y
+      // el parry la rechaza y aturde al controlador. Nunca toca esquiva, guardia ni parry.
+      controller: {
+        id: 'controller',
+        name: 'Demonio controlador',
+        shape: 'controller',
+        maxHp: 44,
+        halfW: 7,
+        halfH: 9,
+        speed: 40,
+        retreatSpeed: 46,
+        keepMin: 100,
+        attackTrigger: 160,
+        telegraphMs: 700,
+        activeMs: 70,
+        recoveryMs: 420,
+        cooldownMs: 1600,
+        firstDelayMs: 700,
+        reach: 170,
+        width: 24,
+        damage: 5,
+        knockback: 40,
+        hitstop: 30,
+        knockbackScale: 1.1,
+        ranged: true,
+        shotSpeed: 170,
+        shotRange: 170,
+        shotRadius: 5,
+        lineColor: 'rgba(176, 108, 255, 0.28)',
+        chargeColor: '#d9a0ff',
+        effect: { type: 'slow', moveMul: 0.7, ms: 2200 },
+        visionRange: 200,
+        hearRange: 34,
+        reactionMs: 200,
+        searchMs: 2400,
+        body: '#4a2a5e',
+        body2: '#6d3f8a',
+        horn: '#1d0f29',
+        eye: '#d9a0ff',
+        mark: '#b06cff',
+        palette: ['#e6c1ff', '#b06cff', '#6d3f8a', '#24102f']
+      },
+      // Demonio de apoyo: no ataca al jugador; se queda a distancia y canaliza una cura sobre el
+      // aliado más herido que tenga a `supportRange` (aviso de 700 ms con haz visible y «+»;
+      // al terminar, cura `healAmount`). Respeta el turno del coordinador (solo canaliza cuando
+      // se le concede y hay un aliado herido; si no, espera y se posiciona). No cura al jefe ni
+      // a otros demonios de apoyo, y no lee las entradas del jugador.
+      support: {
+        id: 'support',
+        name: 'Demonio de apoyo',
+        shape: 'support',
+        maxHp: 38,
+        halfW: 6,
+        halfH: 8,
+        speed: 42,
+        retreatSpeed: 50,
+        keepMin: 100,
+        attackTrigger: 150,
+        telegraphMs: 700,
+        activeMs: 60,
+        recoveryMs: 360,
+        cooldownMs: 2400,
+        firstDelayMs: 800,
+        reach: 170,
+        width: 24,
+        damage: 0,             // no hace daño al jugador
+        knockback: 0,
+        hitstop: 0,
+        knockbackScale: 1.1,
+        ranged: true,
+        support: true,
+        supportRange: 170,
+        healAmount: 14,        // vida que cura al terminar el aviso (escala con el nivel y la élite)
+        visionRange: 195,
+        hearRange: 34,
+        reactionMs: 200,
+        searchMs: 2400,
+        body: '#33505a',
+        body2: '#4f7a86',
+        horn: '#15252b',
+        eye: '#b8ffd9',
+        mark: '#7df0aa',
+        palette: ['#d8fff0', '#7df0aa', '#4f7a86', '#173038']
       }
+    },
+
+    // Variantes élite (día 19): se marcan en los datos de la oleada (`wave.elites`, índices de
+    // `wave.enemies`) y las aplica DS.LevelScaling/Enemy. Una élite tiene más vida, daño y XP
+    // (y cura más si es de apoyo), se dibuja con aura dorada y se anuncia en el objetivo con el
+    // sufijo «· ÉLITE». No cambia el número de demonios (tope 16) ni la coordinación: es el
+    // mismo arquetipo con un multiplicador. Cada 5 oleadas desde la 5 (GDD): oleadas 5, 15,
+    // 25...; las oleadas de jefe no llevan élites. El índice 0 nunca es élite (la primera
+    // aparición de una oleada es siempre normal). A partir de `lateFromWave` puede haber
+    // `perWaveLate`. El multiplicador no toca avisos, alcance ni tiempos.
+    elites: {
+      enabled: true,
+      fromWave: 5,
+      everyWaves: 5,
+      perWave: 1,
+      perWaveLate: 2,
+      lateFromWave: 25,
+      hpMul: 1.4,
+      damageMul: 1.15,
+      speedMul: 1,
+      xpMul: 2,
+      nameSuffix: ' · ÉLITE',
+      aura: '#ffd75a'
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -45,7 +45,17 @@
       budget: { base: 6, step: 2.1, accel: 0.12 },
       budgetCap: 48,              // tope del presupuesto de amenaza (oleadas altas)
       // Coste en puntos de amenaza de cada tipo.
-      cost: { stalker: 1, harrier: 2, brute: 4 },
+      // Día 19: coste de los tres arquetipos nuevos (todos ≤ coste del bruto: el tope de
+      // amenaza de 16 demonios sigue siendo 16 × 4 = 64).
+      cost: { stalker: 1, harrier: 2, brute: 4, ambusher: 2, controller: 3, support: 3 },
+      // Día 19: arquetipos nuevos por oleada. Las oleadas 1 a 10 no cambian (misma semilla ->
+      // mismas 10 oleadas de siempre); los nuevos entran en la parte sin techo: emboscador
+      // desde la 11, controlador desde la 12 y apoyo desde la 13, con su peso de sorteo.
+      newTypes: {
+        ambusher: { fromWave: 11, weight: 3 },
+        controller: { fromWave: 12, weight: 2 },
+        support: { fromWave: 13, weight: 2 }
+      },
       bruteFromWave: 2,           // los brutos empiezan a salir en la oleada 2
       // Jefes (día 15): la oleada n lleva jefe si n >= bossFromWave y (n - bossFromWave) es
       // múltiplo de bossEvery -> oleadas 10, 20, 30... (el hito y cada 10 oleadas sin techo).

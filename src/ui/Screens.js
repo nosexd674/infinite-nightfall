@@ -57,6 +57,7 @@
         arenaSelect: doc.getElementById('arena-select'),
         arenaDesc: doc.getElementById('arena-desc'),
         hudEvent: doc.getElementById('hud-event'),
+        hudStatus: doc.getElementById('hud-status'),
         characterPreview: doc.getElementById('character-preview'),
         characterName: doc.getElementById('character-name'),
         characterDesc: doc.getElementById('character-desc'),
@@ -86,6 +87,7 @@
       this._character = '';
       this._arena = '';
       this._event = { key: '' };
+      this._status = { key: '' };
       this._skills = { h1: '', h2: '', ult: '', cast: '' };
       this._handlers = handlers;
       this.els = els;
@@ -209,6 +211,18 @@
         el.style.borderColor = info.color || '';
         el.style.color = warn ? '' : (info.color || '');
       }
+    },
+
+    /** Efecto temporal sobre el jugador (día 19): ralentización del controlador.
+        info = { mul, msLeft } o null. Muestra «RALENTIZADO · Ns» en #hud-status. */
+    setStatus: function (info) {
+      if (!this.els || !this.els.hudStatus) return;
+      var el = this.els.hudStatus;
+      var txt = info ? ('RALENTIZADO · ' + Math.max(1, Math.ceil((info.msLeft || 0) / 1000)) + 's') : '';
+      if (this._status.key === txt) return;
+      this._status.key = txt;
+      el.hidden = !info;
+      el.textContent = txt;
     },
 
     /** Muestra el personaje elegido en el menú: botón activo, nombre, descripción, cifras y

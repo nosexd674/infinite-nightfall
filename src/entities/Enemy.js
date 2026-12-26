@@ -1,4 +1,4 @@
-/* Enemigo real (días 7, 10 y 11). Usa la misma interfaz que el maniquí:
+/* Enemigo real (días 7, 10, 11 y 19). Usa la misma interfaz que el maniquí:
    { id, alive, x, y, getHurtbox(), takeDamage(dmg, info) } y además stun(ms).
    Estados: 'mark' (marca visible antes de aparecer) -> 'idle' (percibe, persigue o se coloca a
    distancia) -> 'telegraph' (aviso) -> 'active' (un golpe por swing, o un dardo si es a distancia)
@@ -8,8 +8,13 @@
    `reactionMs` con el jugador a la vista antes de responder (perseguir o atacar). Si lo pierde de
    vista, va a `lastSeen` (última posición conocida), busca alrededor y, si no lo encuentra, vuelve
    a su zona (centro de la arena). Nunca lee entradas del jugador: solo posiciones.
-   Los enemigos a distancia (hostigador) guardan sus dardos en `shots`, que vuelan solos.
-   Todos los valores salen de DS.ENEMY_CONFIG. */
+   Los enemigos a distancia (hostigador y controlador) guardan sus proyectiles en `shots`, que
+   vuelan solos. Día 19: el emboscador corre a `sprintMul` hacia la última posición conocida
+   mientras no ve al jugador; el controlador dispara una onda lenta que aplica `slow`; el demonio
+   de apoyo no ataca al jugador y canaliza una cura sobre el aliado más herido (`refreshSupportIntent`
+   lo llama la escena antes del coordinador; `wantsToken` es false si no hay a quién curar).
+   Todos los valores salen de DS.ENEMY_CONFIG; una élite lleva los multiplicadores de
+   DS.ENEMY_CONFIG.elites vía DS.LevelScaling. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -32,10 +37,12 @@
     // defecto 1, que no escala). La escena solo pasa el nivel; los números viven en datos.
     this.level = (options.level !== undefined) ? options.level : 1;
     this.baseCfg = typeCfg(this.type);
+    // Variante élite (día 19): multiplicadores de DS.ENEMY_CONFIG.elites vía DS.LevelScaling.
+    this.elite = !!options.elite;
     if (DS.LevelScaling) {
-      var st = DS.LevelScaling.enemyStats(this.type, this.level);
+      var st = DS.LevelScaling.enemyStats(this.type, this.level, this.elite);
       this.level = st.level;
-      this.cfg = DS.LevelScaling.applyToCfg(this.type, this.level);
+      this.cfg = DS.LevelScaling.applyToCfg(this.type, this.level, this.elite);
       this.xp = st.xp;       // XP base escalada que da al morir (RunScene la aplica con mejoras)
     } else {
       this.cfg = this.baseCfg;
@@ -43,7 +50,12 @@
     }
     this.shared = sharedCfg();
     this.id = options.id || ('enemy-' + this.type + '-' + (Enemy._seq = (Enemy._seq || 0) + 1));
-    this.name = this.cfg.name || this.type;
+    var suffix = '';
+    if (this.elite) {
+      var ec = DS.ENEMY_CONFIG && DS.ENEMY_CONFIG.elites;
+      suffix = (ec && ec.nameSuffix) || ' · ÉLITE';
+    }
+    this.name = (this.cfg.name || this.type) + suffix;
     this.halfW = this.cfg.halfW;
     this.halfH = this.cfg.halfH;
     this.maxHp = this.cfg.maxHp;
@@ -79,6 +91,11 @@
     this.reacted = false;        // ¿ya reaccionó (tiempo de reacción cumplido con el jugador a la vista)?
     this.speedMul = 1;           // multiplicador de velocidad por evento temporal (día 18, frenesí)
     this.viewMul = 1;            // multiplicador de vista por evento temporal (día 18, niebla)
+    // Día 19: apoyo y élites.
+    this.supportTarget = null;   // aliado al que el demonio de apoyo quiere curar (o null)
+    this.wantsToken = true;      // false = el apoyo no necesita turno (no hay aliado herido)
+    this.healFlashMs = 0;        // destello verde de curado encima del cuerpo
+    this.healsDone = 0;          // curas aplicadas por este demonio (pruebas y depuración)
     // Al colocarse directamente en 'idle' (pruebas) se considera ya alertado; la marca de
     // aparición lo pone a 0 para que todo enemigo que entra en juego tenga su tiempo de reacción.
     this.trackMs = this.cfg.reactionMs || 0;
@@ -178,6 +195,7 @@
     var dtMs = dt * 1000;
     this.pendingHits = [];
     if (this.blinkMsLeft > 0) this.blinkMsLeft = Math.max(0, this.blinkMsLeft - dtMs);
+    if (this.healFlashMs > 0) this.healFlashMs = Math.max(0, this.healFlashMs - dtMs);
 
     // Marca en el suelo: aún no existe como objetivo.
     if (this.state === 'mark') {
@@ -277,6 +295,47 @@
 
     if (this.state === 'idle') {
       this.waiting = false;
+      // Demonio de apoyo (día 19): no ataca al jugador. Se posiciona a distancia y, si el
+      // coordinador le da el turno y tiene un aliado herido a mano, canaliza la cura con aviso.
+      if (cfg.support) {
+        this.intent = 'engage';
+        this.role = opts.role || 'ranged';
+        if (targetAlive) {
+          var sdxP = target.x - this.x, sdyP = target.y - this.y;
+          var sdistP = Math.sqrt(sdxP * sdxP + sdyP * sdyP);
+          var ssp = cfg.speed || 0;
+          if (sdistP < (cfg.keepMin || 0) && sdistP > 0.001) {
+            var sback = (cfg.retreatSpeed || ssp) * dtMs / 1000;
+            this.x -= (sdxP / sdistP) * sback;
+            this.y -= (sdyP / sdistP) * sback;
+          } else if (sdistP > (cfg.attackTrigger || 0) && sdistP > 0.001) {
+            var sstep = ssp * dtMs / 1000;
+            this.x += (sdxP / sdistP) * sstep;
+            this.y += (sdyP / sdistP) * sstep;
+          }
+        }
+        var stT = this.supportTarget;
+        if (!stT || !stT.alive || stT.hp >= stT.maxHp || stT.state === 'dying' || stT.state === 'dead' || stT.state === 'mark') {
+          this.waiting = true;
+          this.intent = 'wait';
+          return;
+        }
+        if (this.attackCooldownLeft <= 0 && opts.canAttack !== false) {
+          var hdx = stT.x - this.x, hdy = stT.y - this.y;
+          var hd = Math.sqrt(hdx * hdx + hdy * hdy) || 1;
+          this.attackDir = { x: hdx / hd, y: hdy / hd };
+          this.state = 'telegraph';
+          this.attackState = 'telegraph';
+          this.intent = 'attack';
+          this.attackT = 0;
+          this.attackHitDone = false;
+          this.waiting = false;
+          return;
+        }
+        this.intent = 'wait';
+        this.waiting = true;
+        return;
+      }
       if (!this.reacted) {
         // Sin reaccionar todavía a lo que ve, o sin ver al jugador: manda la memoria.
         if (this.sees) { this.intent = 'react'; return; }
@@ -374,7 +433,8 @@
         this.attackState = 'active';
         this.attackT = Math.max(0, this.attackT - cfg.telegraphMs);
         this.attackHitDone = false;
-        if (cfg.ranged) this._fireShot(); // el dardo sale al terminar el aviso
+        if (cfg.support) this._applySupportHeal(); // el apoyo cura al terminar el aviso
+        else if (cfg.ranged) this._fireShot(); // el dardo sale al terminar el aviso
       }
       return;
     }
@@ -466,10 +526,12 @@
         var dy = ls.y - this.y;
         var d = Math.sqrt(dx * dx + dy * dy);
         if (d > arrive) {
-          // Va hacia la última posición conocida (no hacia el jugador).
+          // Va hacia la última posición conocida (no hacia el jugador). Día 19: el emboscador
+          // acecha y corre a `sprintMul` × su velocidad mientras no lo ve.
           this.intent = 'toLastSeen';
-          this.x += (dx / d) * step;
-          this.y += (dy / d) * step;
+          var sneak = cfg.sprintMul > 0 ? cfg.sprintMul : 1;
+          this.x += (dx / d) * step * sneak;
+          this.y += (dy / d) * step * sneak;
           return;
         }
         // Llegó a la última posición conocida: empieza la búsqueda alrededor.
@@ -517,6 +579,51 @@
     }
   };
 
+  /**
+   * Día 19: el demonio de apoyo elige a quién curar. La escena lo llama antes del coordinador
+   * con la lista de enemigos. Elige al aliado vivo no jefe, no apoyo, no moribundo, con vida
+   * por debajo del máximo y a `supportRange` px o menos, el de menor fracción de vida (empate:
+   * el primero de la lista). Deja `supportTarget` y `wantsToken` (true solo si hay objetivo y
+   * enfriamiento listo; así el apoyo no bloquea el turno cuando no hay nada que curar).
+   * Devuelve el objetivo o null. No lee entradas: solo posiciones y vida.
+   */
+  Enemy.prototype.refreshSupportIntent = function (allies) {
+    if (!this.cfg.support) { this.supportTarget = null; this.wantsToken = true; return null; }
+    var range = this.cfg.supportRange || 0;
+    var best = null, bestFrac = 1;
+    var list = allies || [];
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i];
+      if (!o || o === this || !o.alive || o.isBoss || !o.cfg || o.cfg.support) continue;
+      if (o.state === 'mark' || o.state === 'dying' || o.state === 'dead') continue;
+      if (!(o.hp < o.maxHp) || !(o.maxHp > 0)) continue;
+      var dx = o.x - this.x, dy = o.y - this.y;
+      if (Math.sqrt(dx * dx + dy * dy) > range) continue;
+      var frac = o.hp / o.maxHp;
+      if (frac < bestFrac) { bestFrac = frac; best = o; }
+    }
+    this.supportTarget = best;
+    this.wantsToken = !!best && (this.attackCooldownLeft || 0) <= 0 && this.state === 'idle' && this.alive;
+    return best;
+  };
+
+  /** Aplica la cura del apoyo al objetivo fijado (al terminar el aviso). Devuelve true si curó. */
+  Enemy.prototype._applySupportHeal = function () {
+    var cfg = this.cfg;
+    var t = this.supportTarget;
+    var amount = cfg.healAmount || 0;
+    if (!(amount > 0) || !t || !t.alive || t.state === 'dying' || t.state === 'dead' || t.state === 'mark') return false;
+    if (!(t.hp < t.maxHp)) return false;
+    var dx = t.x - this.x, dy = t.y - this.y;
+    if (Math.sqrt(dx * dx + dy * dy) > (cfg.supportRange || 0) * 1.25) return false;
+    var before = t.hp;
+    t.hp = Math.min(t.maxHp, t.hp + amount);
+    if (t.hp <= before) return false;
+    t.healFlashMs = 320;
+    this.healsDone = (this.healsDone || 0) + 1;
+    return true;
+  };
+
   /** Intención actual de la IA (para depuración y pruebas). */
   Enemy.prototype.getIntent = function () { return this.intent; };
   /** ¿Ve u oye al jugador en este instante? */
@@ -549,14 +656,14 @@
       s.x += s.dirX * step;
       s.y += s.dirY * step;
       s.left -= step;
-      var hit = false;
+      var touches = false;
       if (targetAlive && typeof target.getHitbox === 'function') {
         var box = target.getHitbox();
         if (s.x + radius >= box.x && s.x - radius <= box.x + box.w &&
-            s.y + radius >= box.y && s.y - radius <= box.y + box.h) hit = true;
+            s.y + radius >= box.y && s.y - radius <= box.y + box.h) touches = true;
       }
-      if (hit) {
-        this.pendingHits.push({
+      if (touches) {
+        var hit = {
           id: s.id,
           damage: cfg.damage,
           dirX: s.dirX,
@@ -564,7 +671,13 @@
           knockback: cfg.knockback || 0,
           hitstop: cfg.hitstop || 0,
           source: this
-        });
+        };
+        // Día 19: la onda del controlador lleva un efecto temporal (`slow`) que CombatSystem
+        // aplica solo si el golpe entra limpio (esquiva, parry y guardia lo evitan).
+        if (cfg.effect && cfg.effect.type === 'slow') {
+          hit.slow = { mul: cfg.effect.moveMul, ms: cfg.effect.ms };
+        }
+        this.pendingHits.push(hit);
         this.shots.splice(i, 1);
         continue;
       }
@@ -642,13 +755,15 @@
       var cx1 = lx0 + rd.x * (rlen - 6) * (telegraph ? progR : 1);
       var cy1 = ly0 + rd.y * (rlen - 6) * (telegraph ? progR : 1);
       ctx.save();
-      // Carril tenue (fondo de la línea de tiro).
-      ctx.fillStyle = telegraph ? 'rgba(63, 184, 255, 0.28)' : 'rgba(191, 233, 255, 0.75)';
+      // Carril tenue (fondo de la línea de tiro). Los arquetipos nuevos traen su color en datos.
+      var lineCol = cfg.lineColor || 'rgba(63, 184, 255, 0.28)';
+      var chargeCol = cfg.chargeColor || (cfg.eye || '#8ff0ff');
+      ctx.fillStyle = telegraph ? lineCol : 'rgba(191, 233, 255, 0.75)';
       if (ly0 === ly1) ctx.fillRect(Math.min(lx0, lx1), ly0 - 1, Math.abs(lx1 - lx0), 2);
       else ctx.fillRect(lx0 - 1, Math.min(ly0, ly1), 2, Math.abs(ly1 - ly0));
       // Carga: se llena del enemigo hacia el final del recorrido.
       if (telegraph) {
-        ctx.fillStyle = cfg.eye || '#8ff0ff';
+        ctx.fillStyle = chargeCol;
         if (ly0 === ly1) ctx.fillRect(Math.min(lx0, cx1), ly0 - 1, Math.abs(cx1 - lx0), 2);
         else ctx.fillRect(lx0 - 1, Math.min(ly0, cy1), 2, Math.abs(cy1 - ly0));
         // Punto de mira al final del recorrido.
@@ -699,25 +814,116 @@
       ctx.restore();
     }
 
-    // Sombra + cuerpo
-    ctx.fillStyle = flash ? '#ffffff' : cfg.body;
-    ctx.fillRect(sx - hw, sy - hh + 3, hw * 2, hh * 2 - 3);
-    // Hombros / volumen
-    ctx.fillStyle = flash ? '#ffffff' : cfg.body2;
-    ctx.fillRect(sx - hw + 2, sy - hh + 3, hw * 2 - 4, 3);
-    // Cuernos
-    ctx.fillStyle = flash ? '#ffffff' : cfg.horn;
-    ctx.fillRect(sx - hw + 1, sy - hh, 2, 4);
-    ctx.fillRect(sx + hw - 3, sy - hh, 2, 4);
-    // Ojos
-    ctx.fillStyle = flash ? '#ffffff' : cfg.eye;
-    ctx.fillRect(sx - 3, sy - hh + 6, 2, 2);
-    ctx.fillRect(sx + 1, sy - hh + 6, 2, 2);
-    // Garras (marcan hacia dónde mira)
-    ctx.fillStyle = flash ? '#ffffff' : cfg.horn;
+    // Día 19: aura dorada de la variante élite (marco y esquinas; el nombre lo lleva `name`).
+    if (this.elite) {
+      var aur = (DS.ENEMY_CONFIG.elites && DS.ENEMY_CONFIG.elites.aura) || '#ffd75a';
+      ctx.save();
+      ctx.strokeStyle = aur;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(sx - hw - 2.5, sy - hh + 0.5, hw * 2 + 5, hh * 2 + 3);
+      ctx.fillStyle = aur;
+      ctx.fillRect(sx - hw - 4, sy - hh - 1, 2, 2);
+      ctx.fillRect(sx + hw + 2, sy - hh - 1, 2, 2);
+      ctx.fillRect(sx - hw - 4, sy + hh + 1, 2, 2);
+      ctx.fillRect(sx + hw + 2, sy + hh + 1, 2, 2);
+      ctx.restore();
+    }
+
+    // Día 19: haz de cura del demonio de apoyo (aviso y efecto) hacia su aliado, y «+» al curar.
+    if (cfg.support && (telegraph || active) && this.supportTarget) {
+      var stT = this.supportTarget;
+      var htx = Math.round(stT.x) - origin.x;
+      var hty = Math.round(stT.y) - origin.y;
+      var hk = telegraph ? this.getTelegraphProgress() : 1;
+      ctx.save();
+      var steps = Math.max(1, Math.ceil(Math.max(Math.abs(htx - sx), Math.abs(hty - sy)) / 4));
+      var upto = Math.max(1, Math.round(steps * hk));
+      ctx.fillStyle = telegraph ? 'rgba(125, 240, 170, 0.45)' : 'rgba(155, 227, 106, 0.85)';
+      for (var hb = 0; hb <= upto; hb++) {
+        var hbx = sx + (htx - sx) * (hb / steps);
+        var hby = sy + (hty - sy) * (hb / steps);
+        ctx.fillRect(Math.round(hbx) - 1, Math.round(hby) - 1, 2, 2);
+      }
+      // Destino del haz: «+» verde sobre el aliado.
+      ctx.fillStyle = '#9be36a';
+      ctx.fillRect(htx - 1, hty - 5, 2, 6);
+      ctx.fillRect(htx - 3, hty - 3, 6, 2);
+      ctx.restore();
+    }
+    if (this.healFlashMs > 0) {
+      ctx.save();
+      ctx.fillStyle = '#9be36a';
+      ctx.fillRect(sx - 1, sy - hh - 16, 2, 6);
+      ctx.fillRect(sx - 3, sy - hh - 14, 6, 2);
+      ctx.restore();
+    }
+
+    // Cuerpo: los tres arquetipos de siempre usan el dibujo genérico; los nuevos (día 19) tienen
+    // su propia silueta y colores de datos (sin arte externo).
     var d = this.attackDir;
-    if (Math.abs(d.x) >= Math.abs(d.y)) ctx.fillRect(sx + (d.x > 0 ? hw : -hw - 3), sy - 2, 3, 4);
-    else ctx.fillRect(sx - 2, sy + (d.y > 0 ? hh : -hh - 3), 4, 3);
+    if (cfg.shape === 'ambusher') {
+      // Emboscador: encapuchado y agazapado, una sola franja de ojo y dos hojas cortas.
+      ctx.fillStyle = flash ? '#ffffff' : cfg.body;
+      ctx.fillRect(sx - hw - 1, sy - hh + 5, hw * 2 + 2, hh * 2 - 6);
+      ctx.fillStyle = flash ? '#ffffff' : cfg.body2;
+      ctx.fillRect(sx - hw + 1, sy - hh + 1, hw * 2 - 2, 5);
+      ctx.fillRect(sx - 3, sy - hh, 6, 2);
+      ctx.fillStyle = flash ? '#ffffff' : cfg.horn;
+      ctx.fillRect(sx - hw - 2, sy + 2, 3, 2);
+      ctx.fillRect(sx + hw - 1, sy + 2, 3, 2);
+      ctx.fillStyle = flash ? '#ffffff' : cfg.eye;
+      ctx.fillRect(sx - 2, sy - hh + 3, 4, 1);
+      ctx.fillStyle = flash ? '#ffffff' : cfg.horn;
+      if (Math.abs(d.x) >= Math.abs(d.y)) ctx.fillRect(sx + (d.x > 0 ? hw : -hw - 4), sy - 1, 4, 2);
+      else ctx.fillRect(sx - 1, sy + (d.y > 0 ? hh - 1 : -hh - 2), 2, 3);
+    } else if (cfg.shape === 'controller') {
+      // Controlador: túnica alta y bastón con orbe violeta al lado.
+      ctx.fillStyle = flash ? '#ffffff' : cfg.body;
+      ctx.fillRect(sx - hw + 1, sy - hh + 2, hw * 2 - 2, hh * 2 - 2);
+      ctx.fillStyle = flash ? '#ffffff' : cfg.body2;
+      ctx.fillRect(sx - hw, sy + 1, hw * 2, hh - 2);
+      ctx.fillRect(sx - 3, sy - hh, 6, 3);
+      ctx.fillStyle = flash ? '#ffffff' : cfg.eye;
+      ctx.fillRect(sx - 3, sy - hh + 5, 2, 2);
+      ctx.fillRect(sx + 1, sy - hh + 5, 2, 2);
+      ctx.fillStyle = flash ? '#ffffff' : cfg.horn;
+      ctx.fillRect(sx + hw + 1, sy - hh - 3, 2, hh * 2 + 5);
+      ctx.fillStyle = flash ? '#ffffff' : cfg.eye;
+      ctx.fillRect(sx + hw, sy - hh - 6, 4, 4);
+      ctx.fillStyle = flash ? '#ffffff' : cfg.body2;
+      ctx.fillRect(sx + hw + 3, sy - 2, 2, 3);
+    } else if (cfg.shape === 'support') {
+      // Apoyo: túnica flotante clara con halo y talismán; sin patas visibles.
+      ctx.fillStyle = flash ? '#ffffff' : cfg.body2;
+      ctx.fillRect(sx - hw + 1, sy - hh + 2, hw * 2 - 2, 4);
+      ctx.fillStyle = flash ? '#ffffff' : cfg.body;
+      ctx.fillRect(sx - hw, sy - hh + 6, hw * 2, hh * 2 - 8);
+      ctx.fillRect(sx - hw - 1, sy + hh - 4, hw * 2 + 2, 2);
+      ctx.fillStyle = flash ? '#ffffff' : cfg.eye;
+      ctx.fillRect(sx - 4, sy - hh + 3, 8, 1);
+      ctx.fillRect(sx - 2, sy - hh + 6, 4, 2);
+      ctx.fillStyle = flash ? '#ffffff' : cfg.horn;
+      ctx.fillRect(sx - 1, sy - 3, 2, 6);
+    } else {
+      // Sombra + cuerpo (acechador, bruto y hostigador: dibujo de siempre)
+      ctx.fillStyle = flash ? '#ffffff' : cfg.body;
+      ctx.fillRect(sx - hw, sy - hh + 3, hw * 2, hh * 2 - 3);
+      // Hombros / volumen
+      ctx.fillStyle = flash ? '#ffffff' : cfg.body2;
+      ctx.fillRect(sx - hw + 2, sy - hh + 3, hw * 2 - 4, 3);
+      // Cuernos
+      ctx.fillStyle = flash ? '#ffffff' : cfg.horn;
+      ctx.fillRect(sx - hw + 1, sy - hh, 2, 4);
+      ctx.fillRect(sx + hw - 3, sy - hh, 2, 4);
+      // Ojos
+      ctx.fillStyle = flash ? '#ffffff' : cfg.eye;
+      ctx.fillRect(sx - 3, sy - hh + 6, 2, 2);
+      ctx.fillRect(sx + 1, sy - hh + 6, 2, 2);
+      // Garras (marcan hacia dónde mira)
+      ctx.fillStyle = flash ? '#ffffff' : cfg.horn;
+      if (Math.abs(d.x) >= Math.abs(d.y)) ctx.fillRect(sx + (d.x > 0 ? hw : -hw - 3), sy - 2, 3, 4);
+      else ctx.fillRect(sx - 2, sy + (d.y > 0 ? hh : -hh - 3), 4, 3);
+    }
 
     // Aturdimiento (parry): estrellas amarillas girando sobre la cabeza.
     if (this.state === 'stunned') {
@@ -735,12 +941,22 @@
         var sh = this.shots[si];
         var sxp = Math.round(sh.x) - origin.x;
         var syp = Math.round(sh.y) - origin.y;
-        ctx.fillStyle = 'rgba(255, 90, 62, 0.5)';
-        ctx.fillRect(sxp - sh.dirX * 3 - 2, syp - sh.dirY * 3 - 2, 5, 5);
-        ctx.fillStyle = '#ffe9a8';
-        ctx.fillRect(sxp - 2, syp - 2, 4, 4);
-        ctx.fillStyle = '#ff8a3c';
-        ctx.fillRect(sxp - 1, syp - 1, 2, 2);
+        if (cfg.shape === 'controller') {
+          // Onda ralentizante: orbe violeta con halo (legible y distinto del dardo).
+          ctx.fillStyle = 'rgba(176, 108, 255, 0.4)';
+          ctx.fillRect(sxp - 5, syp - 5, 10, 10);
+          ctx.fillStyle = cfg.eye || '#d9a0ff';
+          ctx.fillRect(sxp - 3, syp - 3, 6, 6);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(sxp - 1, syp - 1, 2, 2);
+        } else {
+          ctx.fillStyle = 'rgba(255, 90, 62, 0.5)';
+          ctx.fillRect(sxp - sh.dirX * 3 - 2, syp - sh.dirY * 3 - 2, 5, 5);
+          ctx.fillStyle = '#ffe9a8';
+          ctx.fillRect(sxp - 2, syp - 2, 4, 4);
+          ctx.fillStyle = '#ff8a3c';
+          ctx.fillRect(sxp - 1, syp - 1, 2, 2);
+        }
       }
     }
 

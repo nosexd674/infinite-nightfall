@@ -17,6 +17,13 @@
      pero no el token se apartan hasta `standoffRadius` (no se pegan al jugador).
    - La percepción (día 11) no cambia: un enemigo que no ve al jugador no recibe plaza ni permiso
      de ataque; sigue con su memoria (va a la última posición vista, busca y vuelve a su zona).
+   - Apoyo (día 19): el demonio de apoyo (`cfg.support`) cuenta como enemigo a distancia para
+     plazas y espera, pero solo pide el turno cuando la escena le ha encontrado un aliado herido
+     (`wantsToken`); su canalización ocupa el token como cualquier aviso (uno a la vez). El apoyo no
+     retiene el turno (vuelve al reparto). Cuando en el reparto hay un controlador o un apoyo, los
+     enemigos a distancia listos rotan por turno: va el que lleva más tiempo sin actuar (empate: el
+     más cercano), así el controlador también ataca cuando hay un apoyo más cerca. En las oleadas
+     1-10 (sin arquetipos nuevos) se mantiene la regla de siempre: el más cercano.
    - Jefes (día 15): un enemigo con `isBoss` no ocupa plaza de presión y tiene prioridad en el
      turno: si está listo (en reposo, sin enfriamiento) se lleva el token. Mientras el jefe avisa
      o golpea, los adds esperan como cualquier otro enemigo; si el jefe está en recuperación o
@@ -63,6 +70,8 @@
     this._plans = {};
     this._tokenId = null;
     this._lastKind = null; // tipo del último ataque terminado ('melee' | 'ranged'), para alternar
+    this._acted = {};      // día 19: último número de turno en que atacó cada enemigo (reparto justo a distancia)
+    this._actSeq = 0;
   };
 
   function emptyPlan(e) {
@@ -118,6 +127,8 @@
         this.attacksTotal++;
         this.attacksSinceBreath++;
         this._lastKind = e.cfg.ranged ? 'ranged' : 'melee';
+        this._actSeq++;
+        this._acted[e.id] = this._actSeq; // día 19: queda anotado para el reparto entre los de a distancia
         if (this.attacksSinceBreath >= cfg.attacksBeforeBreath) {
           this.attacksSinceBreath = 0;
           this.breathMsLeft = cfg.breathMs;
@@ -176,14 +187,21 @@
       for (i = 0; i < enemies.length; i++) {
         e = enemies[i];
         if (e.id !== prev || e.isBoss) continue;
-        if (e.alive && e.state === 'idle' && e.reacted && (e.attackCooldownLeft || 0) <= 0 && (e.cfg.ranged || engaged[e.id])) tokenId = prev;
+        if (e.cfg.support) {
+          // Día 19: el apoyo no retiene el turno aunque siga teniendo a quién curar (`wantsToken`):
+          // vuelve al reparto para que los controladores y hostigadores no se queden sin turno.
+        } else if (e.alive && e.state === 'idle' && e.reacted && (e.attackCooldownLeft || 0) <= 0 && (e.cfg.ranged || engaged[e.id])) tokenId = prev;
         break;
       }
       if (tokenId === null) {
         var ready = [];
         for (i = 0; i < enemies.length; i++) {
           e = enemies[i];
-          if (!e.alive || e.isBoss || e.state !== 'idle' || !e.reacted) continue;
+          if (!e.alive || e.isBoss || e.state !== 'idle') continue;
+          // Día 19: el apoyo no necesita ver al jugador (cura a un aliado) y solo pide turno si
+          // tiene un aliado herido a mano (`wantsToken`); los demás siguen necesitando `reacted`.
+          if (e.cfg.support) { if (e.wantsToken === false) continue; }
+          else if (!e.reacted) continue;
           if ((e.attackCooldownLeft || 0) > 0) continue;
           if (!e.cfg.ranged && !engaged[e.id]) continue;
           var tdx = e.x - player.x;
@@ -195,9 +213,24 @@
         if (this._lastKind && ready.some(function (r) { return r.kind !== this._lastKind; }.bind(this))) {
           pool = ready.filter(function (r) { return r.kind !== this._lastKind; }.bind(this));
         }
+        // Día 19: cuando en el reparto hay un controlador o un apoyo, los enemigos a distancia
+        // listos rotan por turno: va el que lleva más tiempo sin actuar (empate: el más cercano),
+        // para que el controlador no se quede sin turno detrás de un apoyo siempre más cerca.
+        // Sin arquetipos nuevos en el reparto (oleadas 1-10) se mantiene la regla de siempre
+        // (el más cercano), así que esas oleadas se comportan exactamente igual que en v1.6.0.
+        var newRanged = function (r) {
+          return r.kind === 'ranged' && (r.e.cfg.support || (r.e.cfg.shape === 'controller'));
+        };
+        var fair = pool.some(newRanged);
         var bestD = Infinity;
+        var bestAct = Infinity;
         for (i = 0; i < pool.length; i++) {
-          if (pool[i].d < bestD) { bestD = pool[i].d; tokenId = pool[i].e.id; }
+          var act = fair && pool[i].kind === 'ranged' ? (this._acted[pool[i].e.id] || 0) : 0;
+          if (act < bestAct || (act === bestAct && pool[i].d < bestD)) {
+            bestAct = act;
+            bestD = pool[i].d;
+            tokenId = pool[i].e.id;
+          }
         }
       }
     }

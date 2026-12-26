@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.6.0 (día 18 — dos arenas, columnas y eventos temporales)**. Incluye menú,
+Versión: **v1.7.0 (día 19 — arquetipos nuevos y variantes élite)**. Incluye menú,
 **introducción breve**, **partida sin techo** (la oleada 10 es un hito, no el final) con enemigos reales (acechadores, brutos y
 **hostigadores**, que se quedan a media distancia y disparan dardos telegrafiados) que
 **ven, oyen, recuerdan y reaccionan** (día 11): solo te perciben si no hay un obstáculo entre
@@ -62,7 +62,7 @@ modificador en datos: **Niebla densa** (la vista de los demonios ×0,7), **Frene
 (velocidad ×1,15; los avisos siguen igual) o **Viento del este** (empuja 28 px/s hacia la
 derecha). La rotación evita encadenar incompatibles, ningún modificador anula evasión, guardia o
 parry, no teletransporta enemigos ni cambia el número de demonios o la coordinación, y la IA
-sigue sin leer las entradas. **experiencia y nivel**: cada demonio derrotado da XP (en el nivel
+sigue sin leer las entradas. **Y ahora enemigos nuevos y élites (día 19):** tres **arquetipos nuevos** por datos, todos con dibujo Canvas propio. El **Emboscador** (40 PV, vel. 60, 9 de daño, aviso de 450 ms, reacción de 90 ms) acecha a ×1,45 hacia tu última posición conocida mientras no te ve y, al verte, avisa en 450 ms y golpea en su dirección fijada (no lee tus entradas). El **Controlador** (44 PV, aviso de 700 ms, orbe a 170 px/s) dispara una **onda violeta** que, si te da de lleno, te **ralentiza** (×0,7 al moverte y en guardia durante 2,2 s): es un efecto temporal legible con **contrajuego** claro: **esquivar** (i-frames), **bloquear** con la guardia o el **parry** (que además lo aturde) evitan el daño y la ralentización; solo se aplica en un golpe limpio o no bloqueable, y el HUD muestra el chip **«RALENTIZADO · Ns»** con un anillo violeta alrededor del personaje. El **Apoyo** (38 PV, no hace daño) elige al aliado más herido a su alcance (≤ 170 px; nunca al jefe ni a otro apoyo), canaliza una **cura avisada de 700 ms** con un haz verde y «+», y cura 14 PV (escala con el nivel); si no hay heridos no pide turno y, si otro demonio está avisando, espera como todos. Los tres entran **solo desde la oleada 11** (emboscador en la 11, controlador en la 12, apoyo en la 13; las oleadas 1-10 no cambian), siempre al menos uno de cada en la parte sin techo y sin pasar de 16 demonios. **Variantes élite:** cada 5 oleadas desde la 5 (nunca en las de jefe; dos por oleada desde la 25) uno de los demonios es **élite**: +40 % de vida, +15 % de daño y ×2 XP, **aura dorada** propia y el sufijo **«· ÉLITE»** en su nombre y en el objetivo del HUD; no cambia la velocidad, no altera avisos ni coordinación y se cuentan las élites derrotadas en el resultado (`stats.eliteKills`). Con ellos son **seis arquetipos con roles distintos** (tres cuerpo a cuerpo, dos a distancia y uno de apoyo) y el reparto del turno entre los de a distancia rota por turno cuando hay un controlador o un apoyo, para que el controlador también ataque. **experiencia y nivel**: cada demonio derrotado da XP (en el nivel
 1: acechador 14, bruto 26, hostigador 10; después sube con el nivel), el HUD muestra el
 nivel y la barra de XP, y al subir de nivel la acción se pausa y se elige **una de tres cartas de
 mejora válidas y distintas** (con 1, 2 o 3, con el ratón o tocando la carta). Hay **20 mejoras**
@@ -124,6 +124,24 @@ vista previa de su dibujo, su descripción y sus cifras. Las habilidades se lanz
   parry). Su vida, daño, velocidad y XP escalan con el nivel igual que los demonios (nivel 10:
   495 PV, barrido 28, agarre 38, 227 XP). En la fase 2 pide acechadores menores (hasta 2 vivos y
   4 en total) que respetan el turno y el respiro como cualquier demonio.
+- **Emboscador (día 19):** rápido y frágil (40 PV, vel. 60, 9 de daño, XP 16). Mientras no te ve
+  acecha a ×1,45 (unos 87 px/s) hacia tu última posición conocida; al verte reacciona en 90 ms y
+  avisa en **450 ms** con un arco en la dirección fijada al empezar el aviso (no cambia aunque te
+  muevas). Se esquiva, se bloquea o se para con parry como cualquier golpe cuerpo a cuerpo.
+- **Controlador (día 19):** a distancia (44 PV, aviso de **700 ms**, orbe a 170 px/s que sigue una
+  de las cuatro direcciones cardinales, XP 18). Su orbe aplica **ralentización** ×0,7 durante 2,2 s
+  solo si entra limpio: la esquiva (i-frames), la guardia y el parry lo evitan (el parry lo aturde).
+  Durante la ralentización se mueve y se guarda más despacio, pero se ataca, se esquiva y se usan
+  habilidades igual; el HUD muestra «RALENTIZADO · Ns». Contrajuego: salir del carril cardinal,
+  bloquear o hacer parry.
+- **Apoyo (día 19):** no ataca (38 PV, daño 0, XP 12). Elige al aliado más herido a ≤ 170 px (nunca
+  al jefe ni a otro apoyo), canaliza **700 ms** con un haz verde y «+» y le cura 14 PV (más con el
+  nivel). Si no hay heridos no pide turno; cuando canaliza ocupa el turno como un aviso y se puede
+  castigar (es frágil). Matarlo primero o al herido que cura es la respuesta.
+- **Variantes élite (día 19):** cualquier arquetipo puede salir como élite en las oleadas 5, 15,
+  25, 35… (dos por oleada desde la 25; nunca en las oleadas de jefe). +40 % vida, +15 % daño, ×2 XP
+  (redondeado), misma velocidad y avisos, aura dorada y nombre con «· ÉLITE». El objetivo del HUD
+  lo muestra («DEMONIO … · ÉLITE»).
 - **Hostigador:** se queda a media distancia, retrocede si te acercas y hostiga con **dardos
   rápidos** (9 de daño, aviso de 380 ms). El aviso dibuja una **línea de tiro** cardinal que se
   llena hacia el punto de mira; el dardo sigue recto cuando sale. Se puede **esquivar** (salir del
@@ -131,8 +149,10 @@ vista previa de su dibujo, su descripción y sus cifras. Las habilidades se lanz
   contra la pared, sigue disparando; es frágil (36 de vida): cerrar distancia y castigarlo es la
   respuesta. No lee tus entradas: solo apunta hacia donde estás al empezar el aviso.
 
-**Percepción (día 11):** los tres demonios solo te ven dentro de su rango de vista
-(acechador 190 px, bruto 170 px, hostigador 205 px) y con la línea libre; los muros de la arena
+**Percepción (día 11):** los demonios solo te ven dentro de su rango de vista
+(acechador 190 px, bruto 170 px, hostigador 205 px; emboscador 150 px, controlador 200 px y apoyo
+195 px; el controlador y el apoyo no te necesitan ver para actuar: el controlador dispara en cuanto
+te detecta y el apoyo cura a un aliado) y con la línea libre; los muros de la arena
 (y futuras columnas) la cortan. A quemarropa te oyen aunque no te vean (oído 36/32/36 px).
 Tras verte tardan en reaccionar (acechador 130 ms, hostigador 180 ms, bruto 240 ms) y hasta
 entonces no avisan ni atacan. Si te pierden de vista, van a la **última posición donde te
@@ -147,7 +167,10 @@ no tienen plaza (máximo **2** en las oleadas 1 y 2, **3** en las oleadas 3 a 5 
 la 10) esperan en ronda a unos
 96 px a tu alrededor. Entre ataque y ataque hay un hueco de 0,38 s y cada 2 ataques seguidos
 llega un **respiro de 1,5 s** sin avisos ni ataques: es tu momento para respirar, moverte y
-leer la pantalla. Los hostigadores respetan el mismo turno y se alternan con los cuerpo a cuerpo.
+leer la pantalla. Los hostigadores respetan el mismo turno y se alternan con los cuerpo a cuerpo. Desde el día 19,
+cuando entre los listos hay un controlador o un apoyo, los enemigos a distancia rotan por turno
+(el que lleva más tiempo sin actuar); en las oleadas 1-10 (sin arquetipos nuevos) se mantiene la
+regla de siempre (el más cercano). El apoyo no retiene el turno y nunca canaliza a la vez que otro.
 
 **Escalado por nivel y partida sin techo (día 14):** la vida, el daño, la velocidad y la XP de
 cada demonio salen de `src/data/scalingConfig.js` y `src/systems/LevelScaling.js` según el nivel

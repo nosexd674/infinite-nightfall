@@ -19,7 +19,11 @@
     enemyXp: {
       stalker: 14,
       brute: 26,
-      harrier: 10
+      harrier: 10,
+      // Día 19: arquetipos nuevos (XP base en el nivel 1; el escalado y la élite van encima).
+      ambusher: 16,
+      controller: 18,
+      support: 12
     },
 
     cardsShown: 3, // cartas válidas y distintas que se ofrecen al subir de nivel

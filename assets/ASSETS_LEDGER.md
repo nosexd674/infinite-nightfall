@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-25 (v1.4.0, día 16)
+Actualizado: 2026-12-26 (v1.7.0, día 19)
 
 ## Assets
 
@@ -81,6 +81,16 @@ referencia a ningún fotograma del anime.
   HUD (`EVENTO: … · EN CAMINO` / `ACTIVO`) y la línea «Arena: …» del resultado son texto y CSS. La
   captura `docs/capturas/dia18-templo-evento.png` es una pantalla del propio juego en Chrome (no es
   un asset del paquete). El paquete no añade imágenes, fuentes ni audio.
+
+- **v1.7.0 (día 19):** sin arte nuevo. El emboscador, el controlador y el apoyo se dibujan en el
+  momento con primitivas de Canvas (`Enemy.draw`, ramas `cfg.shape === 'ambusher' | 'controller' |
+  'support'` con los colores de `src/data/enemyConfig.js`; silueta encapuchada y arco de aviso,
+  orbe violeta cardinal y haz verde con «+» de cura), y la élite añade un **aura dorada** (`EL.aura`
+  `#ffd75a`) y el sufijo «· ÉLITE». El chip `#hud-status` («RALENTIZADO · Ns»), el anillo violeta
+  del jugador ralentizado y la nota de controles son texto/Canvas/CSS. Las capturas
+  `docs/capturas/dia19-controlador-ralentizado.png` y `docs/capturas/dia19-elite-oleada5.png` son
+  pantallas del propio juego en Chrome (no son assets del paquete). El paquete no añade imágenes,
+  fuentes ni audio.
 
 ## Archivos referenciados
 

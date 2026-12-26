@@ -171,7 +171,7 @@
     this.flashMs = 0;
     this.banner = null;
     this.trailAcc = 0;
-    this.stats = { timeMs: 0, hits: 0, damageDealt: 0, damageTaken: 0, parries: 0, maxCombo: 0, kills: 0, xpEarned: 0 };
+    this.stats = { timeMs: 0, hits: 0, damageDealt: 0, damageTaken: 0, parries: 0, maxCombo: 0, kills: 0, eliteKills: 0, xpEarned: 0 };
     this._lastSeq = 0;
     this._prevPhase = 'idle';
     this._swingDone = '';
@@ -210,7 +210,7 @@
     this.flashMs = 0;
     this.banner = null;
     this.trailAcc = 0;
-    this.stats = { timeMs: 0, hits: 0, damageDealt: 0, damageTaken: 0, parries: 0, maxCombo: 0, kills: 0, xpEarned: 0 };
+    this.stats = { timeMs: 0, hits: 0, damageDealt: 0, damageTaken: 0, parries: 0, maxCombo: 0, kills: 0, eliteKills: 0, xpEarned: 0 };
     this._prevPhase = 'idle';
     this._swingDone = '';
     this._swingKey = '';
@@ -362,11 +362,14 @@
   RunScene.prototype._spawnFromQueue = function () {
     var wave = this.waves[this.waveIndex];
     if (!wave || this.spawnIndex >= wave.enemies.length) return null;
-    var type = wave.enemies[this.spawnIndex];
+    var index = this.spawnIndex;
+    var type = wave.enemies[index];
     this.spawnIndex++;
     var pos = this.pickSpawnPosition();
     // Nivel de la partida = número de oleada: el enemigo sale escalado de DS.LevelScaling.
-    var enemy = new DS.Enemy({ type: type, x: pos.x, y: pos.y, level: wave.number });
+    // Día 19: si el índice está en `wave.elites`, sale como variante élite (más vida, daño y XP).
+    var isElite = !!(wave.elites && wave.elites.indexOf(index) !== -1);
+    var enemy = new DS.Enemy({ type: type, x: pos.x, y: pos.y, level: wave.number, elite: isElite });
     this.enemies.push(enemy);
     // Siguiente marca: cuando este haya aparecido más el margen de la oleada.
     var markMs = (DS.ENEMY_CONFIG.shared && DS.ENEMY_CONFIG.shared.spawnMarkMs) || 0;
@@ -468,6 +471,7 @@
         cy = e.y;
         this.effects.spawnDeath(e.x, e.y, e.cfg.palette);
         this.stats.kills++;
+        if (e.elite) this.stats.eliteKills++; // día 19: élites derrotadas
         // XP por demonio derrotado (dato en progressionConfig.enemyXp) con la mejora 'Ojo experto'
         // y las sinergias que multiplican xpMul. El modificador lo calcula Progression.
         var mods = this.progression.modifiers || this.progression.getModifiers();
@@ -532,6 +536,7 @@
         parries: this.stats.parries,
         maxCombo: this.stats.maxCombo,
         kills: this.stats.kills,
+        eliteKills: this.stats.eliteKills,
         xpEarned: Math.round(this.stats.xpEarned)
       },
       level: this.progression.level,
@@ -697,6 +702,12 @@
     // Enemigos: movimiento, avisos y ataques. El coordinador (día 12) reparte el turno de ataque
     // (uno a la vez), los huecos y el respiro, y las plazas de presión cuerpo a cuerpo.
     var playerAlive = !this.combat.isDead();
+    // Día 19: el demonio de apoyo elige a qué aliado herido curar antes de repartir el turno
+    // (solo posiciones y vida; no lee entradas). Si no hay a quién curar, no pide turno.
+    for (var su = 0; su < this.enemies.length; su++) {
+      var sup = this.enemies[su];
+      if (sup.cfg && sup.cfg.support && typeof sup.refreshSupportIntent === 'function') sup.refreshSupportIntent(this.enemies);
+    }
     if (this.coordinator) {
       this.coordinator.update(dtMs, this.enemies, this.player, playerAlive, this.waves[this.waveIndex], this.arena);
     }
@@ -999,6 +1010,17 @@
     }
 
     this.player.draw(ctx, origin);
+    // Día 19: anillo violeta alrededor del jugador mientras dura la ralentización del controlador.
+    if (this.combat.slowMsLeft > 0) {
+      var slowPulse = 0.55 + 0.3 * Math.sin(this.time * 9);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(176, 108, 255, ' + slowPulse.toFixed(2) + ')';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(Math.round(this.player.x) - origin.x, Math.round(this.player.y) - origin.y + 1, 12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     // Defensa, corte y habilidad del jugador: se reutilizan los dibujos de la escena de arena.
     if (DS.ArenaScene) {
       DS.ArenaScene.prototype._drawDefense.call(this, ctx);

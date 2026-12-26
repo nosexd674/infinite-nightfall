@@ -201,6 +201,7 @@
         DS.Screens.setCombo(c.combo);
         DS.Screens.setParry(c.parryCount);
         DS.Screens.setSkills(c.getSkillStatus(), c.getSkillCast());
+        DS.Screens.setStatus(null); // sin controlador en el entrenamiento
         DS.Screens.setEvent(null); // el entrenamiento conserva la arena de siempre y no tiene eventos
         return;
       }
@@ -212,6 +213,7 @@
         DS.Screens.setCombo(rc.combo);
         DS.Screens.setParry(rc.parryCount);
         DS.Screens.setSkills(rc.getSkillStatus(), rc.getSkillCast());
+        DS.Screens.setStatus(rc.getSlowInfo ? rc.getSlowInfo() : null); // ralentización (día 19)
         DS.Screens.setEvent(runScene.getEventInfo());
         var focus = runScene.getFocusEnemy();
         if (focus) {

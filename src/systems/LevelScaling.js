@@ -77,15 +77,37 @@
     return v;
   }
 
-  /** XP base de un tipo de demonio en un nivel (recompensa escalada). */
-  function xpFor(type, level) {
-    var base = xpTable()[type];
-    if (!(base > 0)) return 0;
-    return scaledInt(base, mulFor('xp', level), 'xp');
+  /** Datos de la variante élite (día 19): DS.ENEMY_CONFIG.elites o null si no está activa. */
+  function eliteCfg() {
+    var e = DS.ENEMY_CONFIG && DS.ENEMY_CONFIG.elites;
+    return (e && e.enabled !== false) ? e : null;
   }
 
-  /** Estadísticas escaladas de un tipo de demonio en un nivel (objeto nuevo, sin efectos). */
-  function enemyStats(type, level) {
+  /** Multiplicadores de la variante élite (todos 1 si no es élite o no hay datos). */
+  function eliteMuls(elite) {
+    var e = elite ? eliteCfg() : null;
+    if (!e) return { hp: 1, damage: 1, speed: 1, xp: 1 };
+    return {
+      hp: e.hpMul > 0 ? e.hpMul : 1,
+      damage: e.damageMul > 0 ? e.damageMul : 1,
+      speed: e.speedMul > 0 ? e.speedMul : 1,
+      xp: e.xpMul > 0 ? e.xpMul : 1
+    };
+  }
+
+  /** XP base de un tipo de demonio en un nivel (recompensa escalada). `elite` opcional
+      (día 19): multiplica la XP por `elites.xpMul`. */
+  function xpFor(type, level, elite) {
+    var base = xpTable()[type];
+    if (!(base > 0)) return 0;
+    var em = eliteMuls(elite);
+    return scaledInt(base, mulFor('xp', level) * em.xp, 'xp');
+  }
+
+  /** Estadísticas escaladas de un tipo de demonio en un nivel (objeto nuevo, sin efectos).
+      `elite` opcional (día 19): aplica los multiplicadores de élite encima del escalado
+      (vida, daño, velocidad, XP y `healAmount` del apoyo). */
+  function enemyStats(type, level, elite) {
     var types = enemyTypes();
     if (!types[type]) type = 'stalker'; // tipo desconocido -> acechador (base segura)
     var base = types[type] || {};
@@ -94,28 +116,32 @@
     var damageMul = mulFor('damage', L);
     var speedMul = mulFor('speed', L);
     var xpMul = mulFor('xp', L);
+    var em = eliteMuls(elite);
     var out = {
       type: type,
+      elite: !!elite,
       level: L,
       hpMul: hpMul,
       damageMul: damageMul,
       speedMul: speedMul,
       xpMul: xpMul,
-      maxHp: scaledInt(base.maxHp, hpMul, 'hp'),
-      damage: scaledInt(base.damage, damageMul, 'damage'),
-      speed: scaledSpeed(base.speed, speedMul),
-      xp: xpFor(type, L)
+      maxHp: scaledInt(base.maxHp, hpMul * em.hp, 'hp'),
+      damage: base.damage > 0 ? scaledInt(base.damage, damageMul * em.damage, 'damage') : 0,
+      speed: scaledSpeed(base.speed, speedMul * em.speed),
+      xp: xpFor(type, L, elite)
     };
-    if (base.retreatSpeed !== undefined) out.retreatSpeed = scaledSpeed(base.retreatSpeed, speedMul);
-    if (base.shotSpeed !== undefined) out.shotSpeed = scaledSpeed(base.shotSpeed, speedMul);
+    if (base.retreatSpeed !== undefined) out.retreatSpeed = scaledSpeed(base.retreatSpeed, speedMul * em.speed);
+    if (base.shotSpeed !== undefined) out.shotSpeed = scaledSpeed(base.shotSpeed, speedMul * em.speed);
+    if (base.healAmount > 0) out.healAmount = scaledInt(base.healAmount, hpMul * em.hp, 'hp');
     return out;
   }
 
-  /** Copia de la configuración del tipo con la vida, el daño y las velocidades escaladas. */
-  function applyToCfg(type, level) {
+  /** Copia de la configuración del tipo con la vida, el daño, las velocidades y la curación
+      (apoyo) escaladas; `elite` opcional (día 19) aplica encima los multiplicadores de élite. */
+  function applyToCfg(type, level, elite) {
     var types = enemyTypes();
     var base = types[type] || types.stalker || {};
-    var st = enemyStats(type, level);
+    var st = enemyStats(type, level, elite);
     var out = {};
     var k;
     for (k in base) if (Object.prototype.hasOwnProperty.call(base, k)) out[k] = base[k];
@@ -124,6 +150,7 @@
     out.speed = st.speed;
     if (base.retreatSpeed !== undefined) out.retreatSpeed = st.retreatSpeed;
     if (base.shotSpeed !== undefined) out.shotSpeed = st.shotSpeed;
+    if (base.healAmount !== undefined) out.healAmount = st.healAmount;
     return out;
   }
 

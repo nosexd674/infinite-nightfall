@@ -131,6 +131,10 @@
     this.stunMsLeft = 0;
     this.recoveryMsLeft = 0;
     this.parryCount = 0;
+    // Día 19: efecto temporal del controlador (ralentización de movimiento). Se aplica con
+    // applySlow() solo cuando un golpe con `slow` entra limpio (esquiva, parry y guardia lo evitan).
+    this.slowMsLeft = 0;          // ms que quedan de ralentización (0 = sin efecto)
+    this.slowMul = 1;             // factor de velocidad de movimiento mientras dura (0,7 = 30 % menos)
     // Combo
     this.combo = 0;
     this.maxCombo = 0;
@@ -293,10 +297,33 @@
       return this.cfg.moveFactor === undefined ? 1 : this.cfg.moveFactor;
     }
     if (this.state === 'guard') {
-      return (def.guard && def.guard.moveFactor !== undefined) ? def.guard.moveFactor : 1;
+      var gmf = (def.guard && def.guard.moveFactor !== undefined) ? def.guard.moveFactor : 1;
+      return gmf * this._slowFactor();
     }
     if (this.state === 'dodge' || this.state === 'stun' || this.state === 'recovery') return 0;
-    return 1;
+    return this._slowFactor();
+  };
+
+  /** Factor de ralentización (día 19): 1 sin efecto; `slowMul` mientras dura. Solo afecta al
+      movimiento en reposo y en guardia: no cambia la velocidad de ataque, la esquiva, las
+      habilidades, la guardia ni el parry. */
+  CombatSystem.prototype._slowFactor = function () {
+    return (this.slowMsLeft > 0 && this.slowMul > 0 && this.slowMul < 1) ? this.slowMul : 1;
+  };
+
+  /** Aplica una ralentización temporal de movimiento (día 19, onda del controlador). */
+  CombatSystem.prototype.applySlow = function (mul, ms) {
+    if (this.dead) return false;
+    if (!(mul > 0) || !(mul < 1) || !(ms > 0)) return false;
+    this.slowMul = (this.slowMsLeft > 0) ? Math.min(this.slowMul, mul) : mul;
+    this.slowMsLeft = Math.max(this.slowMsLeft, ms);
+    return true;
+  };
+
+  /** Ralentización activa para el HUD y las pruebas: { mul, msLeft } o null. */
+  CombatSystem.prototype.getSlowInfo = function () {
+    if (!(this.slowMsLeft > 0)) return null;
+    return { mul: this.slowMul, msLeft: Math.round(this.slowMsLeft) };
   };
 
   /** Fracción de la ventana de combo que queda (1 al impactar, 0 sin combo). */
@@ -580,6 +607,7 @@
         out.stamina = this.stamina;
         out.result = 'hit';
         this._setFeedback(this.dead ? '¡CAÍDO!' : '¡AGARRE!', this.dead ? 'break' : 'hurt');
+        if (incoming.slow && incoming.slow.ms > 0 && !this.dead) this.applySlow(incoming.slow.mul, incoming.slow.ms);
         return out;
       }
       var reduction = g.damageReduction || 0;
@@ -605,11 +633,13 @@
       return out;
     }
 
-    // 3) Golpe limpio.
+    // 3) Golpe limpio. Día 19: si el golpe trae `slow` (onda del controlador) entra aquí; la
+    // esquiva (i-frames), el parry y la guardia ya salieron arriba, así que lo evitan.
     out.damage = this._applyPlayerDamage(dmg);
     out.hp = this.hp;
     out.result = 'hit';
     this._setFeedback(this.dead ? '¡CAÍDO!' : '¡GOLPE!', this.dead ? 'break' : 'hurt');
+    if (incoming.slow && incoming.slow.ms > 0 && !this.dead) this.applySlow(incoming.slow.mul, incoming.slow.ms);
     return out;
   };
 
@@ -696,6 +726,10 @@
     var def = this.cfg.defense || {};
     var st = def.stamina || {};
     if (this.dodgeCooldownLeft > 0) this.dodgeCooldownLeft = Math.max(0, this.dodgeCooldownLeft - dtMs);
+    if (this.slowMsLeft > 0) {
+      this.slowMsLeft = Math.max(0, this.slowMsLeft - dtMs);
+      if (this.slowMsLeft <= 0) this.slowMul = 1;
+    }
     if (this.state === 'guard' && this.parryWindowLeft > 0) {
       this.parryWindowLeft = Math.max(0, this.parryWindowLeft - dtMs);
     }
