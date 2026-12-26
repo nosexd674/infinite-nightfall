@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-26 (v1.7.0, día 19)
+Actualizado: 2026-12-26 (v1.8.0, día 20)
 
 ## Assets
 
@@ -91,6 +91,16 @@ referencia a ningún fotograma del anime.
   `docs/capturas/dia19-controlador-ralentizado.png` y `docs/capturas/dia19-elite-oleada5.png` son
   pantallas del propio juego en Chrome (no son assets del paquete). El paquete no añade imágenes,
   fuentes ni audio.
+
+- **v1.8.0 (día 20):** sin arte nuevo. El Demonio de las patas y el Demonio de la tormenta se
+  dibujan en el momento con primitivas de Canvas (`Boss.draw` → `_drawPatas` / `_drawTormenta`,
+  según `cfg.shape`, con los colores de `src/data/bossConfig.js`: patas y placas verdemar con
+  pinzas, manto morado con núcleo y chispas; fase 2 con paleta propia), igual que el Demonio de
+  la mano (que conserva su dibujo). Las cajas de ataque (pinza en cruz, carril de la embestida,
+  onda cuadrada), las líneas punteadas de puntería y los orbes en vuelo son `fillRect`/`strokeRect`
+  de Canvas. Las capturas `docs/capturas/dia20-patas-embestida.png` y
+  `docs/capturas/dia20-tormenta-orbe.png` son pantallas del propio juego en Chrome (no son assets
+  del paquete). El paquete no añade imágenes, fuentes ni audio.
 
 ## Archivos referenciados
 

@@ -7,6 +7,8 @@
 
    Reglas de la curva:
    - La oleada 1 es fija (`intro`): la de aprendizaje de siempre.
+   - Jefes (días 15 y 20): las oleadas 10, 20, 30... llevan jefe; el id sale de `bossCycle`
+     (10 mano, 20 patas, 30 tormenta, 40 mano...).
    - Cada oleada n >= 2 recibe un presupuesto de amenaza que crece con n y se gasta en demonios
      según su coste; los pesos de sorteo pasan de los acechadores a hostigadores y brutos.
    - Se garantiza un mínimo por tipo (hostigador siempre; bruto desde `bruteFromWave`) y que
@@ -44,7 +46,11 @@
     // Jefes (día 15): la oleada n lleva jefe si n >= bossFromWave y (n - bossFromWave) es
     // múltiplo de bossEvery. Con 10 y 10: oleadas 10, 20, 30... La escena sustituye la tropa
     // de esa oleada por el encuentro del jefe (ver RunScene / bossConfig.js).
+    // Día 20: `bossCycle` reparte los jefes por orden entre las oleadas con jefe: con
+    // ['mano', 'patas', 'tormenta'] -> 10 mano, 20 patas, 30 tormenta, 40 mano, 50 patas, 60
+    // tormenta... (si falta o está vacío se usa `bossId` en todas, como antes).
     bossId: 'mano',
+    bossCycle: ['mano', 'patas', 'tormenta'],
     bossFromWave: 10,
     bossEvery: 10,
     spawnGapMs: { first: 450, last: 280 },
@@ -251,7 +257,11 @@
     // que la partida sin techo no se queda en la monotonía de la saturación del día 14.
     var boss = null;
     if (cfg.bossEvery > 0 && n >= cfg.bossFromWave && ((n - cfg.bossFromWave) % cfg.bossEvery) === 0) {
-      boss = cfg.bossId || 'mano';
+      // Día 20: el jefe de cada oleada-hito sale de `bossCycle` por orden (10 mano, 20 patas,
+      // 30 tormenta, 40 mano...); sin ciclo, el de siempre (`bossId`).
+      var order = (cfg.bossCycle && cfg.bossCycle.length) ? cfg.bossCycle : [cfg.bossId || 'mano'];
+      var k = Math.round((n - cfg.bossFromWave) / cfg.bossEvery);
+      boss = order[((k % order.length) + order.length) % order.length] || cfg.bossId || 'mano';
     }
     return {
       id: 'wave' + n,

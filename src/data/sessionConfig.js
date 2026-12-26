@@ -61,6 +61,8 @@
       // múltiplo de bossEvery -> oleadas 10, 20, 30... (el hito y cada 10 oleadas sin techo).
       // La escena sustituye la tropa normal de esa oleada por el encuentro del jefe.
       bossId: 'mano',
+      // Día 20: reparto de jefes por las oleadas-hito (10 mano, 20 patas, 30 tormenta, 40 mano...).
+      bossCycle: ['mano', 'patas', 'tormenta'],
       bossFromWave: 10,
       bossEvery: 10,
       // Pesos de sorteo de cada tipo al principio y al final de la sesión; se interpolan.

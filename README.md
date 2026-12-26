@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.7.0 (día 19 — arquetipos nuevos y variantes élite)**. Incluye menú,
+Versión: **v1.8.0 (día 20 — jefes adicionales: patas y tormenta)**. Incluye menú,
 **introducción breve**, **partida sin techo** (la oleada 10 es un hito, no el final) con enemigos reales (acechadores, brutos y
 **hostigadores**, que se quedan a media distancia y disparan dardos telegrafiados) que
 **ven, oyen, recuerdan y reaccionan** (día 11): solo te perciben si no hay un obstáculo entre
@@ -23,8 +23,7 @@ sigue generando (misma semilla → mismas oleadas también más allá de la 10).
 **escalan por el nivel de la partida** (el número de oleada): del nivel 1 al 30 suben vida
 (hasta ×4,55), daño (hasta ×2,2), velocidad (hasta ×1,17) y XP (hasta ×3,58); del nivel 31 en
 adelante todo se queda en los valores del nivel 30, sin desbordes. El HUD muestra «Oleada 11 ·
-sin techo» a partir de la 11. **Y ahora hay jefe (día 15):** la oleada 10 (y cada 10 oleadas:
-20, 30…) es el encuentro del **DEMONIO DE LA MANO**, un jefe de **dos fases** (la fase 2 llega al
+sin techo» a partir de la 11. **Y ahora hay jefe (día 15):** la oleada 10 es el encuentro del **DEMONIO DE LA MANO**, un jefe de **dos fases** (la fase 2 llega al
 50 % de su vida: se vuelve rojo, ataca más rápido y más lejos, y llama a acechadores menores).
 Tiene dos ataques avisados de 640-820 ms: el **barrido** amplio (se esquiva o se bloquea; el parry
 lo rechaza) y el **agarre** (¡no se puede bloquear! se esquiva con la esquiva o saliendo del
@@ -62,7 +61,7 @@ modificador en datos: **Niebla densa** (la vista de los demonios ×0,7), **Frene
 (velocidad ×1,15; los avisos siguen igual) o **Viento del este** (empuja 28 px/s hacia la
 derecha). La rotación evita encadenar incompatibles, ningún modificador anula evasión, guardia o
 parry, no teletransporta enemigos ni cambia el número de demonios o la coordinación, y la IA
-sigue sin leer las entradas. **Y ahora enemigos nuevos y élites (día 19):** tres **arquetipos nuevos** por datos, todos con dibujo Canvas propio. El **Emboscador** (40 PV, vel. 60, 9 de daño, aviso de 450 ms, reacción de 90 ms) acecha a ×1,45 hacia tu última posición conocida mientras no te ve y, al verte, avisa en 450 ms y golpea en su dirección fijada (no lee tus entradas). El **Controlador** (44 PV, aviso de 700 ms, orbe a 170 px/s) dispara una **onda violeta** que, si te da de lleno, te **ralentiza** (×0,7 al moverte y en guardia durante 2,2 s): es un efecto temporal legible con **contrajuego** claro: **esquivar** (i-frames), **bloquear** con la guardia o el **parry** (que además lo aturde) evitan el daño y la ralentización; solo se aplica en un golpe limpio o no bloqueable, y el HUD muestra el chip **«RALENTIZADO · Ns»** con un anillo violeta alrededor del personaje. El **Apoyo** (38 PV, no hace daño) elige al aliado más herido a su alcance (≤ 170 px; nunca al jefe ni a otro apoyo), canaliza una **cura avisada de 700 ms** con un haz verde y «+», y cura 14 PV (escala con el nivel); si no hay heridos no pide turno y, si otro demonio está avisando, espera como todos. Los tres entran **solo desde la oleada 11** (emboscador en la 11, controlador en la 12, apoyo en la 13; las oleadas 1-10 no cambian), siempre al menos uno de cada en la parte sin techo y sin pasar de 16 demonios. **Variantes élite:** cada 5 oleadas desde la 5 (nunca en las de jefe; dos por oleada desde la 25) uno de los demonios es **élite**: +40 % de vida, +15 % de daño y ×2 XP, **aura dorada** propia y el sufijo **«· ÉLITE»** en su nombre y en el objetivo del HUD; no cambia la velocidad, no altera avisos ni coordinación y se cuentan las élites derrotadas en el resultado (`stats.eliteKills`). Con ellos son **seis arquetipos con roles distintos** (tres cuerpo a cuerpo, dos a distancia y uno de apoyo) y el reparto del turno entre los de a distancia rota por turno cuando hay un controlador o un apoyo, para que el controlador también ataque. **experiencia y nivel**: cada demonio derrotado da XP (en el nivel
+sigue sin leer las entradas. **Y ahora enemigos nuevos y élites (día 19):** tres **arquetipos nuevos** por datos, todos con dibujo Canvas propio. El **Emboscador** (40 PV, vel. 60, 9 de daño, aviso de 450 ms, reacción de 90 ms) acecha a ×1,45 hacia tu última posición conocida mientras no te ve y, al verte, avisa en 450 ms y golpea en su dirección fijada (no lee tus entradas). El **Controlador** (44 PV, aviso de 700 ms, orbe a 170 px/s) dispara una **onda violeta** que, si te da de lleno, te **ralentiza** (×0,7 al moverte y en guardia durante 2,2 s): es un efecto temporal legible con **contrajuego** claro: **esquivar** (i-frames), **bloquear** con la guardia o el **parry** (que además lo aturde) evitan el daño y la ralentización; solo se aplica en un golpe limpio o no bloqueable, y el HUD muestra el chip **«RALENTIZADO · Ns»** con un anillo violeta alrededor del personaje. El **Apoyo** (38 PV, no hace daño) elige al aliado más herido a su alcance (≤ 170 px; nunca al jefe ni a otro apoyo), canaliza una **cura avisada de 700 ms** con un haz verde y «+», y cura 14 PV (escala con el nivel); si no hay heridos no pide turno y, si otro demonio está avisando, espera como todos. Los tres entran **solo desde la oleada 11** (emboscador en la 11, controlador en la 12, apoyo en la 13; las oleadas 1-10 no cambian), siempre al menos uno de cada en la parte sin techo y sin pasar de 16 demonios. **Variantes élite:** cada 5 oleadas desde la 5 (nunca en las de jefe; dos por oleada desde la 25) uno de los demonios es **élite**: +40 % de vida, +15 % de daño y ×2 XP, **aura dorada** propia y el sufijo **«· ÉLITE»** en su nombre y en el objetivo del HUD; no cambia la velocidad, no altera avisos ni coordinación y se cuentan las élites derrotadas en el resultado (`stats.eliteKills`). Con ellos son **seis arquetipos con roles distintos** (tres cuerpo a cuerpo, dos a distancia y uno de apoyo) y el reparto del turno entre los de a distancia rota por turno cuando hay un controlador o un apoyo, para que el controlador también ataque. **Y ahora jefes adicionales (día 20):** las oleadas-hito reparten tres jefes en ciclo: **10 Demonio de la mano, 20 Demonio de las patas, 30 Demonio de la tormenta, 40 mano, 50 patas, 60 tormenta…** (ciclo en datos: `bossCycle` en `sessionConfig.js` y `WaveDirector.js`; las oleadas que no son de jefe conservan su composición, su vida y su amenaza, y las oleadas 1-9 y la 10 no cambian). Cada jefe tiene identidad y dibujo Canvas propios (forma, paleta, vida, velocidad y XP propias), dos fases al 50 % de su vida (aviso «¡FASE 2!» en pantalla, HUD «… · FASE 2» y ataque en curso cancelado) y avisos de 250-900 ms. El **DEMONIO DE LAS PATAS** (340 PV base, vel. 38, XP 170; nivel 20: 969 PV, 425 XP) es cuerpo a cuerpo y rápido: **pinza cruzada** (dos cajas perpendiculares: se esquiva en diagonal, se bloquea o se hace parry; 20 de daño base, aviso de 720 ms) y **embestida** (no se puede bloquear: el HUD avisa con «¡EMBESTIDA! ESQUIVA O PARRY», el jefe avanza por un carril de 130 px a 470 px/s durante 260 ms; se esquiva con la esquiva, saliendo del carril o con parry, que lo aturde; 28 de daño base, aviso de 780 ms); en la fase 2 acorta avisos, alarga la embestida y pide emboscadores (hasta 2 vivos y 3 en total). El **DEMONIO DE LA TORMENTA** (250 PV base, vel. 24, XP 175; nivel 30: 1138 PV, 627 XP) es a distancia: **orbe de tormenta** (apunta al empezar el aviso y no re-apunta; se esquiva saliendo del carril, se bloquea o se para con parry, que lo aturde; 16 de daño base, aviso de 640 ms) y **onda de choque** (cuadrado centrado en el jefe: se esquiva con la esquiva, saliendo del radio, o se bloquea; 20 de daño base, aviso de 760 ms); en la fase 2 dispara un abanico de 3 orbes y la onda es mayor. Ningún jefe lee entradas ni ocupa plaza de presión, y mantiene la prioridad de turno; el HUD y el resultado sirven para cualquier jefe («Jefe: nombre · derrotado · fase N · daño · tiempo»). **experiencia y nivel**: cada demonio derrotado da XP (en el nivel
 1: acechador 14, bruto 26, hostigador 10; después sube con el nivel), el HUD muestra el
 nivel y la barra de XP, y al subir de nivel la acción se pausa y se elige **una de tres cartas de
 mejora válidas y distintas** (con 1, 2 o 3, con el ratón o tocando la carta). Hay **20 mejoras**
@@ -119,11 +118,29 @@ vista previa de su dibujo, su descripción y sus cifras. Las habilidades se lanz
 
 - **Acechador:** rápido y frágil, persigue y golpea de cerca (12 de daño, aviso de 620 ms).
 - **Bruto:** lento y duro, golpe amplio y más daño (18, aviso de 850 ms).
-- **Jefe Demonio de la mano (oleada 10 y cada 10):** barrido amplio (22 de daño base; se
+- **Jefe Demonio de la mano (oleada 10; después 40, 70…):** barrido amplio (22 de daño base; se
   esquiva o se bloquea) y agarre (30 de daño base; **no se puede bloquear**, se esquiva o se hace
   parry). Su vida, daño, velocidad y XP escalan con el nivel igual que los demonios (nivel 10:
   495 PV, barrido 28, agarre 38, 227 XP). En la fase 2 pide acechadores menores (hasta 2 vivos y
   4 en total) que respetan el turno y el respiro como cualquier demonio.
+- **Jefe Demonio de las patas (oleada 20; después 50, 80…):** rápido y cuerpo a cuerpo
+  (340 PV base, vel. 38, XP 170; nivel 20: 969 PV, 42,2 de velocidad, 425 XP). **Pinza cruzada**
+  (20 de daño base, aviso de 720 ms): dos cajas perpendiculares, una delante y otra cruzada; se
+  esquiva en diagonal (el hueco entre brazos), se bloquea o se hace parry. **Embestida** (28 de
+  daño base, aviso de 780 ms): **no se puede bloquear**; el HUD lo indica («¡EMBESTIDA! ESQUIVA O
+  PARRY»), el jefe avanza por un carril de 130 px a 470 px/s durante 260 ms y el carril se dibuja
+  en naranja; se esquiva con la esquiva, saliendo del carril o con parry (lo aturde). En la fase 2:
+  pinza de 96 px con 560 ms de aviso, embestida de 180 px a 560 px/s con 600 ms, enfriamiento de
+  860 ms y emboscadores (hasta 2 vivos y 3 en total, con el nivel de la oleada).
+- **Jefe Demonio de la tormenta (oleada 30; después 60, 90…):** a distancia (250 PV base, vel.
+  24, XP 175; nivel 30: 1138 PV, 28,1 de velocidad, 627 XP). **Orbe de tormenta** (16 de daño
+  base, aviso de 640 ms): fija la puntería hacia donde estás al empezar el aviso (no cambia
+  aunque te muevas), el aviso dibuja una línea punteada y luego sale un orbe a 180 px/s que dura
+  320 px; se esquiva saliendo del carril, se bloquea o se para con parry (lo aturde y deshace los
+  orbes en vuelo). **Onda de choque** (20 de daño base, aviso de 760 ms, radio 56 px): cuadrado
+  centrado en el jefe; se esquiva con la esquiva, saliendo del radio, o se bloquea; empuja. En la
+  fase 2: abanico de 3 orbes (±20°) a 210 px/s con 520 ms de aviso, onda de 68 px de radio con
+  600 ms y enfriamiento de 900 ms. No pide adds.
 - **Emboscador (día 19):** rápido y frágil (40 PV, vel. 60, 9 de daño, XP 16). Mientras no te ve
   acecha a ×1,45 (unos 87 px/s) hacia tu última posición conocida; al verte reacciona en 90 ms y
   avisa en **450 ms** con un arco en la dirección fijada al empezar el aviso (no cambia aunque te

@@ -1,9 +1,21 @@
-/* Datos del primer jefe (día 15): «Demonio de la mano».
+/* Datos de los jefes: «Demonio de la mano» (día 15), «Demonio de las patas» y «Demonio de la
+   tormenta» (día 20).
    Todos los tiempos van en milisegundos; distancias y velocidades en píxeles de mundo.
    La vida, el daño, la velocidad y la XP base se escalan por el nivel de la partida con
    DS.LevelScaling (las mismas curvas que los demonios); alcances y avisos NO se escalan para
    que el jefe siga siendo legible. Nada de leer entradas: los patrones solo usan posiciones,
-   estados y tiempos. */
+   estados y tiempos.
+
+   Estructura: el objeto raíz ES el jefe «mano» (id, name, attacks, phases, adds, colors) y
+   además lleva un jefe por id en sus propiedades `patas` y `tormenta` (DS.Boss los busca con
+   `configFor(id)`). Cada ataque puede declarar `kind`:
+     - (sin kind) / 'rect': rectángulo cardinal delante del jefe (barrido, agarre, onda).
+     - 'cross': dos rectángulos perpendiculares (la pinza de las patas): se esquiva en diagonal.
+     - 'line': carril largo + embestida del jefe a lo largo de él (no bloqueable).
+     - 'orb': orbes a distancia desde el jefe (el abanico y la velocidad salen de la fase).
+     - 'nova': cuadrado centrado en el jefe (onda de choque alrededor).
+   `hudWarning` es el texto del HUD durante el aviso (si falta: el nombre en mayúsculas; el
+   agarre de la mano conserva su texto de siempre). */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -97,6 +109,186 @@
       grab: '#ffb454',
       grabFill: 'rgba(255, 180, 84, 0.22)',
       palette: ['#ffd27a', '#ff5a3e', '#8e2a5a', '#2a1020']
+    },
+
+    // --- Día 20 · Jefe 2: «Demonio de las patas» (oleada 20 y luego cada 3 jefes) -----------
+    // Arácnido rápido y de cuerpo a cuerpo: pinza en cruz (se esquiva en diagonal, se bloquea
+    // o se para con parry) y embestida por un carril (no bloqueable: se esquiva con la esquiva
+    // o saliendo del carril; el parry la rechaza y lo aturde). En la fase 2 pide emboscadores.
+    patas: {
+      id: 'patas',
+      name: 'Demonio de las patas',
+      shape: 'patas',
+      maxHp: 340,
+      halfW: 22,
+      halfH: 18,
+      speed: 38,
+      xp: 170,
+      attackRange: 74,
+      firstDelayMs: 750,
+      transitionMs: 700,
+      stunCapMs: 1500,
+      stunRecoverMs: 420,
+      deathMs: 600,
+      knockbackScale: 0,
+      hitFlashMs: 110,
+      attacks: {
+        pinza: {
+          id: 'patasPinza',
+          name: 'Pinza cruzada',
+          kind: 'cross',
+          damage: 20,
+          activeMs: 110,
+          recoveryMs: 780,
+          knockback: 240,
+          hitstop: 90,
+          unblockable: false,
+          colors: { line: '#5ff2d0', fill: 'rgba(95, 242, 208, 0.20)' }
+        },
+        embestida: {
+          id: 'patasEmbestida',
+          name: 'Embestida',
+          kind: 'line',
+          damage: 28,
+          activeMs: 260,
+          recoveryMs: 860,
+          knockback: 220,
+          hitstop: 110,
+          unblockable: true,
+          dashSpeed: 470,
+          hudWarning: '¡EMBESTIDA! ESQUIVA O PARRY',
+          colors: { line: '#ff8a3c', fill: 'rgba(255, 138, 60, 0.22)' }
+        }
+      },
+      phases: {
+        secondAtHpPct: 0.5,
+        data: {
+          1: {
+            cooldownMs: 1150,
+            sequence: ['pinza', 'embestida'],
+            pinza: { reach: 84, width: 20, telegraphMs: 720 },
+            embestida: { reach: 130, width: 26, telegraphMs: 780, dashSpeed: 470 }
+          },
+          2: {
+            cooldownMs: 860,
+            sequence: ['pinza', 'embestida', 'pinza'],
+            pinza: { reach: 96, width: 22, telegraphMs: 560 },
+            embestida: { reach: 180, width: 30, telegraphMs: 600, dashSpeed: 560 }
+          }
+        }
+      },
+      adds: {
+        type: 'ambusher',
+        fromPhase: 2,
+        firstDelayMs: 1700,
+        everyMs: 8500,
+        maxAlive: 2,
+        maxTotal: 3
+      },
+      colors: {
+        body: '#1e3a36',
+        body2: '#2f6d63',
+        horn: '#0c1a18',
+        eye: '#9be36a',
+        mark: '#4fd1c5',
+        phase2Body: '#3a1a20',
+        phase2Body2: '#7a2f42',
+        phase2Horn: '#20090f',
+        phase2Eye: '#ff8a3c',
+        sweep: '#5ff2d0',
+        sweepFill: 'rgba(95, 242, 208, 0.20)',
+        grab: '#ff8a3c',
+        grabFill: 'rgba(255, 138, 60, 0.22)',
+        palette: ['#5ff2d0', '#ff8a3c', '#2f6d63', '#0c1a18']
+      }
+    },
+
+    // --- Día 20 · Jefe 3: «Demonio de la tormenta» (oleada 30 y luego cada 3 jefes) ---------
+    // Espíritu a distancia: lanza orbes apuntados (se esquivan saliendo del carril, se bloquean
+    // o se paran con parry, que lo aturde) y, si te acercas, una onda de choque a su alrededor
+    // (bloqueable; se esquiva con la esquiva o saliendo del radio). En la fase 2 dispara un
+    // abanico de tres orbes y la onda es mayor; no pide adds.
+    tormenta: {
+      id: 'tormenta',
+      name: 'Demonio de la tormenta',
+      shape: 'tormenta',
+      maxHp: 250,
+      halfW: 16,
+      halfH: 20,
+      speed: 24,
+      xp: 175,
+      attackRange: 220,
+      firstDelayMs: 800,
+      transitionMs: 750,
+      stunCapMs: 1600,
+      stunRecoverMs: 450,
+      deathMs: 600,
+      knockbackScale: 0,
+      hitFlashMs: 110,
+      attacks: {
+        orbe: {
+          id: 'tormentaOrbe',
+          name: 'Orbe de tormenta',
+          kind: 'orb',
+          damage: 16,
+          activeMs: 80,
+          recoveryMs: 700,
+          knockback: 140,
+          hitstop: 80,
+          unblockable: false,
+          shotSpeed: 190,
+          shotRange: 320,
+          shotRadius: 4,
+          orbs: 1,
+          spreadDeg: 22,
+          colors: { line: '#8fd3ff', fill: 'rgba(143, 211, 255, 0.22)' }
+        },
+        onda: {
+          id: 'tormentaOnda',
+          name: 'Onda de choque',
+          kind: 'nova',
+          damage: 20,
+          activeMs: 110,
+          recoveryMs: 800,
+          knockback: 300,
+          hitstop: 90,
+          unblockable: false,
+          colors: { line: '#c39bff', fill: 'rgba(195, 155, 255, 0.22)' }
+        }
+      },
+      phases: {
+        secondAtHpPct: 0.5,
+        data: {
+          1: {
+            cooldownMs: 1250,
+            sequence: ['orbe', 'onda'],
+            orbe: { telegraphMs: 640, orbs: 1, shotSpeed: 180 },
+            onda: { reach: 56, width: 112, telegraphMs: 760 }
+          },
+          2: {
+            cooldownMs: 900,
+            sequence: ['orbe', 'orbe', 'onda'],
+            orbe: { telegraphMs: 520, orbs: 3, spreadDeg: 20, shotSpeed: 210 },
+            onda: { reach: 68, width: 136, telegraphMs: 600 }
+          }
+        }
+      },
+      colors: {
+        body: '#2a1b4d',
+        body2: '#4f37a8',
+        horn: '#140c28',
+        eye: '#8fd3ff',
+        mark: '#7c5cff',
+        phase2Body: '#4d1b3a',
+        phase2Body2: '#a8327a',
+        phase2Horn: '#281028',
+        phase2Eye: '#ff7ad9',
+        sweep: '#8fd3ff',
+        sweepFill: 'rgba(143, 211, 255, 0.22)',
+        grab: '#c39bff',
+        grabFill: 'rgba(195, 155, 255, 0.22)',
+        palette: ['#8fd3ff', '#c39bff', '#4f37a8', '#140c28']
+      }
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
