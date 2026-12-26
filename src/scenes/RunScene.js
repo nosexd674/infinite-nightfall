@@ -8,7 +8,11 @@
    Día 15: las oleadas que el director marca con `boss` (10, 20, 30...) son encuentros de jefe:
    en lugar de la tropa normal sale el jefe (DS.Boss, datos en bossConfig.js) con su marca; los
    adds de su fase 2 los coloca la escena con `pickSpawnPosition` respetando los topes. La
-   escena solo consume los datos del jefe y registra su daño, tiempo y fases para el resultado. */
+   escena solo consume los datos del jefe y registra su daño, tiempo y fases para el resultado.
+   Día 21: la escena sirve para los dos modos de DS.MODE_CONFIG. «Supervivencia infinita»
+   (por defecto) es la partida sin techo de siempre; «Arcade» son 5 rondas con la misma curva y
+   semilla (mismos demonios en las rondas 1-4) y el Demonio de la mano como jefe final en la
+   ronda 5: al superarla, la partida termina con victoria; si caes antes, con derrota. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -36,7 +40,13 @@
     this.coordinator = deps.coordinator || (DS.Coordinator ? new DS.Coordinator(DS.SESSION_CONFIG.coordination) : null);
     // Director de oleadas (día 13): genera las oleadas de la sesión a partir de la semilla y la
     // curva de datos. La escena no tiene valores mágicos de oleadas: todo sale de `this.waves`.
-    this.director = deps.director || (DS.WaveDirector ? new DS.WaveDirector(DS.SESSION_CONFIG.waveDirector) : null);
+    // Modo de juego (día 21): 'survival' (sin techo, el de siempre) o 'arcade' (5 rondas con
+    // jefe final). Los datos están en DS.MODE_CONFIG (modeConfig.js); un id desconocido cae a
+    // supervivencia, así que sin modo la escena se comporta exactamente como antes.
+    this.modeId = (DS.ModeConfig && DS.ModeConfig.resolve) ? DS.ModeConfig.resolve(deps.mode).id : 'survival';
+    this.mode = DS.ModeConfig ? DS.ModeConfig.resolve(this.modeId) : null;
+    this._directorDeps = deps.director || null;
+    this.director = deps.director || (DS.WaveDirector ? new DS.WaveDirector(this._directorConfig()) : null);
     this.waves = [];
     this.boss = null;        // jefe de la oleada en curso (también está en `this.enemies`)
     this.bossStats = null;   // registro del jefe: daño, tiempo, fases y si se superó
@@ -73,11 +83,41 @@
     return this.arena;
   };
 
+  /** Elige el modo de la próxima partida (día 21): 'survival' (sin techo) o 'arcade'. Un id
+      desconocido cae a supervivencia. Rehace el director del modo si no se inyectó uno. */
+  RunScene.prototype.setMode = function (id) {
+    if (DS.ModeConfig) {
+      this.modeId = DS.ModeConfig.resolve(id).id;
+      this.mode = DS.ModeConfig.resolve(this.modeId);
+    }
+    if (!this._directorDeps && DS.WaveDirector) this.director = new DS.WaveDirector(this._directorConfig());
+    return this.getMode();
+  };
+
+  /** Modo activo (datos completos de DS.MODE_CONFIG) o null. */
+  RunScene.prototype.getMode = function () {
+    return this.mode || null;
+  };
+
+  /** Configuración del director del modo activo (ver DS.ModeConfig.directorConfig). */
+  RunScene.prototype._directorConfig = function () {
+    if (DS.ModeConfig && DS.ModeConfig.directorConfig) return DS.ModeConfig.directorConfig(this.modeId);
+    return DS.SESSION_CONFIG.waveDirector;
+  };
+
+  /** Oleada-hito del modo: 10 en supervivencia; 0 en arcade (no tiene hito del 10). */
+  RunScene.prototype.getMilestoneWave = function () {
+    if (this.mode) return this.mode.milestoneWave || 0;
+    var sc = DS.SESSION_CONFIG;
+    return sc.milestoneWave || sc.wavesCount || 10;
+  };
+
   /** Plan de eventos por oleada (determinista; ver DS.Arena.planEvents). */
   RunScene.prototype._eventPlan = function () {
     var cfg = DS.ARENA_CONFIG && DS.ARENA_CONFIG.events;
     if (!cfg || !DS.Arena) return {};
-    var wd = DS.SESSION_CONFIG.waveDirector || {};
+    // El plan de eventos sigue al director del modo (en arcade, el jefe final es la ronda 5).
+    var wd = (this.director && this.director.cfg) ? this.director.cfg : (DS.SESSION_CONFIG.waveDirector || {});
     var bossFrom = wd.bossFromWave || 0;
     var bossEvery = wd.bossEvery || 10;
     var isBoss = function (n) { return bossFrom > 0 && n >= bossFrom && ((n - bossFrom) % bossEvery) === 0; };
@@ -187,6 +227,10 @@
     var sc = DS.SESSION_CONFIG;
     // Arena (día 18): se resuelve aquí otra vez (setArena pudo cambiar antes de entrar).
     this.arena = DS.Arena ? DS.Arena.resolve(this.arenaId) : this.arena;
+    // Modo (día 21): se resuelve otra vez por si setMode cambió antes de entrar; el director
+    // del modo sustituye al de sesión (supervivencia: la misma configuración de sesión).
+    this.mode = DS.ModeConfig ? DS.ModeConfig.resolve(this.modeId) : null;
+    if (!this._directorDeps && DS.WaveDirector) this.director = new DS.WaveDirector(this._directorConfig());
     var a = this.arena;
     this.time = 0;
     this.debugHitboxes = false;
@@ -386,6 +430,7 @@
       (misma semilla -> mismas oleadas también más allá de la 10); las ya generadas no cambian. */
   RunScene.prototype._ensureWaves = function (count) {
     if (!this.director) return;
+    if (this.mode && this.mode.endless === false) return; // arcade: 5 rondas y fin (día 21)
     if (this.waves.length >= count) return;
     var all = this.director.generate(undefined, count);
     for (var i = this.waves.length; i < all.length; i++) this.waves.push(all[i]);
@@ -524,7 +569,9 @@
     this._syncStats();
     this._syncBossStats(0);
     var sc = DS.SESSION_CONFIG;
-    var milestone = sc.milestoneWave || sc.wavesCount || 10;
+    var mode = this.mode || (DS.ModeConfig ? DS.ModeConfig.resolve('survival') : null);
+    var endless = !mode || mode.endless !== false;
+    var milestone = this.getMilestoneWave();
     var total = this.waves.length;
     var result = {
       outcome: outcome,
@@ -543,11 +590,14 @@
       xpEarned: Math.round(this.progression.totalXp),
       upgrades: this.progression.getPickedSummary(),
       synergies: this.progression.getActiveSynergies().map(function (s) { return { id: s.id, name: s.name, desc: s.desc }; }),
-      // `wavesTotal` es el hito de la sesión (10), no un techo: la partida puede seguir más allá.
-      wavesCleared: outcome === 'victory' ? Math.max(total, milestone) : this.waveIndex,
-      wavesTotal: milestone,
+      // Modo de juego (día 21): { id, name, kind }. En supervivencia `wavesTotal` es el hito
+      // (10), no un techo: la partida puede seguir más allá. En arcade es el total de rondas (5)
+      // y la victoria cierra la partida.
+      mode: mode ? { id: mode.id, name: mode.name, kind: mode.kind } : null,
+      wavesCleared: outcome === 'victory' ? (endless ? Math.max(total, milestone) : total) : this.waveIndex,
+      wavesTotal: endless ? milestone : (mode.waves || total),
       waveReached: this.waveIndex + 1,
-      milestoneReached: !!this.milestoneReached || this.waveIndex >= milestone,
+      milestoneReached: endless ? (!!this.milestoneReached || this.waveIndex >= milestone) : false,
       // Personaje usado en la partida (día 16): { id, name }.
       character: (function (ch) { return ch ? { id: ch.id, name: ch.name } : null; })(this.getCharacter()),
       // Arena usada (día 18): { id, name } y modificadores/eventos que se vieron.
@@ -807,6 +857,13 @@
       return;
     }
 
+    // Arcade (día 21): superada la última ronda (el jefe final), victoria con su pausa breve.
+    if (this.waveState === 'victory') {
+      this.finishTimer -= dtMs;
+      if (this.finishTimer <= 0) this._finish('victory');
+      return;
+    }
+
     if (this.waveState === 'active') {
       var curWave = this.waves[this.waveIndex];
       var allSpawned = this.spawnIndex >= curWave.enemies.length;
@@ -819,11 +876,20 @@
         }
       }
       if (allSpawned && !anyThreat) {
+        var modeCfg = this.mode;
+        var endlessMode = !modeCfg || modeCfg.endless !== false;
+        // Arcade (día 21): la última ronda superada cierra la partida con victoria (pausa breve
+        // y cartel «¡NOCHE SUPERADA!»); no hay descanso ni ronda siguiente.
+        if (!endlessMode && this.waveIndex >= this.waves.length - 1) {
+          this.waveState = 'victory';
+          this.finishTimer = sc.victoryDelayMs || 0;
+          this.banner = { text: '¡NOCHE SUPERADA!', msLeft: this.finishTimer, lifeMs: this.finishTimer };
+        } else {
         // Partida sin techo (día 14): ninguna oleada cierra la partida. Cada oleada despejada
         // da su descanso y su curación (los pone el director) y el director sigue con la
         // siguiente. La oleada-hito (10) se anuncia como hito y la partida continúa.
-        var milestoneWave = sc.milestoneWave || sc.wavesCount || 10;
-        var isMilestone = !!curWave && curWave.number === milestoneWave;
+        var milestoneWave = this.getMilestoneWave();
+        var isMilestone = milestoneWave > 0 && !!curWave && curWave.number === milestoneWave;
         if (isMilestone) this.milestoneReached = true;
         var breakMs = (curWave && curWave.breakMs !== undefined) ? curWave.breakMs : (sc.waveBreakMs || 0);
         var baseHeal = (curWave && curWave.clearHeal !== undefined) ? curWave.clearHeal : (sc.waveClearHeal || 0);
@@ -836,6 +902,7 @@
         var healBonus = (mods && mods.waveHeal !== undefined) ? Math.max(0, mods.waveHeal - (sc.waveClearHeal || 0)) : 0;
         this.combat.heal(baseHeal + healBonus);
         this.banner = { text: isMilestone ? '¡HITO! LA NOCHE SIGUE' : '¡OLEADA DESPEJADA!', msLeft: breakMs, lifeMs: breakMs };
+        }
       }
     } else if (this.waveState === 'break') {
       this.breakTimer -= dtMs;
@@ -871,14 +938,20 @@
     return best;
   };
 
-  /** Texto de oleada para el HUD. */
+  /** Texto de oleada/ronda para el HUD. Supervivencia: «Oleada n/10» y «Oleada 11 · sin
+      techo»; arcade (día 21): «Ronda n/5». */
   RunScene.prototype.getWaveLabel = function () {
-    var sc = DS.SESSION_CONFIG;
-    var milestone = sc.milestoneWave || sc.wavesCount || 10;
+    var mode = this.mode;
     var n = this.waveIndex + 1;
-    // Hasta el hito: «Oleada n/10». Más allá no hay techo: «Oleada 11 · sin techo».
-    var label = n <= milestone ? 'Oleada ' + n + '/' + milestone : 'Oleada ' + n + ' · sin techo';
-    if (this.waveState === 'break') return label + ' · despejada';
+    var label;
+    if (mode && mode.endless === false) {
+      label = (mode.labelUnit || 'Ronda') + ' ' + n + '/' + (mode.waves || this.waves.length);
+    } else {
+      var milestone = this.getMilestoneWave();
+      // Hasta el hito: «Oleada n/10». Más allá no hay techo: «Oleada 11 · sin techo».
+      label = n <= milestone ? 'Oleada ' + n + '/' + milestone : 'Oleada ' + n + ' · sin techo';
+    }
+    if (this.waveState === 'break' || this.waveState === 'victory') return label + ' · despejada';
     var wave = this.waves[this.waveIndex];
     if (wave && wave.boss && DS.Boss) label += ' · JEFE';
     return label;

@@ -3,7 +3,28 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.8.0 (día 20 — jefes adicionales: patas y tormenta)**. Incluye menú,
+Versión: **v1.9.0 (día 21 — modos P0: Arcade y Supervivencia infinita con récord, resumen y reinicio)**.
+
+**Novedades de la v1.9.0 (día 21):** el menú tiene un **selector de modo** con dos opciones y
+datos separados (`src/data/modeConfig.js` → `DS.MODE_CONFIG`, lógica en `src/systems/ModeRecords.js`):
+**Supervivencia infinita** (el modo de siempre, sin techo: hito en la oleada 10 y la partida sigue
+con oleadas 11, 12… y los jefes del ciclo) y **Arcade** (una noche corta con final: 5 rondas con
+la misma semilla y la curva comprimida —las rondas 1-3 traen los mismos demonios que las oleadas
+1-3 de la supervivencia— y el **Demonio de la mano** como **jefe final** en la ronda 5; al superar
+la ronda 5 sale «¡NOCHE SUPERADA!» y el resultado; si caes antes, el resultado de derrota). El HUD
+muestra «Ronda n/5» en Arcade y «Oleada n/10» / «Oleada n · sin techo» en Supervivencia. El
+**resultado** añade la línea **«Modo: … · Récord de la sesión: …»** (con «¡NUEVO RÉCORD!» si la
+partida supera la marca) y mantiene tiempo, golpes, daño, parrys, combo, demonios, nivel, XP,
+mejoras, sinergias, personaje, arena y jefe. **Récords de la sesión** (en memoria; se pierden al
+recargar la página, porque la persistencia es del día 22): en Supervivencia manda la oleada más
+alta alcanzada (empate: más XP y luego menos tiempo); en Arcade manda ganar, luego la ronda
+alcanzada, luego menos tiempo y luego más XP. **Reinicio inmediato sin recargar la página**: botón
+«Reiniciar partida» en la **pausa** y «Jugar de nuevo»/«Reintentar» en el **resultado** (partida
+nueva con el mismo modo, personaje y arena; el récord se conserva). Todo lo anterior (personajes,
+habilidades, arenas, eventos, arquetipos nuevos, élites, jefes del ciclo, cartas y entrenamiento)
+sigue igual; las pruebas nuevas están en `tests/modes.test.js` (320 pruebas en total).
+
+Incluye menú,
 **introducción breve**, **partida sin techo** (la oleada 10 es un hito, no el final) con enemigos reales (acechadores, brutos y
 **hostigadores**, que se quedan a media distancia y disparan dardos telegrafiados) que
 **ven, oyen, recuerdan y reaccionan** (día 11): solo te perciben si no hay un obstáculo entre
@@ -76,8 +97,8 @@ colisión, cámara, pausa, FPS y controles táctiles; **ataque ligero encadenado
 **ataque pesado**, **esquiva con invulnerabilidad**, **guardia con resistencia**, **parry**
 (aturde al enemigo) y **contador de combo**. Efectos provisionales: estela de la katana, onda de
 agua en el tercer golpe ligero, estallido de fuego en el pesado, partículas y pausa breve al
-derrotar a un demonio. El **menú** permite elegir personaje (Tanjiro, Zenitsu o Inosuke) con una
-vista previa de su dibujo, su descripción y sus cifras. Las habilidades se lanzan con **U** (H1), **I** (H2) y **O** (ULT) o con los botones táctiles H1, H2
+derrotar a un demonio. El **menú** permite elegir modo (Supervivencia infinita o Arcade), personaje (Tanjiro, Zenitsu o Inosuke) con una
+vista previa de su dibujo, su descripción y sus cifras, y arena (Patio de la Casa Mariposa o Templo de la Niebla). Las habilidades se lanzan con **U** (H1), **I** (H2) y **O** (ULT) o con los botones táctiles H1, H2
   y ULT; cada una tiene su enfriamiento visible en el HUD.
 
 ## Cómo se juega

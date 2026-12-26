@@ -45,6 +45,9 @@
     var selectedCharacter = (DS.CHARACTER_CONFIG && DS.CHARACTER_CONFIG.defaultId) || 'tanjiro';
     // Arena elegida en el menú (día 18): se recuerda en memoria; el entrenamiento usa el patio.
     var selectedArena = (DS.Arena && DS.Arena.defaultId) ? DS.Arena.defaultId() : 'patio';
+    // Modo de juego elegido en el menú (día 21): se recuerda en memoria; la partida, el reintento
+    // y el reinicio desde la pausa lo usan. Supervivencia infinita es el de por defecto.
+    var selectedMode = (DS.ModeConfig && DS.ModeConfig.defaultId) ? DS.ModeConfig.defaultId() : 'survival';
 
     var scenes = new DS.SceneManager();
     var menuScene = new DS.MenuScene();
@@ -80,13 +83,15 @@
         input.clear();
         // El personaje elegido en el menú (SessionFlow lo recuerda) se pasa a la escena.
         if (flow.character) selectedCharacter = flow.character;
+        if (flow.gameMode) selectedMode = flow.gameMode;
+        runScene.setMode(selectedMode);
         runScene.setCharacter(selectedCharacter);
         runScene.setArena(selectedArena);
         // Si venimos del resultado (reintentar), la escena 'run' ya está activa: se reinicia a mano.
         if (scenes.currentName === 'run') runScene.enter();
         else scenes.change('run');
         DS.Screens.showArena();
-        DS.Screens.setSceneLabel('Partida');
+        DS.Screens.setSceneLabel(DS.ModeConfig ? DS.ModeConfig.resolve(selectedMode).name : 'Partida');
         syncOverlays();
       },
       onResult: function (result) {
@@ -140,6 +145,16 @@
       if (app.paused && scene) scene.cancelActions(); // sin ataques a medias al pausar o perder foco
       input.clear(); // suelta teclas, joystick y botones táctiles
       syncOverlays();
+    }
+
+    // Reinicio inmediato desde la pausa (día 21): partida nueva con el mismo modo, personaje
+    // y arena, sin recargar la página ni pasar por el resultado.
+    function restartRun() {
+      if (flow.mode !== 'run') return false;
+      app.paused = false;
+      loop.setPaused(false);
+      input.clear();
+      return flow.restart();
     }
 
     // Entrenamiento: la arena de siempre con el maniquí (que no puede matar).
@@ -277,6 +292,13 @@
       onIntroBack: function () { flow.backToMenu(); },
       onRetry: function () { flow.retry(); },
       onResultMenu: function () { flow.backToMenu(); },
+      onRestartPause: function () { restartRun(); },
+      onSelectMode: function (id) {
+        if (!DS.ModeConfig || !DS.ModeConfig.has(id)) return;
+        selectedMode = id;
+        flow.setGameMode(id);
+        DS.Screens.setMode(DS.ModeConfig.get(id));
+      },
       onSelectCharacter: function (id) {
         if (!DS.Characters || !DS.Characters.has(id)) return;
         selectedCharacter = id;
@@ -305,8 +327,10 @@
     });
 
     flow.setCharacter(selectedCharacter);
+    flow.setGameMode(selectedMode);
     if (DS.Characters && DS.Screens.setCharacter) DS.Screens.setCharacter(DS.Characters.get(selectedCharacter));
     if (DS.Arena && DS.Screens.setArena) DS.Screens.setArena(DS.Arena.get(selectedArena));
+    if (DS.ModeConfig && DS.Screens.setMode) DS.Screens.setMode(DS.ModeConfig.resolve(selectedMode));
 
     function onResize() {
       viewport.resize();
@@ -337,7 +361,8 @@
       flow: flow,
       goArena: goArena,
       goMenu: goMenu,
-      setPaused: setPaused
+      setPaused: setPaused,
+      restart: restartRun
     };
   }
 

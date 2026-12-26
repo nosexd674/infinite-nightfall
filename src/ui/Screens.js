@@ -56,6 +56,10 @@
         characterSelect: doc.getElementById('character-select'),
         arenaSelect: doc.getElementById('arena-select'),
         arenaDesc: doc.getElementById('arena-desc'),
+        modeSelect: doc.getElementById('mode-select'),
+        modeDesc: doc.getElementById('mode-desc'),
+        resultMode: doc.getElementById('result-mode'),
+        btnPauseRestart: doc.getElementById('btn-pause-restart'),
         hudEvent: doc.getElementById('hud-event'),
         hudStatus: doc.getElementById('hud-status'),
         characterPreview: doc.getElementById('character-preview'),
@@ -101,6 +105,7 @@
       on(els.btnPause, handlers.onPause);
       on(els.btnResume, handlers.onResume);
       on(els.btnQuit, handlers.onQuit);
+      on(els.btnPauseRestart, handlers.onRestartPause);
       on(els.btnIntroStart, handlers.onIntroStart);
       on(els.btnIntroBack, handlers.onIntroBack);
       on(els.btnRetry, handlers.onRetry);
@@ -124,6 +129,16 @@
           if (!t || t === els.arenaSelect) return;
           event.preventDefault();
           if (typeof handlers.onSelectArena === 'function') handlers.onSelectArena(t.getAttribute('data-arena'));
+        });
+      }
+      // Selector de modo de juego (día 21): un botón por modo, con delegación de clic.
+      if (els.modeSelect) {
+        els.modeSelect.addEventListener('click', function (event) {
+          var t = event.target;
+          while (t && t !== els.modeSelect && !(t.getAttribute && t.getAttribute('data-mode'))) t = t.parentNode;
+          if (!t || t === els.modeSelect) return;
+          event.preventDefault();
+          if (typeof handlers.onSelectMode === 'function') handlers.onSelectMode(t.getAttribute('data-mode'));
         });
       }
       // Cartas de mejora: un listener delegado; cada carta es un <button data-card="i">.
@@ -174,7 +189,39 @@
         }
         this.setArena(DS.Arena.get(DS.Arena.defaultId()));
       }
+      // Botones de modo de juego a partir de los datos (DS.MODE_CONFIG → DS.ModeConfig, día 21).
+      if (els.modeSelect && DS.ModeConfig && DS.ModeConfig.list) {
+        while (els.modeSelect.firstChild) els.modeSelect.removeChild(els.modeSelect.firstChild);
+        var modes = DS.ModeConfig.list();
+        for (var mi = 0; mi < modes.length; mi++) {
+          var md = modes[mi];
+          var mbtn = doc.createElement('button');
+          mbtn.type = 'button';
+          mbtn.className = 'mode-btn';
+          mbtn.setAttribute('data-mode', md.id);
+          mbtn.setAttribute('role', 'radio');
+          mbtn.setAttribute('aria-label', md.name + ': ' + md.desc);
+          mbtn.textContent = md.short || md.name;
+          els.modeSelect.appendChild(mbtn);
+        }
+        this.setMode(DS.ModeConfig.resolve(DS.ModeConfig.defaultId()));
+      }
       return this;
+    },
+
+    /** Muestra el modo elegido en el menú (día 21): botón activo y descripción. */
+    setMode: function (mode) {
+      if (!this.els || !mode) return;
+      var els = this.els;
+      if (els.modeSelect) {
+        var btns = els.modeSelect.querySelectorAll ? els.modeSelect.querySelectorAll('button[data-mode]') : [];
+        for (var i = 0; i < btns.length; i++) {
+          var on = btns[i].getAttribute('data-mode') === mode.id;
+          btns[i].classList.toggle('is-selected', on);
+          btns[i].setAttribute('aria-checked', String(on));
+        }
+      }
+      if (els.modeDesc) els.modeDesc.textContent = 'Modo: ' + mode.name + ' · ' + (mode.desc || '');
     },
 
     /** Muestra la arena elegida en el menú (día 18): botón activo y descripción. */
@@ -303,16 +350,37 @@
       var st = r.stats || {};
       var victory = r.outcome === 'victory';
       if (!els.result) return;
+      // Modo de juego (día 21): si el resultado no trae modo (resultados antiguos o de prueba),
+      // se muestra como partida de supervivencia.
+      var mode = r.mode || (DS.ModeConfig ? DS.ModeConfig.resolve('survival') : null) || { id: 'survival', name: 'Supervivencia infinita', kind: 'endless', labelUnit: 'Oleada', waves: 10 };
+      var arcade = mode.kind === 'arcade';
+      var modeFull = (DS.ModeConfig && mode.id) ? (DS.ModeConfig.get(mode.id) || mode) : mode;
+      var unit = (modeFull.labelUnit || 'Oleada').toLowerCase();
       if (els.resultTitle) els.resultTitle.textContent = victory ? '¡NOCHE SUPERADA!' : 'HAS CAÍDO';
       if (els.resultSub) {
-        // La partida sin techo (día 14) solo acaba en derrota; `wavesTotal` es el hito (10).
+        // Supervivencia (día 14): solo acaba en derrota; `wavesTotal` es el hito (10).
+        // Arcade (día 21): 5 rondas con jefe final; al superar la última, victoria.
         var reached = r.waveReached || 1;
-        var milestone = r.wavesTotal || 10;
-        els.resultSub.textContent = victory
-          ? 'Las diez oleadas han caído. El pueblo aguanta hasta el amanecer.'
-          : (reached > milestone
-            ? 'Los demonios te superaron en la oleada ' + reached + '. Superaste el hito de ' + milestone + ' oleadas.'
-            : 'Los demonios te superaron en la oleada ' + reached + ' de ' + milestone + '.');
+        var milestone = r.wavesTotal || (arcade ? (mode.waves || 5) : 10);
+        if (arcade) {
+          els.resultSub.textContent = victory
+            ? 'Modo Arcade completado: las ' + milestone + ' rondas y el jefe final han caído.'
+            : 'Los demonios te superaron en la ' + unit + ' ' + reached + ' de ' + milestone + '.';
+        } else {
+          els.resultSub.textContent = victory
+            ? 'Las diez oleadas han caído. El pueblo aguanta hasta el amanecer.'
+            : (reached > milestone
+              ? 'Los demonios te superaron en la oleada ' + reached + '. Superaste el hito de ' + milestone + ' oleadas.'
+              : 'Los demonios te superaron en la oleada ' + reached + ' de ' + milestone + '.');
+        }
+      }
+      // Modo y récord de la sesión (día 21): «Modo: … · Récord de la sesión: … · ¡NUEVO RÉCORD!».
+      if (els.resultMode) {
+        var recTxt = '';
+        if (r.record && DS.ModeRecords) {
+          recTxt = ' · Récord de la sesión: ' + DS.ModeRecords.summary(mode.id, r.record) + (r.newRecord ? ' · ¡NUEVO RÉCORD!' : '');
+        }
+        els.resultMode.textContent = 'Modo: ' + mode.name + recTxt;
       }
       var totalMs = Math.max(0, st.timeMs || 0);
       var mins = Math.floor(totalMs / 60000);

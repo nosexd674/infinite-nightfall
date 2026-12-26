@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-26 (v1.8.0, día 20)
+Actualizado: 2026-12-26 (v1.9.0, día 21)
 
 ## Assets
 
@@ -36,6 +36,16 @@ referencia a ningún fotograma del anime.
 
 ## Notas por versión
 
+- **v1.9.0 (día 21):** sin arte ni audio nuevos. El selector de modo del menú
+  (`#mode-select`, botones `.mode-btn`), la descripción del modo (`#mode-desc`), la línea de modo
+  y récord del resultado (`#result-mode`) y el botón «Reiniciar partida» de la pausa
+  (`#btn-pause-restart`) son HTML + CSS del propio proyecto (`index.html`, `styles/main.css`), sin
+  imágenes ni fuentes externas. Los textos nuevos («Ronda n/5», «Modo: …», «Récord de la sesión: …»,
+  «¡NUEVO RÉCORD!», «¡NOCHE SUPERADA!» del final de Arcade) son cadenas del código
+  (`src/data/modeConfig.js`, `src/systems/ModeRecords.js`, `src/scenes/RunScene.js`,
+  `src/ui/Screens.js`). La captura `docs/capturas/dia21-arcade-resultado.png` es una pantalla del
+  propio juego en Chrome (no es un asset del paquete). El paquete no añade imágenes, fuentes ni
+  audio.
 - **v1.4.0 (día 16):** sin arte ni audio nuevos: los personajes (Tanjiro, Zenitsu e Inosuke) se
   dibujan con primitivas de Canvas en `Player.draw` (haori verde; haori amarillo con triángulos;
   torso desnudo, máscara de jabalí y dos espadas) y la vista previa del menú usa el mismo dibujo

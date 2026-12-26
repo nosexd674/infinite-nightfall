@@ -20,6 +20,8 @@
             <p class="kicker">Fan game no comercial</p>
             <h1 class="title">DEMON SLAYER<span>Infinite Nightfall</span></h1>
             <p class="tagline">Una noche interminable. Un filo. Sin rendirse.</p>
+            <div class="mode-select" id="mode-select" role="radiogroup" aria-label="Elige modo de juego"></div>
+            <p id="mode-desc" class="mode-desc">Modo: Supervivencia infinita · Sin techo: aguanta todo lo que puedas.</p>
             <div class="character-select" id="character-select" role="radiogroup" aria-label="Elige personaje"></div>
             <div class="character-info" id="character-info">
               <canvas id="character-preview" class="character-preview" width="40" height="40" aria-hidden="true"></canvas>
@@ -52,7 +54,7 @@
                   <tr><td>Hitboxes de depuración</td><td>H / F1</td></tr>
                 </tbody>
               </table>
-              <p class="note">Mover: WASD/flechas o joystick táctil. Ataque ligero: J, clic izquierdo o botón A (cadena de 3 golpes). Ataque pesado: K o botón PES. Esquiva: Espacio o botón ESQ (invulnerable al inicio). Guardia: mantener L, Shift o botón GRD; pulsa justo antes del golpe para hacer parry y aturdir al enemigo. Los demonios avisan antes de golpear. En la partida puedes morir; en el entrenamiento el maniquí no te mata. Pausa: Esc, P o el botón II. Depuración de hitboxes: H o F1. Habilidades: U (H1), I (H2) y O (ULT) o los botones H1, H2 y ULT; cada una tiene su enfriamiento (se ve en el HUD) y el nombre del personaje al lanzarla. Elige personaje en el menú: Tanjiro (Corte de Agua, Danza del Dios del Fuego, Sol de mediodía), Zenitsu (Primera Forma, Contraataque instantáneo tras esquivar o parry, Trueno y furia) o Inosuke (Carga bestial, Desgarro doble, Frenesí de colmillos). En las oleadas-hito aparece un jefe, en ciclo: 10 Demonio de la mano (su barrido se esquiva o se bloquea; su agarre no se puede bloquear: esquiva o parry), 20 Demonio de las patas (pinza en cruz que se esquiva en diagonal, se bloquea o se hace parry; embestida por un carril que no se puede bloquear: esquiva o sal del carril), 30 Demonio de la tormenta (orbes apuntados que se esquivan saliendo del carril, se bloquean o se paran con parry; onda de choque a su alrededor que se esquiva o se bloquea) y luego 40 mano, 50 patas, 60 tormenta… Todos tienen dos fases: la fase 2 llega al 50 % de su vida. Elige también la arena en el menú: el Patio de la Casa Mariposa o el Templo de la Niebla (cuatro columnas que cortan el paso y la visión). Cada 2 oleadas (desde la 2, salvo las de jefe) hay un evento temporal avisado en el HUD: niebla (la vista de los demonios se recorta), frenesí (se mueven más rápido, con los mismos avisos) o viento del este (empuja hacia la derecha). Más allá de la oleada 10 entran tres arquetipos nuevos: el emboscador (rápido, acecha y avisa en 450 ms), el controlador (onda violeta que ralentiza: esquívala, bloquéala o haz parry) y el demonio de apoyo (cura a otros demonios con un haz verde avisado); cada 5 oleadas (5, 15, 25…) aparece una variante élite con aura dorada, más vida, daño y XP, marcada en el objetivo con «· ÉLITE».</p>
+              <p class="note">Mover: WASD/flechas o joystick táctil. Ataque ligero: J, clic izquierdo o botón A (cadena de 3 golpes). Ataque pesado: K o botón PES. Esquiva: Espacio o botón ESQ (invulnerable al inicio). Guardia: mantener L, Shift o botón GRD; pulsa justo antes del golpe para hacer parry y aturdir al enemigo. Los demonios avisan antes de golpear. En la partida puedes morir; en el entrenamiento el maniquí no te mata. Pausa: Esc, P o el botón II. Depuración de hitboxes: H o F1. Habilidades: U (H1), I (H2) y O (ULT) o los botones H1, H2 y ULT; cada una tiene su enfriamiento (se ve en el HUD) y el nombre del personaje al lanzarla. Elige personaje en el menú: Tanjiro (Corte de Agua, Danza del Dios del Fuego, Sol de mediodía), Zenitsu (Primera Forma, Contraataque instantáneo tras esquivar o parry, Trueno y furia) o Inosuke (Carga bestial, Desgarro doble, Frenesí de colmillos). En las oleadas-hito aparece un jefe, en ciclo: 10 Demonio de la mano (su barrido se esquiva o se bloquea; su agarre no se puede bloquear: esquiva o parry), 20 Demonio de las patas (pinza en cruz que se esquiva en diagonal, se bloquea o se hace parry; embestida por un carril que no se puede bloquear: esquiva o sal del carril), 30 Demonio de la tormenta (orbes apuntados que se esquivan saliendo del carril, se bloquean o se paran con parry; onda de choque a su alrededor que se esquiva o se bloquea) y luego 40 mano, 50 patas, 60 tormenta… Todos tienen dos fases: la fase 2 llega al 50 % de su vida. Elige también la arena en el menú: el Patio de la Casa Mariposa o el Templo de la Niebla (cuatro columnas que cortan el paso y la visión). Cada 2 oleadas (desde la 2, salvo las de jefe) hay un evento temporal avisado en el HUD: niebla (la vista de los demonios se recorta), frenesí (se mueven más rápido, con los mismos avisos) o viento del este (empuja hacia la derecha). Más allá de la oleada 10 entran tres arquetipos nuevos: el emboscador (rápido, acecha y avisa en 450 ms), el controlador (onda violeta que ralentiza: esquívala, bloquéala o haz parry) y el demonio de apoyo (cura a otros demonios con un haz verde avisado); cada 5 oleadas (5, 15, 25…) aparece una variante élite con aura dorada, más vida, daño y XP, marcada en el objetivo con «· ÉLITE». Modos (día 21): Supervivencia infinita (la partida sin techo de siempre, con hito en la oleada 10) o Arcade (5 rondas con la misma curva y el Demonio de la mano como jefe final; al superar la ronda 5 ganas y la partida termina). El resultado muestra modo, récord de la sesión, tiempo, oleada o ronda, jefe, personaje y arena; el récord es de la sesión (se pierde al recargar; la persistencia llega en el día 22). Botón «Reiniciar partida» en la pausa y «Reintentar»/«Jugar de nuevo» en el resultado: partida nueva al instante sin recargar la página.</p>
             </div>
             <p class="version" id="version-label">v0.1.0</p>
           </div>
@@ -67,7 +69,8 @@
               <li>Oleadas sin techo: acechadores rápidos, brutos resistentes y hostigadores a distancia.</li>
               <li>En la oleada 10 espera el DEMONIO DE LA MANO: barrido (esquiva o bloquea) y agarre (esquiva o parry: no se bloquea).</li>
               <li>Esquiva, bloquea o haz parry cuando veas el aviso rojo. Tus habilidades (U, I, O o los botones H1, H2, ULT) tienen enfriamiento.</li>
-              <li>Si caes, puedes reintentar al instante.</li>
+              <li>Modos: Supervivencia infinita (sin techo, con récord de la sesión) o Arcade (5 rondas con el Demonio de la mano como jefe final).</li>
+              <li>Si caes o ganas, puedes reintentar o reiniciar al instante desde el resultado o desde la pausa (botón «Reiniciar partida»).</li>
             </ul>
             <div class="menu-actions">
               <button id="btn-intro-start" class="btn btn-primary" type="button">Comenzar</button>
@@ -82,6 +85,7 @@
             <p class="kicker">Resultado de la sesión</p>
             <h2 id="result-title" class="panel-title">¡NOCHE SUPERADA!</h2>
             <p id="result-sub" class="result-sub">Las tres oleadas han caído.</p>
+            <p id="result-mode" class="result-upgrades result-mode">Modo: Supervivencia infinita</p>
             <dl class="result-grid">
               <div><dt>Tiempo</dt><dd id="result-time">00:00</dd></div>
               <div><dt>Golpes</dt><dd id="result-hits">0</dd></div>
@@ -159,6 +163,7 @@
             <p class="note">La acción está detenida.</p>
             <div class="menu-actions">
               <button id="btn-resume" class="btn btn-primary" type="button">Continuar</button>
+              <button id="btn-pause-restart" class="btn" type="button">Reiniciar partida</button>
               <button id="btn-quit" class="btn" type="button">Volver al menú</button>
             </div>
           </div>
@@ -177,6 +182,7 @@
   <script src="src/systems/LevelScaling.js"></script>
   <script src="src/systems/WaveDirector.js"></script>
   <script src="src/data/sessionConfig.js"></script>
+  <script src="src/data/modeConfig.js"></script>
   <script src="src/data/arenaConfig.js"></script>
   <script src="src/data/progressionConfig.js"></script>
   <script src="src/core/Viewport.js"></script>
@@ -196,6 +202,7 @@
   <script src="src/systems/Effects.js"></script>
   <script src="src/systems/Progression.js"></script>
   <script src="src/systems/Characters.js"></script>
+  <script src="src/systems/ModeRecords.js"></script>
   <script src="src/systems/SessionFlow.js"></script>
   <script src="src/scenes/MenuScene.js"></script>
   <script src="src/scenes/ArenaScene.js"></script>

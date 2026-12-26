@@ -815,3 +815,41 @@ body.touch-on .touch-ui { display: block; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Modos de juego (día 21): selector de modo en el menú, línea de modo y récord en el resultado */
+.mode-select {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 2px;
+  justify-content: center;
+}
+
+.mode-btn {
+  flex: 1 1 0;
+  min-height: 28px;
+  padding: 3px 6px;
+  font: inherit;
+  font-size: 9px;
+  color: var(--text-dim);
+  background: rgba(11, 10, 18, 0.72);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.mode-btn.is-selected {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: rgba(255, 215, 90, 0.12);
+}
+
+.mode-btn:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
+
+.mode-desc {
+  margin: 0 0 4px;
+  font-size: 9px;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+.result-mode { color: var(--gold); }
