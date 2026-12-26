@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-26 (v1.9.0, día 21)
+Actualizado: 2026-12-26 (v1.10.0, día 22)
 
 ## Assets
 
@@ -36,6 +36,14 @@ referencia a ningún fotograma del anime.
 
 ## Notas por versión
 
+- **v1.10.0 (día 22):** sin arte ni audio nuevos. La línea de récords del menú
+  (`#menu-records`, `.menu-records`) y el aviso de guardado (`#save-note`, `.save-note`) son
+  HTML + CSS del propio proyecto (`index.html`, `styles/main.css`), sin imágenes ni fuentes
+  externas. Los textos de aviso («Guardado actualizado a la versión 1.», «El guardado estaba
+  dañado…», etc.) están en `src/data/saveConfig.js` (`DS.SAVE_CONFIG.notices`). El guardado usa
+  `localStorage` del navegador (datos del jugador, no assets). La captura
+  `docs/capturas/dia22-menu-records-guardados.png` es una pantalla del propio juego en Chrome (no
+  es un asset del paquete). El paquete no añade imágenes, fuentes ni audio.
 - **v1.9.0 (día 21):** sin arte ni audio nuevos. El selector de modo del menú
   (`#mode-select`, botones `.mode-btn`), la descripción del modo (`#mode-desc`), la línea de modo
   y récord del resultado (`#result-mode`) y el botón «Reiniciar partida» de la pausa

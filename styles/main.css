@@ -853,3 +853,18 @@ body.touch-on .touch-ui { display: block; }
 }
 
 .result-mode { color: var(--gold); }
+
+/* Guardado local (día 22): récords en el menú y aviso discreto */
+.menu-records {
+  margin: 0 0 3px;
+  font-size: 9px;
+  text-align: center;
+  color: #a8e0d0;
+}
+
+.save-note {
+  margin: 0 0 3px;
+  font-size: 9px;
+  text-align: center;
+  color: var(--gold);
+}

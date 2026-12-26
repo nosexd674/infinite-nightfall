@@ -1,7 +1,9 @@
 /* Récords de modo (día 21): lógica pura, sin DOM, sin reloj y sin almacenamiento.
-   El almacén es un objeto en memoria `{ [modeId]: entrada }`; la sesión lo guarda en
-   SessionFlow.records. La persistencia entre sesiones llega el día 22 (guardado local); hasta
-   entonces el récord es de la sesión (se pierde al recargar la página).
+   El almacén es un objeto `{ [modeId]: entrada }`; la sesión lo guarda en SessionFlow.records y,
+   desde el día 22, lo persiste en el almacén del navegador a través de DS.Save (Save.js).
+   Día 22: `checkEntry(modeId, entrada)` valida y sanea una entrada leída del guardado y
+   `cleanStore(raw)` deja solo las entradas válidas (descarta las inválidas o viejas incompletas:
+   nunca se comparan con una partida nueva ni pueden superarla).
 
    Entrada (lo que se guarda de la mejor partida de un modo):
      { mode, outcome, completed, waveReached, wavesTotal, timeMs, xpEarned, level, kills,
@@ -132,12 +134,104 @@
     return unit + ' ' + record.waveReached + ' · ' + record.xpEarned + ' XP · ' + time;
   }
 
+  function knownCharacter(id) {
+    if (typeof id !== 'string' || !id) return null;
+    if (DS.Characters && DS.Characters.has && DS.Characters.has(id)) {
+      var c = DS.Characters.get(id);
+      return { id: id, name: (c && c.name) || id };
+    }
+    if (DS.CHARACTER_CONFIG && DS.CHARACTER_CONFIG.order && DS.CHARACTER_CONFIG.order.indexOf(id) !== -1) return { id: id, name: id };
+    return null;
+  }
+
+  function knownArena(id) {
+    if (typeof id !== 'string' || !id) return null;
+    if (DS.Arena && DS.Arena.has && DS.Arena.has(id)) {
+      var a = DS.Arena.get(id);
+      return { id: id, name: (a && a.name) || id };
+    }
+    if (DS.ARENA_CONFIG && DS.ARENA_CONFIG.order && DS.ARENA_CONFIG.order.indexOf(id) !== -1) return { id: id, name: id };
+    return null;
+  }
+
+  /** Valida y sanea una entrada leída del guardado (día 22). Devuelve la entrada limpia o null
+      si es inválida (no es un objeto, modo desconocido o que no coincide, outcome imposible,
+      números que no son números finitos, ronda fuera de rango, campos obligatorios ausentes).
+      Una entrada inválida NUNCA se compara con una partida nueva: se descarta. */
+  function checkEntry(modeId, entry) {
+    if (!DS.ModeConfig || !DS.ModeConfig.has(modeId)) return null;
+    var mode = DS.ModeConfig.get(modeId);
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+    if (entry.mode !== undefined && entry.mode !== modeId) return null;
+    var outcome = entry.outcome;
+    if (outcome !== 'victory' && outcome !== 'defeat') return null;
+    if (entry.completed !== undefined && (typeof entry.completed !== 'boolean' || entry.completed !== (outcome === 'victory'))) return null;
+    var wr = entry.waveReached, tm = entry.timeMs, xp = entry.xpEarned;
+    if (typeof wr !== 'number' || !isFinite(wr) || wr < 1 || Math.floor(wr) !== wr) return null;
+    if (mode.endless === false && mode.waves > 0 && wr > mode.waves) return null;
+    if (typeof tm !== 'number' || !isFinite(tm) || tm < 0) return null;
+    if (typeof xp !== 'number' || !isFinite(xp) || xp < 0) return null;
+    var wavesTotal = (typeof entry.wavesTotal === 'number' && isFinite(entry.wavesTotal) && entry.wavesTotal >= 0)
+      ? Math.round(entry.wavesTotal) : (mode.waves || 0);
+    var level = (typeof entry.level === 'number' && isFinite(entry.level) && entry.level >= 1) ? Math.round(entry.level) : 1;
+    var kills = (typeof entry.kills === 'number' && isFinite(entry.kills) && entry.kills >= 0) ? Math.round(entry.kills) : 0;
+    var boss = null;
+    if (entry.boss && typeof entry.boss === 'object' && !Array.isArray(entry.boss) && typeof entry.boss.id === 'string' && entry.boss.id) {
+      boss = {
+        id: entry.boss.id,
+        name: (typeof entry.boss.name === 'string' && entry.boss.name) ? entry.boss.name : entry.boss.id,
+        defeated: !!entry.boss.defeated,
+        phasesReached: Math.max(1, Math.round(num(entry.boss.phasesReached) || 1))
+      };
+    }
+    return {
+      mode: modeId,
+      outcome: outcome,
+      completed: outcome === 'victory',
+      waveReached: wr,
+      wavesTotal: wavesTotal,
+      timeMs: Math.round(tm),
+      xpEarned: Math.round(xp),
+      level: level,
+      kills: kills,
+      character: entry.character && typeof entry.character === 'object' ? knownCharacter(entry.character.id) : null,
+      arena: entry.arena && typeof entry.arena === 'object' ? knownArena(entry.arena.id) : null,
+      boss: boss
+    };
+  }
+
+  /** Deja solo los récords válidos de un almacén leído del guardado. Devuelve { store, dropped }
+      (dropped = entradas inválidas o claves desconocidas descartadas). */
+  function cleanStore(raw) {
+    var store = {}, dropped = 0;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { store: store, dropped: 0 };
+    var order = [];
+    if (DS.ModeConfig && DS.ModeConfig.list) {
+      var modes = DS.ModeConfig.list();
+      for (var mi = 0; mi < modes.length; mi++) order.push(modes[mi].id);
+    }
+    var i, k;
+    for (i = 0; i < order.length; i++) {
+      var id = order[i];
+      if (!Object.prototype.hasOwnProperty.call(raw, id)) continue;
+      var e = checkEntry(id, raw[id]);
+      if (e) store[id] = e; else dropped++;
+    }
+    for (k in raw) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) continue;
+      if (order.indexOf(k) === -1) dropped++;
+    }
+    return { store: store, dropped: dropped };
+  }
+
   DS.ModeRecords = {
     metric: metric,
     entryFrom: entryFrom,
     isBetter: isBetter,
     submit: submit,
     get: get,
-    summary: summary
+    summary: summary,
+    checkEntry: checkEntry,
+    cleanStore: cleanStore
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,9 +1,13 @@
 /* Flujo de sesión del vertical slice (día 7): menú -> intro -> partida -> resultado ->
    reintentar o menú. Máquina de estados pequeña y sin DOM, con hooks para la interfaz.
    Día 21: recuerda el modo de juego elegido (`gameMode`: 'survival' | 'arcade', ver
-   modeConfig.js), admite reinicio inmediato desde la pausa (`restart`) y guarda en memoria los
-   récords de la sesión por modo (`records`, lógica en DS.ModeRecords; la persistencia llega el
-   día 22). */
+   modeConfig.js), admite reinicio inmediato desde la pausa (`restart`) y guarda los récords por
+   modo (`records`, lógica en DS.ModeRecords).
+   Día 22: al arrancar carga el guardado local versionado (DS.Save: récords, selección/ajustes y
+   desbloqueos) y lo persiste al terminar una partida y al cambiar modo, personaje o arena.
+   `hooks.storage` permite inyectar un almacén (pruebas); `hooks.save = false` desactiva el
+   guardado. Sin almacenamiento o si falla, el flujo funciona igual en memoria y avisa una vez
+   por `saveNotice`/`onSaveNotice`. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -16,21 +20,102 @@
     this.character = 'tanjiro'; // personaje elegido en el menú (id de DS.CHARACTER_CONFIG, día 16)
     // Modo de juego (día 21): 'survival' (sin techo) o 'arcade' (5 rondas con jefe final).
     this.gameMode = (DS.ModeConfig && DS.ModeConfig.defaultId) ? DS.ModeConfig.defaultId() : 'survival';
-    // Récords de la sesión por modo (día 21): { [modeId]: entrada } (ver DS.ModeRecords).
+    // Récords por modo (día 21): { [modeId]: entrada } (ver DS.ModeRecords). Desde el día 22 se
+    // cargan del guardado local y se persisten al terminar cada partida.
     this.records = {};
+    // Selección/ajustes guardados (día 22): { mode, character, arena }.
+    this.selection = {
+      mode: this.gameMode,
+      character: this.character,
+      arena: (DS.Arena && DS.Arena.defaultId) ? DS.Arena.defaultId() : 'patio'
+    };
+    this.storage = (hooks && hooks.storage) || undefined;
+    this.saveStatus = 'ok';   // ver DS.Save.load (ok, empty, migrated, repaired, corrupt, future, unavailable, blocked)
+    this.saveNotice = '';     // aviso discreto para la interfaz ('' si no hay nada que avisar)
+    this._loadSave();
   }
 
-  /** Recuerda el modo de juego elegido para las próximas partidas (y reintentos/reinicios).
-      Un id desconocido no cambia el modo. */
+  /** Carga el guardado local (día 22). Nunca lanza: si no hay almacén o está dañado, valores por
+      defecto y (si procede) aviso discreto por `saveNotice`/`onSaveNotice`. */
+  SessionFlow.prototype._loadSave = function () {
+    if (this.hooks.save === false || !DS.Save || typeof DS.Save.load !== 'function') return;
+    var res = DS.Save.load(this.storage);
+    if (!res || !res.state) return;
+    this.saveStatus = res.status || 'ok';
+    this.saveNotice = res.notice || '';
+    var st = res.state;
+    if (st.records) this.records = st.records;
+    if (st.selection) {
+      if (DS.ModeConfig && DS.ModeConfig.has && DS.ModeConfig.has(st.selection.mode)) this.gameMode = st.selection.mode;
+      if (st.selection.character) this.character = st.selection.character;
+      if (st.selection.arena) this.selection.arena = st.selection.arena;
+    }
+    this.selection.mode = this.gameMode;
+    this.selection.character = this.character;
+    if (this.saveNotice) this._notifySave();
+  };
+
+  SessionFlow.prototype._notifySave = function () {
+    this._call('onSaveNotice', { status: this.saveStatus, notice: this.saveNotice });
+  };
+
+  /** Persiste el estado (récords, selección y desbloqueos) en el guardado local. Devuelve true si
+      se guardó; si no hay almacén o falla (lleno/bloqueado), devuelve false y deja el aviso
+      discreto una sola vez. Nunca lanza. */
+  SessionFlow.prototype.persist = function () {
+    if (this.hooks.save === false || !DS.Save || typeof DS.Save.save !== 'function') return false;
+    var prevNotice = this.saveNotice;
+    var state = {
+      version: (DS.SAVE_CONFIG && DS.SAVE_CONFIG.version) || 1,
+      records: this.records,
+      selection: { mode: this.gameMode, character: this.character, arena: this.selection.arena },
+      unlocks: DS.Save.allUnlocks ? DS.Save.allUnlocks() : undefined
+    };
+    var ok = false;
+    try { ok = DS.Save.save(state, this.storage); } catch (e) { ok = false; }
+    var blockedMsg = DS.Save.BLOCKED_NOTICE ? DS.Save.BLOCKED_NOTICE() : 'Guardado no disponible: esta sesión no se guardará.';
+    if (ok) {
+      if (this.saveStatus === 'blocked' || this.saveStatus === 'empty') this.saveStatus = 'ok';
+      if (this.saveNotice === blockedMsg) this.saveNotice = '';
+    } else {
+      this.saveStatus = 'blocked';
+      this.saveNotice = blockedMsg;
+    }
+    if (this.saveNotice !== prevNotice) this._notifySave();
+    return ok;
+  };
+
+  /** Recuerda el modo de juego elegido para las próximas partidas (y reintentos/reinicios) y lo
+      guarda como ajuste. Un id desconocido no cambia el modo. */
   SessionFlow.prototype.setGameMode = function (id) {
-    if (DS.ModeConfig && DS.ModeConfig.has && DS.ModeConfig.has(id)) this.gameMode = id;
+    if (DS.ModeConfig && DS.ModeConfig.has && DS.ModeConfig.has(id)) {
+      var changed = this.gameMode !== id;
+      this.gameMode = id;
+      this.selection.mode = id;
+      if (changed) this.persist();
+    }
     return this.gameMode;
   };
 
-  /** Recuerda el personaje elegido para las próximas partidas (y reintentos). */
+  /** Recuerda el personaje elegido para las próximas partidas (y reintentos) y lo guarda. */
   SessionFlow.prototype.setCharacter = function (id) {
-    if (id) this.character = id;
+    if (id) {
+      var changed = this.character !== id;
+      this.character = id;
+      this.selection.character = id;
+      if (changed) this.persist();
+    }
     return this.character;
+  };
+
+  /** Recuerda la arena elegida (ajustes, día 22) y la guarda. Un id desconocido no cambia nada. */
+  SessionFlow.prototype.setArena = function (id) {
+    if (id && DS.Arena && DS.Arena.has && DS.Arena.has(id)) {
+      var changed = this.selection.arena !== id;
+      this.selection.arena = id;
+      if (changed) this.persist();
+    }
+    return this.selection.arena;
   };
 
   SessionFlow.prototype._call = function (name, arg) {
@@ -57,7 +142,8 @@
 
   /** La partida termina (victoria o derrota) -> pantalla de resultado. Día 21: presenta la
       partida al récord de su modo (result.record, result.newRecord, result.previousRecord,
-      result.modeId); el récord vive en `flow.records` (memoria de la sesión). */
+      result.modeId). Día 22: el récord vive en `flow.records` (cargado del guardado local) y se
+      persiste en cuanto se presenta la partida. */
   SessionFlow.prototype.finishRun = function (result) {
     if (this.mode !== 'run' || !result || !result.outcome) return false;
     if (DS.ModeRecords) {
@@ -69,6 +155,7 @@
         result.modeId = rec.modeId;
       }
     }
+    this.persist();
     this.result = result;
     this.mode = 'result';
     this._call('onResult', result);

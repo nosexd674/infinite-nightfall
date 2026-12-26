@@ -177,6 +177,9 @@
       input.clear();
       scenes.change('menu');
       DS.Screens.showMenu();
+      // Récords y aviso del guardado al día (día 22): el menú muestra las marcas guardadas.
+      if (DS.Screens.setRecords) DS.Screens.setRecords(flow.records);
+      if (DS.Screens.setSaveNote) DS.Screens.setSaveNote(flow.saveNotice || null);
       syncOverlays();
     }
 
@@ -308,7 +311,11 @@
       onSelectArena: function (id) {
         if (!DS.Arena || !DS.Arena.has(id)) return;
         selectedArena = id;
+        if (flow.setArena) flow.setArena(id);
         DS.Screens.setArena(DS.Arena.get(id));
+      },
+      onSaveNotice: function (info) {
+        DS.Screens.setSaveNote(info && info.notice ? info.notice : null);
       },
       onPickCard: function (index) { pickCard(index); },
       onPause: function () { if (inPlayable()) setPaused(true); },
@@ -326,11 +333,21 @@
       }
     });
 
+    // Guardado local (día 22): la selección guardada manda sobre los valores por defecto.
+    if (flow.selection) {
+      if (DS.ModeConfig && DS.ModeConfig.has(flow.selection.mode)) selectedMode = flow.selection.mode;
+      if (DS.Characters && DS.Characters.has(flow.selection.character)) selectedCharacter = flow.selection.character;
+      if (DS.Arena && DS.Arena.has(flow.selection.arena)) selectedArena = flow.selection.arena;
+    }
+    // Se aplican los valores cargados (si no cambian, set* no reescribe el guardado).
     flow.setCharacter(selectedCharacter);
     flow.setGameMode(selectedMode);
+    flow.setArena(selectedArena);
     if (DS.Characters && DS.Screens.setCharacter) DS.Screens.setCharacter(DS.Characters.get(selectedCharacter));
     if (DS.Arena && DS.Screens.setArena) DS.Screens.setArena(DS.Arena.get(selectedArena));
     if (DS.ModeConfig && DS.Screens.setMode) DS.Screens.setMode(DS.ModeConfig.resolve(selectedMode));
+    if (DS.Screens.setRecords) DS.Screens.setRecords(flow.records);
+    if (DS.Screens.setSaveNote) DS.Screens.setSaveNote(flow.saveNotice || null);
 
     function onResize() {
       viewport.resize();
@@ -346,6 +363,8 @@
 
     scenes.change('menu');
     DS.Screens.showMenu();
+    if (DS.Screens.setRecords) DS.Screens.setRecords(flow.records);
+    if (DS.Screens.setSaveNote) DS.Screens.setSaveNote(flow.saveNotice || null);
     syncOverlays();
     loop.start();
 
@@ -362,7 +381,8 @@
       goArena: goArena,
       goMenu: goMenu,
       setPaused: setPaused,
-      restart: restartRun
+      restart: restartRun,
+      save: function () { return flow.persist(); }
     };
   }
 

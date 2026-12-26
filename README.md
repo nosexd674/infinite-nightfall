@@ -3,7 +3,23 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.9.0 (día 21 — modos P0: Arcade y Supervivencia infinita con récord, resumen y reinicio)**.
+Versión: **v1.10.0 (día 22 — guardado local versionado, récords persistentes, desbloqueos y ajustes)**.
+
+**Novedades de la v1.10.0 (día 22):** **guardado local versionado** en el almacén del navegador
+(clave propia `infinite-nightfall.save`, `src/data/saveConfig.js` → `DS.SAVE_CONFIG`, lógica en
+`src/systems/Save.js` → `DS.Save`): el JSON lleva `version: 1` y guarda **récords por modo**,
+**ajustes** (modo, personaje y arena elegidos) y **desbloqueos** (personajes y arenas; hoy no hay
+nada bloqueado, así que se guardan todos los existentes, sin sistemas de bloqueo nuevos). Si el
+guardado es de una versión anterior sin número de versión (v0), se **migra** a la v1; si está
+corrupto, incompleto o es de una versión más nueva, se **recupera** con valores por defecto y un
+**aviso discreto** en el menú (`#save-note`), nunca una excepción. Los **récords de Supervivencia y
+Arcade sobreviven a cerrar y abrir el navegador** con la misma regla de comparación que la sesión
+(un récord viejo o inválido se descarta y no compite con una partida nueva). El menú muestra la
+línea **«Récords: …»** (`#menu-records`) y recuerda el modo, el personaje y la arena elegidos. Si
+el almacenamiento está lleno o bloqueado, el juego funciona igual **sin guardar** y lo avisa una
+vez. `DS.app.save()` fuerza un guardado. Todo lo anterior (partida, modos, reinicio, resultado,
+entrenamiento, jefes, cartas, personajes, arenas) sigue igual; las pruebas nuevas están en
+`tests/save.test.js` (333 pruebas en total).
 
 **Novedades de la v1.9.0 (día 21):** el menú tiene un **selector de modo** con dos opciones y
 datos separados (`src/data/modeConfig.js` → `DS.MODE_CONFIG`, lógica en `src/systems/ModeRecords.js`):

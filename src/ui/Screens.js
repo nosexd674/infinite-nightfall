@@ -60,6 +60,8 @@
         modeDesc: doc.getElementById('mode-desc'),
         resultMode: doc.getElementById('result-mode'),
         btnPauseRestart: doc.getElementById('btn-pause-restart'),
+        menuRecords: doc.getElementById('menu-records'),
+        saveNote: doc.getElementById('save-note'),
         hudEvent: doc.getElementById('hud-event'),
         hudStatus: doc.getElementById('hud-status'),
         characterPreview: doc.getElementById('character-preview'),
@@ -207,6 +209,31 @@
         this.setMode(DS.ModeConfig.resolve(DS.ModeConfig.defaultId()));
       }
       return this;
+    },
+
+    /** Récords guardados en el menú (día 22): «Récords: Supervivencia: oleada 7 · … · Arcade:
+        completado en 03:12» o el texto de que aún no hay marca. */
+    setRecords: function (records) {
+      if (!this.els || !this.els.menuRecords) return;
+      var parts = [];
+      if (DS.ModeRecords && DS.ModeConfig && DS.ModeConfig.list) {
+        var modes = DS.ModeConfig.list();
+        for (var i = 0; i < modes.length; i++) {
+          var rec = DS.ModeRecords.get(records, modes[i].id);
+          if (rec) parts.push((modes[i].short || modes[i].name) + ': ' + DS.ModeRecords.summary(modes[i].id, rec));
+        }
+      }
+      this.els.menuRecords.textContent = parts.length
+        ? 'Récords: ' + parts.join(' · ')
+        : 'Récords: aún no hay marca guardada.';
+    },
+
+    /** Aviso discreto del guardado (día 22): texto o null para ocultarlo. */
+    setSaveNote: function (text) {
+      if (!this.els || !this.els.saveNote) return;
+      var el = this.els.saveNote;
+      el.hidden = !text;
+      el.textContent = text || '';
     },
 
     /** Muestra el modo elegido en el menú (día 21): botón activo y descripción. */
