@@ -131,6 +131,8 @@ referencia a ningún fotograma del anime.
   `docs/capturas/dia20-tormenta-orbe.png` son pantallas del propio juego en Chrome (no son assets
   del paquete). El paquete no añade imágenes, fuentes ni audio.
 
+- **v1.13.0 (día 25):** **sin cambios de assets**. Día de balance: solo se añaden documentos (`docs/BALANCE.md`), mediciones (`docs/balance/`) y herramientas de desarrollo (`tools/balance/`), que no van en el paquete; el único cambio de datos es la curación de la mejora «Sed de sangre» (`src/data/progressionConfig.js`, +2 → +1 PV por baja). No hay imágenes, fuentes, audio ni recursos nuevos.
+
 - **v1.12.0 (día 24):** **audio original nuevo, sin archivos**. Todos los sonidos se sintetizan en
   el navegador con Web Audio a partir de `src/data/audioConfig.js` (`DS.AUDIO_CONFIG`) y
   `src/systems/Audio.js` (`DS.Audio`): 15 efectos (ataque ligero y pesado, habilidad, impacto e

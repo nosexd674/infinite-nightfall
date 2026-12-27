@@ -3,15 +3,14 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.12.0 (día 24 — audio y feedback: SFX y música originales con Web Audio, mezcla y opciones)**.
+Versión: **v1.13.0 (día 25 — balance medido: curvas documentadas, curación de «Sed de sangre» ajustada y pruebas de invariantes)**.
 
-**Novedades de la v1.12.0 (día 24):** **audio original 100 % sintetizado por código con Web Audio** (sin archivos de audio, sin red y sin material del anime/manga/juegos oficiales):
-`src/data/audioConfig.js` (`DS.AUDIO_CONFIG`: 15 efectos en capas de tono y ruido, 2 pistas de música con notas MIDI, volúmenes por defecto y conversión MIDI→Hz) y `src/systems/Audio.js` (`DS.Audio`: contexto perezoso, `unlock`, `play`, `startMusic`/`stopMusic` en bucle, buses de música y efectos, ajustes, estado y reserva sin Web Audio).
-**SFX:** ataque ligero y pesado, habilidad, impacto e impacto pesado, parry, esquiva, guardia, daño, muerte de enemigo, aviso de ataque enemigo, nivel/mejora, jefe (fase 2), selección de menú y oleada.
-**Música:** «Noche de la Mariposa» (menú, bucle de 4,8 s) y «Filo en la Niebla» (partida y entrenamiento, bucle de 2,4 s).
-**Mezcla y opciones en el menú:** volumen de **Música** y de **Efectos** por separado (sliders), botón **Silencio** y línea de estado («activo», «toca la pantalla para activarlo», «en silencio», «no disponible en este navegador»).
-**Guardado local v2:** el JSON pasa a `version: 2` y añade `audio: { music, sfx, muted }`; los guardados v1 y v0 se **migran** sin perder récords ni selección, y un audio inválido se repara con aviso.
-El audio **arranca con el primer toque, clic o tecla** (política de móviles); si el navegador lo bloquea o no tiene Web Audio, el juego sigue igual en silencio. La partida, los modos, el guardado, los récords, los jefes, las cartas, el arte y las 348 pruebas anteriores siguen igual; las pruebas nuevas están en `tests/audio.test.js` (358 pruebas en total).
+**Novedades de la v1.13.0 (día 25):** **balance medido y documentado** (GDD §14, fila 25). No hay mecánicas nuevas: el juego es el mismo de la v1.12.0 con **un solo ajuste de datos**, hecho a la vista de 30 partidas simuladas por bots (2 modos × 3 personajes × 5 semillas, antes y después).
+
+- **Cambio aplicado:** la mejora **Sed de sangre** cura **+1 PV por cada demonio derrotado y nivel** (antes +2; máximo 3 niveles → +3 PV por baja). Motivo medido: con +2, la curación por bajas de una partida de Supervivencia (≈595 PV de media) superaba al daño recibido (476-553 PV) y una oleada llena con la mejora al máximo curaba 96 PV (más que la vida entera de Zenitsu, 80 PV); ahora cura 48 PV y el bot pasa de morir en 2/15 a 3/15 partidas de Supervivencia. Arcade (15/15 victorias; 1:44-1:59 por partida) y el resto de curvas, demonios, jefes, oleadas, personajes y cartas **no cambian**: se midieron y estaban en objetivo.
+- **Probado y revertido:** subir el enfriamiento de la esquiva de Zenitsu de 360 a 420 ms no tuvo efecto medible (daño recibido 282→303 PV, 0 muertes igual) y se revirtió.
+- **Documento:** `docs/BALANCE.md` (en el repositorio, no dentro del zip) con el método, los objetivos, las tablas antes/después y las tablas de curvas; los datos crudos están en `docs/balance/` y las herramientas en `tools/balance/` (no se incluyen en el paquete).
+- La partida, los modos, el guardado v2, los récords, los jefes, las cartas, el arte, el audio y las 358 pruebas anteriores siguen igual; las pruebas nuevas están en `tests/balance.test.js` (**368 pruebas en total**).
 
 **Novedades de la v1.10.0 (día 22):** **guardado local versionado** en el almacén del navegador
 (clave propia `infinite-nightfall.save`, `src/data/saveConfig.js` → `DS.SAVE_CONFIG`, lógica en

@@ -110,9 +110,9 @@
       {
         id: 'sed_sangre',
         name: 'Sed de sangre',
-        desc: '+2 de vida por cada demonio derrotado.',
+        desc: '+1 de vida por cada demonio derrotado.',
         maxLevel: 3,
-        effect: { stat: 'killHeal', add: 2 }
+        effect: { stat: 'killHeal', add: 1 }
       },
       {
         id: 'piel_hierro',
