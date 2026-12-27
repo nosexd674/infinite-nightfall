@@ -3,7 +3,15 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.10.0 (día 22 — guardado local versionado, récords persistentes, desbloqueos y ajustes)**.
+Versión: **v1.11.0 (día 23 — arte final inicial: spritesheets, animaciones esenciales, paleta y VFX prioritarios)**.
+
+**Novedades de la v1.11.0 (día 23):** **arte original 100 % procedural** (sin PNG, sin red, sin material del anime/manga/juegos oficiales):
+`src/data/palette.js` (`DS.PALETTE` / `DS.Palette`: paleta unificada «Noche de la Mariposa», 70 colores con nombre, valor y uso; tabla en `docs/PALETA.md`),
+`src/data/spriteConfig.js` (`DS.SPRITE_CONFIG`) y `src/systems/Sprites.js` (`DS.Sprites`: genera hojas de sprites por código con rectángulos de píxeles; en el navegador cada fotograma se pre-renderiza en un canvas y se dibuja con `drawImage`, en las pruebas con `fillRect`).
+**Jugador** (Tanjiro, Zenitsu e Inosuke): sprites de 16×20 con **reposo, correr en las 4 direcciones, ataque (3 fotogramas), esquiva, guardia, parry y daño**.
+**Enemigos principales**: **acechador, bruto y hostigador** animados (reposo, correr, aviso, golpe, aturdido y muerte); los arquetipos nuevos del día 19, el maniquí y los **jefes conservan su dibujo provisional** (pendiente).
+**VFX prioritarios** con la paleta nueva: estela de katana (halo + arco), impactos, **parry** (anillo, cruz de luz y chispas), **muerte de enemigo** (anillo rojo/ámbar + partículas) y **avisos de ataque** (arco tenue, carga y «!»).
+Sin dependencias, sin recursos externos; las hojas se construyen en diferido después del arranque (`DS.Sprites.prewarm()`, no bloquea). Hitboxes, combate, modos, guardado, jefes, cartas y pruebas siguen igual; las pruebas nuevas están en `tests/art.test.js` (348 pruebas en total).
 
 **Novedades de la v1.10.0 (día 22):** **guardado local versionado** en el almacén del navegador
 (clave propia `infinite-nightfall.save`, `src/data/saveConfig.js` → `DS.SAVE_CONFIG`, lógica en

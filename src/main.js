@@ -367,6 +367,8 @@
     if (DS.Screens.setSaveNote) DS.Screens.setSaveNote(flow.saveNotice || null);
     syncOverlays();
     loop.start();
+    // Día 23: prepara las hojas de sprites después del arranque, sin bloquearlo.
+    if (DS.Sprites && DS.Sprites.prewarm) DS.Sprites.prewarm();
 
     // Exponer solo para depuración manual en consola.
     DS.app = {

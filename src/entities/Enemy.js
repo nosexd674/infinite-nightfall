@@ -96,6 +96,11 @@
     this.wantsToken = true;      // false = el apoyo no necesita turno (no hay aliado herido)
     this.healFlashMs = 0;        // destello verde de curado encima del cuerpo
     this.healsDone = 0;          // curas aplicadas por este demonio (pruebas y depuración)
+    // Sprite (día 23): reloj de animación, dirección a la que mira y si se movió este paso.
+    this.animMs = 0;
+    this.moved = false;
+    this.faceDir = 'down';
+    this.moveDir = 'down';
     // Al colocarse directamente en 'idle' (pruebas) se considera ya alertado; la marca de
     // aparición lo pone a 0 para que todo enemigo que entra en juego tenga su tiempo de reacción.
     this.trackMs = this.cfg.reactionMs || 0;
@@ -190,7 +195,59 @@
    * Avanza el enemigo dt segundos. opts: { canAttack: bool (solo uno avisa a la vez),
    * allies: [Enemy] (separación entre enemigos) }.
    */
+  /** Paso fijo: lógica de siempre (`_updateCore`) y después el estado de animación del sprite. */
   Enemy.prototype.update = function (dt, arena, target, opts) {
+    var px = this.x, py = this.y;
+    this._updateCore(dt, arena, target, opts);
+    var mdx = this.x - px, mdy = this.y - py;
+    this.moved = (mdx * mdx + mdy * mdy) > 0.01;
+    if (this.moved && DS.Sprites) {
+      this.moveDir = DS.Sprites.dirFromVector(mdx, mdy, this.moveDir || 'down');
+      this.faceDir = this.moveDir;
+    }
+    if ((this.state === 'telegraph' || this.state === 'active') && this.attackDir && DS.Sprites) {
+      this.faceDir = DS.Sprites.dirFromVector(this.attackDir.x, this.attackDir.y, this.faceDir || 'down');
+    }
+    this.animMs += dt > 0 ? dt * 1000 : 0;
+  };
+
+  /** Animación, dirección y fotograma del sprite según el estado (día 23). */
+  Enemy.prototype.getSpriteState = function () {
+    var anim = 'idle';
+    var dir = this.faceDir || 'down';
+    var frame = 0;
+    var S = DS.Sprites;
+    var ad = this.attackDir;
+    var attackDir = (ad && S) ? S.dirFromVector(ad.x, ad.y, this.faceDir || 'down') : (this.faceDir || 'down');
+    switch (this.state) {
+      case 'telegraph':
+        anim = 'windup'; dir = attackDir;
+        frame = this.attackT ? (Math.floor(this.attackT / 90) % 2) : 0;
+        break;
+      case 'active':
+        anim = 'strike'; dir = attackDir;
+        frame = this.attackT ? (Math.floor(this.attackT / 80) % 2) : 0;
+        break;
+      case 'recovery':
+        anim = 'idle'; frame = 0;
+        break;
+      case 'stunned':
+        anim = 'stunned'; frame = 0;
+        break;
+      case 'dying':
+        anim = 'dying'; frame = 0;
+        break;
+      case 'dead':
+        anim = 'dying'; frame = 0;
+        break;
+      default:
+        anim = this.moved ? 'run' : 'idle';
+        frame = S ? S.frameIndex('enemy', anim, this.animMs) : 0;
+    }
+    return { anim: anim, dir: dir, frame: frame };
+  };
+
+  Enemy.prototype._updateCore = function (dt, arena, target, opts) {
     opts = opts || {};
     var dtMs = dt * 1000;
     this.pendingHits = [];
@@ -699,6 +756,7 @@
   /** Dibujo provisional: forma y colores por tipo (sin arte definitivo). */
   Enemy.prototype.draw = function (ctx, origin) {
     var cfg = this.cfg;
+    var PAL = function (n, fb) { return (DS.Palette && DS.Palette.has(n)) ? DS.Palette.hex(n) : fb; };
     var sx = Math.round(this.x) - origin.x;
     var sy = Math.round(this.y) - origin.y;
 
@@ -775,7 +833,7 @@
         ctx.arc(lx1, ly1, 3 + 1 * progR, 0, Math.PI * 2);
         ctx.stroke();
         if (Math.floor(this.attackT / 90) % 2 === 0) {
-          ctx.fillStyle = '#ff5a6e';
+          ctx.fillStyle = PAL('vfx.warning', '#ff5a6e');
           ctx.fillRect(sx - 1, sy - hh - 12, 2, 5);
           ctx.fillRect(sx - 1, sy - hh - 5, 2, 2);
         }
@@ -794,7 +852,7 @@
       var ang = this._dirAngle();
       var prog = this.getTelegraphProgress();
       ctx.save();
-      ctx.strokeStyle = telegraph ? 'rgba(209, 52, 74, 0.4)' : '#ff5a6e';
+      ctx.strokeStyle = telegraph ? PAL('vfx.telegraph', 'rgba(209, 52, 74, 0.4)') : PAL('vfx.warning', '#ff5a6e');
       ctx.lineWidth = telegraph ? 1 : 3;
       ctx.beginPath();
       ctx.arc(sx, sy + 1, cfg.reach - 2, ang - 0.55, ang + 0.55);
@@ -806,7 +864,7 @@
         ctx.arc(sx, sy + 1, cfg.reach - 2, ang - 0.55, ang - 0.55 + 1.1 * prog);
         ctx.stroke();
         if (Math.floor(this.attackT / 90) % 2 === 0) {
-          ctx.fillStyle = '#ff5a6e';
+          ctx.fillStyle = PAL('vfx.warning', '#ff5a6e');
           ctx.fillRect(sx - 1, sy - hh - 12, 2, 5);
           ctx.fillRect(sx - 1, sy - hh - 5, 2, 2);
         }
@@ -904,22 +962,22 @@
       ctx.fillRect(sx - 2, sy - hh + 6, 4, 2);
       ctx.fillStyle = flash ? '#ffffff' : cfg.horn;
       ctx.fillRect(sx - 1, sy - 3, 2, 6);
+    } else if (DS.Sprites && DS.Sprites.has('enemy', this.type)) {
+      // Día 23: spritesheet original del acechador, el bruto y el hostigador (DS.Sprites).
+      var ss = this.getSpriteState();
+      DS.Sprites.draw(ctx, 'enemy', this.type, ss.anim, ss.dir, ss.frame, sx, sy + hh, { flash: flash });
     } else {
-      // Sombra + cuerpo (acechador, bruto y hostigador: dibujo de siempre)
+      // Reserva sin DS.Sprites: cuerpo de rectángulos (acechador, bruto y hostigador).
       ctx.fillStyle = flash ? '#ffffff' : cfg.body;
       ctx.fillRect(sx - hw, sy - hh + 3, hw * 2, hh * 2 - 3);
-      // Hombros / volumen
       ctx.fillStyle = flash ? '#ffffff' : cfg.body2;
       ctx.fillRect(sx - hw + 2, sy - hh + 3, hw * 2 - 4, 3);
-      // Cuernos
       ctx.fillStyle = flash ? '#ffffff' : cfg.horn;
       ctx.fillRect(sx - hw + 1, sy - hh, 2, 4);
       ctx.fillRect(sx + hw - 3, sy - hh, 2, 4);
-      // Ojos
       ctx.fillStyle = flash ? '#ffffff' : cfg.eye;
       ctx.fillRect(sx - 3, sy - hh + 6, 2, 2);
       ctx.fillRect(sx + 1, sy - hh + 6, 2, 2);
-      // Garras (marcan hacia dónde mira)
       ctx.fillStyle = flash ? '#ffffff' : cfg.horn;
       if (Math.abs(d.x) >= Math.abs(d.y)) ctx.fillRect(sx + (d.x > 0 ? hw : -hw - 3), sy - 2, 3, 4);
       else ctx.fillRect(sx - 2, sy + (d.y > 0 ? hh : -hh - 3), 4, 3);

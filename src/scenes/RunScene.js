@@ -238,6 +238,9 @@
     this.combat.reset();
     this.combat.setLethal(true); // en la partida real el jugador puede morir
     this.effects.reset();
+    this._prevHp = this.combat ? this.combat.hp : 0;
+    this._prevParry = this.combat ? (this.combat.parryCount || 0) : 0;
+    if (this.player && this.player.setAnim) this.player.setAnim('idle', 0);
     this.enemies = [];
     this.boss = null;
     this.bossStats = null;
@@ -826,6 +829,14 @@
     var targets = [];
     for (var t = 0; t < this.enemies.length; t++) if (this.enemies[t].alive) targets.push(this.enemies[t]);
     this.combat.update(dtMs, targets);
+    // Día 23: gesto de daño, destello del parry y animación del sprite del jugador.
+    if (this.combat.hp < this._prevHp && this.player.notifyHurt) this.player.notifyHurt();
+    this._prevHp = this.combat.hp;
+    if ((this.combat.parryCount || 0) > this._prevParry) {
+      if (this.effects && this.effects.spawnParry) this.effects.spawnParry(this.player.x, this.player.y - 2);
+    }
+    this._prevParry = this.combat.parryCount || 0;
+    if (this.player.syncCombatAnim) this.player.syncCombatAnim(this.combat, dt);
     this._processSwingFx();
     this._processHits();
     this._checkDeaths();

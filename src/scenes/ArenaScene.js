@@ -20,6 +20,10 @@
       : ((DS.CHARACTER_CONFIG && DS.CHARACTER_CONFIG.defaultId) || 'tanjiro');
     this.debugHitboxes = false;
     this.time = 0;
+    // Día 23: VFX (parry, muerte, impactos) y sincronía de animación del jugador.
+    this.effects = deps.effects || ((DS.Effects && DS.COMBAT_CONFIG) ? new DS.Effects(DS.COMBAT_CONFIG.effects) : null);
+    this._prevHp = 0;
+    this._prevParry = 0;
   }
 
   ArenaScene.prototype.setCharacter = function (id) {
@@ -36,6 +40,23 @@
     if (DS.Characters) DS.Characters.applyTo(this.combat, this.player, this.characterId);
     this.camera.setWorldSize(a.width, a.height);
     this.camera.snapTo(this.player.x, this.player.y);
+    if (this.effects) this.effects.reset();
+    this._prevHp = this.combat.hp;
+    this._prevParry = this.combat.parryCount || 0;
+    if (this.player.setAnim) this.player.setAnim('idle', 0);
+  };
+
+  /** Sincroniza la animación del jugador y los VFX con el estado del combate (día 23). */
+  ArenaScene.prototype._syncArt = function (dtMs, dt) {
+    var c = this.combat;
+    if (c.hp < this._prevHp && this.player.notifyHurt) this.player.notifyHurt();
+    this._prevHp = c.hp;
+    if ((c.parryCount || 0) > this._prevParry) {
+      if (this.effects && this.effects.spawnParry) this.effects.spawnParry(this.player.x, this.player.y - 2);
+    }
+    this._prevParry = c.parryCount || 0;
+    if (this.player.syncCombatAnim) this.player.syncCombatAnim(c, dt);
+    if (this.effects) this.effects.update(dtMs);
   };
 
   ArenaScene.prototype.exit = function () {};
@@ -77,6 +98,7 @@
     // Hitstop: se congela el mundo (jugador, maniquí, ataque y cámara); solo corren los números.
     if (this.combat.hitstopMs > 0) {
       this.combat.update(dtMs, targets);
+      this._syncArt(dtMs, dt);
       this.time += dt;
       return;
     }
@@ -112,6 +134,7 @@
     }
 
     this.combat.update(dtMs, targets);
+    this._syncArt(dtMs, dt);
     this.camera.follow(this.player.x, this.player.y, dt);
   };
 
@@ -134,19 +157,25 @@
     ctx.save();
     if (phase === 'startup') {
       // Anticipación: arco tenue del recorrido (rojo anaranjado en el pesado).
-      ctx.strokeStyle = heavy ? 'rgba(255, 120, 80, 0.6)' : 'rgba(240, 195, 90, 0.55)';
+      ctx.strokeStyle = heavy
+        ? ((DS.Palette) ? DS.Palette.hex('vfx.telegraphSoft') : 'rgba(255, 120, 80, 0.6)')
+        : ((DS.Palette) ? DS.Palette.hex('vfx.telegraphGold') : 'rgba(240, 195, 90, 0.55)');
       ctx.lineWidth = heavy ? 2 : 1;
       ctx.beginPath();
       ctx.arc(sx, sy + 1, def.reach - 2, angle - half * 0.6, angle + half * 0.6);
       ctx.stroke();
     } else if (phase === 'active') {
       // Corte: destello de arco (más grueso y cálido en el pesado).
-      ctx.strokeStyle = heavy ? '#ffd9b0' : '#bfe9ff';
+      ctx.strokeStyle = heavy
+        ? ((DS.Palette) ? DS.Palette.hex('vfx.trailHeavy') : '#ffd9b0')
+        : ((DS.Palette) ? DS.Palette.hex('vfx.trailLight') : '#bfe9ff');
       ctx.lineWidth = heavy ? 5 : 3;
       ctx.beginPath();
       ctx.arc(sx, sy + 1, def.reach - 3, angle - half, angle + half);
       ctx.stroke();
-      ctx.strokeStyle = heavy ? '#ff7a4a' : '#57b7e8';
+      ctx.strokeStyle = heavy
+        ? ((DS.Palette) ? DS.Palette.hex('vfx.fireLo') : '#ff7a4a')
+        : ((DS.Palette) ? DS.Palette.hex('vfx.waterLo') : '#57b7e8');
       ctx.lineWidth = heavy ? 2 : 1;
       ctx.beginPath();
       ctx.arc(sx, sy + 1, def.reach - 1, angle - half * 0.85, angle + half * 0.85);
@@ -435,6 +464,7 @@
     this._drawDefense(ctx);
     this._drawAttack(ctx);
     this._drawSkill(ctx);
+    if (this.effects) this.effects.draw(ctx, origin);
     this._drawDamageNumbers(ctx);
     this._drawFeedback(ctx);
     if (this.debugHitboxes) this._drawDebug(ctx);

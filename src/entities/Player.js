@@ -28,6 +28,11 @@
     this.moving = false;
     this.walkPhase = 0;
     this.characterId = options.character || 'tanjiro'; // personaje dibujado (día 16)
+    // Animación de sprite (día 23): animación actual, tiempo en ella y gesto de daño.
+    this.anim = 'idle';
+    this.animMs = 0;
+    this.forcedFrame = -1;
+    this.hurtMs = 0;
   }
 
   /** Coloca al jugador en un punto (por defecto, el centro de la arena) y limpia la velocidad. */
@@ -41,6 +46,57 @@
     this.facingVector = { x: 0, y: 1 };
     this.moving = false;
     this.walkPhase = 0;
+    this.anim = 'idle';
+    this.animMs = 0;
+    this.forcedFrame = -1;
+    this.hurtMs = 0;
+  };
+
+  /** Cambia la animación del sprite; si es la misma, avanza su tiempo (dt en segundos). */
+  Player.prototype.setAnim = function (name, dt) {
+    if (this.anim !== name) {
+      this.anim = name;
+      this.animMs = 0;
+      this.forcedFrame = -1;
+    } else if (dt > 0) {
+      this.animMs += dt * 1000;
+    }
+  };
+
+  /** Marca el gesto de daño (se llama cuando el jugador pierde vida). */
+  Player.prototype.notifyHurt = function () {
+    this.hurtMs = (DS.SPRITE_CONFIG && DS.SPRITE_CONFIG.hurtMs) || 240;
+  };
+
+  /** Elige la animación según el estado del combate (día 23). Prioridad: daño, esquiva, ataque,
+      guardia/parry y, si no, correr o reposo. `combat` puede ser null (solo movimiento). */
+  Player.prototype.syncCombatAnim = function (combat, dt) {
+    if (this.hurtMs > 0 && dt > 0) this.hurtMs = Math.max(0, this.hurtMs - dt * 1000);
+    if (this.hurtMs > 0 && !(combat && combat.isDodging && combat.isDodging())) {
+      this.setAnim('hurt', dt);
+      return;
+    }
+    if (combat) {
+      if (combat.isDodging && combat.isDodging()) { this.setAnim('dodge', dt); return; }
+      if (combat.isAttacking && combat.isAttacking()) {
+        this.setAnim('attack', dt);
+        var ph = combat.getPhase ? combat.getPhase() : 'active';
+        var map = (DS.SPRITE_CONFIG && DS.SPRITE_CONFIG.attackPhaseFrame) || { startup: 0, active: 1, recovery: 2 };
+        this.forcedFrame = map[ph] !== undefined ? map[ph] : 1;
+        return;
+      }
+      if (combat.isCastingSkill && combat.isCastingSkill()) {
+        this.setAnim('attack', dt);
+        this.forcedFrame = 0;
+        return;
+      }
+      if (combat.isGuarding && combat.isGuarding()) {
+        this.setAnim((combat.parryWindowLeft > 0) ? 'parry' : 'guard', dt);
+        return;
+      }
+    }
+    this.forcedFrame = -1;
+    this.setAnim(this.moving ? 'run' : 'idle', dt);
   };
 
   Player.prototype.getHitbox = function () {
@@ -135,16 +191,25 @@
     else this.walkPhase = 0;
   };
 
-  /** Dibuja el placeholder provisional (arte original, primitivas de Canvas). Día 16: el cuerpo,
-      el pelo y el arma cambian según el personaje (Tanjiro, Zenitsu o Inosuke). */
+  /** Dibuja al jugador (día 23): sombra y fotograma de la hoja de sprites original
+      (`DS.Sprites`, arte procedural; paleta en `src/data/palette.js`). Sin `DS.Sprites` cae al
+      dibujo provisional de rectángulos de siempre. */
   Player.prototype.draw = function (ctx, origin) {
     var sx = Math.round(this.x) - origin.x;
     var sy = Math.round(this.y) - origin.y;
     var id = this.characterId || 'tanjiro';
+    var shadowCol = (DS.Palette && DS.Palette.has('shadow')) ? DS.Palette.hex('shadow') : 'rgba(0, 0, 0, 0.35)';
 
     // Sombra
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.fillStyle = shadowCol;
     ctx.fillRect(sx - this.halfW, sy + this.halfH - 1, this.halfW * 2, 2);
+
+    if (DS.Sprites && DS.Sprites.has('player', id)) {
+      var anim = this.anim || 'idle';
+      var frame = this.forcedFrame >= 0 ? this.forcedFrame : DS.Sprites.frameIndex('player', anim, this.animMs);
+      DS.Sprites.draw(ctx, 'player', id, anim, this.facing, frame, sx, sy + this.halfH, { flash: this.hurtMs > 0 && this.hurtMs > 120 });
+      return;
+    }
 
     var bob = this.moving && Math.floor(this.walkPhase) % 2 === 1 ? 1 : 0;
     var top = sy - this.halfH - bob;

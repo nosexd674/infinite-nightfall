@@ -5,6 +5,10 @@
   'use strict';
   var DS = root.DS || (root.DS = {});
 
+  function pal(name, fallback) {
+    return (DS.Palette && DS.Palette.has(name)) ? DS.Palette.hex(name) : fallback;
+  }
+
   function Effects(config) {
     var cfg = config || (DS.COMBAT_CONFIG && DS.COMBAT_CONFIG.effects) || {};
     this.cfg = cfg;
@@ -76,7 +80,9 @@
     var life = pc.lifeMs || 380;
     var vMin = pc.speedMin || 35;
     var vMax = pc.speedMax || 120;
-    var colors = heavy ? ['#ffe9a8', '#ff7a3c', '#ffd27a'] : ['#e8fbff', '#bfe9ff', '#ffffff'];
+    var colors = heavy
+      ? [pal('vfx.fireHi', '#ffe9a8'), pal('vfx.fireLo', '#ff5a3c'), pal('vfx.warningAmber', '#ffd27a')]
+      : [pal('vfx.waterHi', '#e8fbff'), pal('vfx.trailLight', '#bfe9ff'), pal('vfx.spark', '#ffffff')];
     for (var i = 0; i < count; i++) {
       var a = this._rand() * Math.PI * 2;
       var sp = vMin + this._rand() * (vMax - vMin);
@@ -90,7 +96,8 @@
   /** Partículas y destello al derrotar a un enemigo. */
   Effects.prototype.spawnDeath = function (x, y, palette) {
     var pc = this.cfg.particles || {};
-    var cols = (palette && palette.length) ? palette : ['#ffb454', '#ff5a3e', '#8e2a5a', '#3a1c3a'];
+    var cols = (palette && palette.length) ? palette
+      : [pal('vfx.warningAmber', '#ffb454'), pal('vfx.deathRed', '#ff5a3e'), pal('vfx.deathPurple', '#8e2a5a'), pal('vfx.deathDark', '#3a1c3a')];
     var count = pc.deathCount || 16;
     var life = pc.lifeMs || 380;
     var vMin = (pc.speedMin || 35) * 0.8;
@@ -100,6 +107,8 @@
       var sp = vMin + this._rand() * (vMax - vMin);
       this._particle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, life * (0.7 + this._rand() * 0.5), (pc.size || 2) + (i % 2), cols[i % cols.length]);
     }
+    // Día 23: anillo de muerte que se abre alrededor del cuerpo que cae.
+    this._wave('death', x, y, 0, 0);
   };
 
   Effects.prototype._wave = function (kind, x, y, angle, reach) {
@@ -113,7 +122,9 @@
         if (this.waves[j].ageMs > slot.ageMs) slot = this.waves[j];
       }
     }
-    var wc = (kind === 'water' ? this.cfg.waterWave : this.cfg.fireBurst) || {};
+    var wc = (kind === 'water' ? this.cfg.waterWave
+      : (kind === 'fire' ? this.cfg.fireBurst
+        : (kind === 'parry' ? this.cfg.parry : this.cfg.deathWave))) || {};
     slot.active = true;
     slot.kind = kind;
     slot.x = x;
@@ -122,6 +133,22 @@
     slot.reach = reach || 0;
     slot.ageMs = 0;
     slot.lifeMs = wc.lifeMs || 320;
+    return slot;
+  };
+
+  /** Destello del parry (día 23): anillo claro y chispas blancas/cian delante del jugador. */
+  Effects.prototype.spawnParry = function (x, y) {
+    var pc = this.cfg.particles || {};
+    var pcfg = this.cfg.parry || {};
+    var life = pcfg.lifeMs || 280;
+    var colors = [pal('vfx.spark', '#ffffff'), pal('vfx.parry', '#8ff0ff'), pal('vfx.trailLight', '#bfe9ff')];
+    var count = pcfg.sparks || 8;
+    var slot = this._wave('parry', x, y, 0, 0);
+    for (var i = 0; i < count; i++) {
+      var a = (i / count) * Math.PI * 2 + this._rand() * 0.4;
+      var sp = (pc.speedMin || 35) * 1.1 + this._rand() * (pc.speedMax || 120) * 0.9;
+      this._particle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, life * (0.7 + this._rand() * 0.4), (pc.size || 2) + (i % 2), colors[i % colors.length]);
+    }
     return slot;
   };
 
@@ -217,7 +244,7 @@
     ctx.save();
     // 1) Estela de la katana: arcos que se desvanecen y giran un poco (barrido).
     var tc = cfg.trail || {};
-    var tcols = tc.colors || ['#bfe9ff', '#ffd9b0'];
+    var tcols = tc.colors || [pal('vfx.trailLight', '#bfe9ff'), pal('vfx.trailHeavy', '#ffd9b0')];
     for (i = 0; i < this.trail.length; i++) {
       e = this.trail[i];
       if (!e.active) continue;
@@ -226,7 +253,14 @@
       if (sx < -80 || sx > W + 80 || sy < -80 || sy > H + 80) continue;
       var tk = 1 - e.ageMs / e.lifeMs;
       var half = e.arc / 2;
-      ctx.globalAlpha = Math.max(0, tk) * 0.55;
+      // Halo ancho tenue de la estela (día 23) + arco brillante interior.
+      ctx.globalAlpha = Math.max(0, tk) * 0.16;
+      ctx.strokeStyle = tcols[e.heavy ? 1 : 0];
+      ctx.lineWidth = (e.heavy ? (tc.widthHeavy || 5) : (tc.width || 3)) * 2.2 * (0.5 + tk * 0.5);
+      ctx.beginPath();
+      ctx.arc(sx, sy + 1, Math.max(2, e.reach - 3 - (1 - tk) * 3), e.angle - half, e.angle + half);
+      ctx.stroke();
+      ctx.globalAlpha = Math.max(0, tk) * 0.62;
       ctx.strokeStyle = tcols[e.heavy ? 1 : 0];
       ctx.lineWidth = (e.heavy ? (tc.widthHeavy || 5) : (tc.width || 3)) * (0.5 + tk * 0.5);
       ctx.beginPath();
@@ -245,7 +279,7 @@
       var fade = 1 - k;
       if (e.kind === 'water') {
         var wc = cfg.waterWave || {};
-        var cols = wc.colors || ['#e8fbff', '#57b7e8'];
+        var cols = wc.colors || [pal('vfx.waterHi', '#e8fbff'), pal('vfx.waterLo', '#57b7e8')];
         var rEnd = Math.max(wc.radiusEnd || 46, e.reach + (wc.extraReach || 0));
         var r = (wc.radiusStart || 12) + (rEnd - (wc.radiusStart || 12)) * (1 - (1 - k) * (1 - k));
         var hw = ((wc.arcDeg || 135) * Math.PI / 180) / 2;
@@ -260,9 +294,49 @@
         ctx.beginPath();
         ctx.arc(sx, sy + 1, Math.max(2, r - 3), e.angle - hw * 0.85, e.angle + hw * 0.85);
         ctx.stroke();
+      } else if (e.kind === 'parry') {
+        // Parry: anillo claro que se abre, cruz de luz y núcleo blanco.
+        var pcfg = cfg.parry || {};
+        var pcols = pcfg.colors || [pal('vfx.spark', '#ffffff'), pal('vfx.parry', '#8ff0ff')];
+        var pr = 6 + ((pcfg.radius || 18) - 6) * (1 - (1 - k) * (1 - k));
+        ctx.globalAlpha = fade * 0.95;
+        ctx.strokeStyle = pcols[1];
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, pr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = pcols[0];
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.max(2, pr * 0.55), 0, Math.PI * 2);
+        ctx.stroke();
+        var gl = Math.max(1, Math.round(9 * fade));
+        ctx.fillStyle = pcols[0];
+        if (e.ageMs < e.lifeMs * 0.6) {
+          ctx.fillRect(sx - gl, sy - 1, gl * 2 + 2, 2);
+          ctx.fillRect(sx - 1, sy - gl, 2, gl * 2 + 2);
+        }
+        ctx.fillStyle = pcols[1];
+        ctx.fillRect(sx - 2, sy - 2, 4, 4);
+      } else if (e.kind === 'death') {
+        // Muerte de un enemigo: anillo rojo/ámbar que se abre desde el cuerpo que cae.
+        var dcfg = cfg.deathWave || {};
+        var dcols = dcfg.colors || [pal('vfx.deathRed', '#ff5a3e'), pal('vfx.warningAmber', '#ffb454')];
+        var dr = 5 + ((dcfg.radius || 20) - 5) * (1 - (1 - k) * (1 - k));
+        ctx.globalAlpha = fade * 0.8;
+        ctx.strokeStyle = dcols[0];
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(sx, sy + 1, dr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = dcols[1];
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(sx, sy + 1, Math.max(2, dr * 0.6), 0, Math.PI * 2);
+        ctx.stroke();
       } else {
         var fc = cfg.fireBurst || {};
-        var fcols = fc.colors || ['#ffe9a8', '#ff5a3c'];
+        var fcols = fc.colors || [pal('vfx.fireHi', '#ffe9a8'), pal('vfx.fireLo', '#ff5a3c')];
         var fr = 8 + (fc.radius || 38) * k;
         ctx.globalAlpha = fade * 0.9;
         ctx.strokeStyle = fcols[1];

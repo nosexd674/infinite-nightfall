@@ -1,12 +1,22 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-26 (v1.10.0, día 22)
+Actualizado: 2026-12-26 (v1.11.0, día 23)
 
 ## Assets
 
 | ID | Archivo | Tipo | Autor | Origen | Licencia | Fecha | Notas |
 |---|---|---|---|---|---|---|---|
-| _(vacío)_ | | | | | | | |
+| `sprite.player.tanjiro` | `src/systems/Sprites.js` + `src/data/spriteConfig.js` (sin archivo de imagen) | spritesheet procedural (7 animaciones × 4 direcciones) | Proyecto (arte original de Buffy para el proyecto) | Código propio: `paintHumanoid`/`paintWeapon`; fotograma 16×20 | Original del proyecto (fan game no comercial); no derivado de material oficial | 2026-12-26 | Día 23. Colores de `src/data/palette.js` |
+| `sprite.player.zenitsu` | ídem | spritesheet procedural (7 × 4) | Proyecto (Buffy) | `paintHumanoid`/`paintWeapon` (haori con triángulos, pelo con puntas) | Original del proyecto | 2026-12-26 | Día 23 |
+| `sprite.player.inosuke` | ídem | spritesheet procedural (7 × 4) | Proyecto (Buffy) | `paintHumanoid`/`paintWeapon` (máscara de jabalí, dos espadas) | Original del proyecto | 2026-12-26 | Día 23 |
+| `sprite.enemy.stalker` | `src/systems/Sprites.js` + `spriteConfig.js` | spritesheet procedural (6 animaciones × 4 direcciones, 20×22) | Proyecto (Buffy) | `paintStalker` | Original del proyecto | 2026-12-26 | Día 23 |
+| `sprite.enemy.brute` | ídem | spritesheet procedural (6 × 4, 28×30) | Proyecto (Buffy) | `paintBrute` | Original del proyecto | 2026-12-26 | Día 23 |
+| `sprite.enemy.harrier` | ídem | spritesheet procedural (6 × 4, 20×22) | Proyecto (Buffy) | `paintHarrier` | Original del proyecto | 2026-12-26 | Día 23 |
+
+No hay ninguna imagen ni audio externos: los «archivos» de la tabla son código propio que genera los
+fotogramas en memoria (no hay PNG en el repositorio ni en el paquete). Autor: el proyecto (Buffy como
+agente de desarrollo). Licencia: arte original del proyecto para este fan game no comercial; ninguna
+referencia a fotogramas del anime, manga o juegos oficiales.
 
 No hay ningún asset externo en el proyecto. La pantalla de cartas de mejora (con la etiqueta de
 sinergia `.card-syn` del día 9), el HUD de nivel y la línea de sinergias del resultado son
@@ -36,6 +46,7 @@ referencia a ningún fotograma del anime.
 
 ## Notas por versión
 
+- **v1.11.0 (día 23):** **arte final inicial**. Sprites originales procedurales en `src/systems/Sprites.js` (con datos en `src/data/spriteConfig.js`): jugador Tanjiro/Zenitsu/Inosuke (reposo, correr ×4 direcciones, ataque ×3, esquiva, guardia, parry, daño) y enemigos principales acechador, bruto y hostigador (reposo, correr, aviso, golpe, aturdido, muerte). Sin archivos de imagen: se genera todo con rectángulos de Canvas y la paleta `src/data/palette.js` (tabla en `docs/PALETA.md`). VFX nuevos en `src/systems/Effects.js` (estela, impactos, parry, anillo de muerte) y avisos en `src/entities/Enemy.js` con colores de paleta. **Pendiente (NV, no hecho):** jefes (mano, patas, tormenta), maniquí, arquetipos nuevos del día 19 (emboscador, controlador, apoyo) y élites conservan su dibujo provisional por rectángulos; no hay audio. La captura `docs/capturas/dia23-arte-en-partida.png` es una pantalla del propio juego en Chrome (no es un asset del paquete). El paquete no añade imágenes, fuentes ni audio.
 - **v1.10.0 (día 22):** sin arte ni audio nuevos. La línea de récords del menú
   (`#menu-records`, `.menu-records`) y el aviso de guardado (`#save-note`, `.save-note`) son
   HTML + CSS del propio proyecto (`index.html`, `styles/main.css`), sin imágenes ni fuentes

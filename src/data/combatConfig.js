@@ -142,6 +142,18 @@
         radius: 38,
         embers: 8,      // chispas naranjas extra
         colors: ['#ffe9a8', '#ff5a3c']
+      },
+      // Día 23 (VFX prioritarios, colores de la paleta `src/data/palette.js`):
+      parry: {          // destello del parry: anillo, cruz de luz y chispas claras
+        lifeMs: 280,
+        radius: 18,
+        sparks: 8,
+        colors: ['#ffffff', '#8ff0ff']
+      },
+      deathWave: {      // anillo de muerte de un enemigo alrededor del cuerpo
+        lifeMs: 320,
+        radius: 20,
+        colors: ['#ff5a3e', '#ffb454']
       }
     },
 
