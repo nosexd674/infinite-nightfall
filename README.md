@@ -3,7 +3,17 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.14.0 (día 26 — QA de regresión: bugs priorizados, dos fallos corregidos y pruebas de flujo completo)**.
+Versión: **v1.15.0 (día 27 — optimización: menos trabajo de DOM y dibujo por fotograma, menos basura por fotograma y zip comprimido al máximo)**.
+
+**Novedades de la v1.15.0 (día 27):** **optimización** medida antes/después (GDD §14, fila 27). No hay mecánicas nuevas ni cambios de datos, de balance ni de aspecto: el juego se ve y se juega igual, con menos trabajo por fotograma.
+
+- **HUD:** la etiqueta de oleada y los FPS ya no reescriben el DOM en cada fotograma si el texto no cambia. En Chrome, en partidas reales de 10-15 s, las mutaciones de DOM bajan de ~85 por segundo a ~6 (Supervivencia) y de ~86 a ~14 (Arcade); el texto solo se escribe cuando cambia.
+- **Dibujo:** el suelo, las líneas guía, los muros y las columnas de la arena se pintan una vez en un canvas fuera de pantalla (uno por arena y tema) y cada fotograma se copian con un solo `drawImage`; sin DOM (pruebas) se pinta como antes. Los sprites animados ya estaban en canvas cacheados. En Chrome, las llamadas de dibujo por fotograma bajan de ~237 a ~40 y `fillRect` de ~213 a ~14; el `render` medio baja ~15-25 %.
+- **Bucle y memoria:** se reutilizan las listas y objetos que se creaban cada fotograma en la partida (`RunScene`: impactos entrantes, adds del jefe, objetivos, opciones de enemigo; `Enemy`: impactos pendientes). En Node, las recolecciones de basura jóvenes bajan ~10 % con el mismo número de pasos y el tiempo de actualización no empeora.
+- **Paquete:** el zip se comprime al máximo (`compresslevel=9`): ~0,7 KB menos que con la compresión por defecto para el mismo contenido; sigue teniendo 50 archivos y ~201 KB (crece ~1,3 KB por el código nuevo). Se midió la idea de minificar el código (~15 % de `src/` son comentarios de línea completa) y **se descartó**: rompería la prueba de que el zip coincide byte a byte con el repositorio y la lectura del código al depurar con `file://`.
+- **Probado y revertido:** reutilizar mapas y objetos dentro del coordinador de enemigos (`Coordinator.update`) bajó más la basura, pero hizo la actualización ~15 % más lenta (mapas en modo diccionario); se revirtió.
+- **Pruebas:** `tests/perf.test.js` (7 pruebas: caché de textos del HUD, fondo estático cacheado, listas reutilizadas, presupuesto de tiempo por paso y de llamadas de dibujo, presupuesto de tamaño del zip y del código, y documento de rendimiento) fijan las mejoras. **383 pruebas en total** (376 anteriores + 7 nuevas).
+- La partida, los modos, el guardado v2, los récords, los jefes, las cartas, el arte, el audio y el balance siguen igual.
 
 **Novedades de la v1.14.0 (día 26):** **QA de regresión** de todos los sistemas (GDD §14, fila 26). No hay mecánicas nuevas: se repasó todo el juego, se anotaron los bugs con severidad y se corrigieron los dos fallos funcionales (S2) encontrados, cada uno con su prueba.
 

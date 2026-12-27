@@ -16,6 +16,7 @@
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
+  var EMPTY_EVENTS = {};
 
   function RunScene(deps) {
     deps = deps || {};
@@ -57,6 +58,11 @@
       : ((DS.CHARACTER_CONFIG && DS.CHARACTER_CONFIG.defaultId) || 'tanjiro');
     this.debugHitboxes = false;
     this.time = 0;
+    // Día 27: listas y objetos de trabajo reutilizados en cada `update` (menos basura por fotograma).
+    this._incoming = [];
+    this._addsToSpawn = [];
+    this._targets = [];
+    this._eopts = [];
     this._init();
   }
 
@@ -173,7 +179,7 @@
   /** Efectos activos del evento (vacío durante el aviso o sin evento). */
   RunScene.prototype._eventEffects = function () {
     var e = this.eventState;
-    return (e && e.phase === 'active' && e.effects) ? e.effects : {};
+    return (e && e.phase === 'active' && e.effects) ? e.effects : EMPTY_EVENTS;
   };
 
   /** Viento (evento): empuja a jugador y demonios en +x; la colisión de la arena lo frena. */
@@ -780,8 +786,10 @@
     if (this.coordinator) {
       this.coordinator.update(dtMs, this.enemies, this.player, playerAlive, this.waves[this.waveIndex], this.arena);
     }
-    var incomingAll = [];
-    var addsToSpawn = [];
+    var incomingAll = this._incoming;
+    var addsToSpawn = this._addsToSpawn;
+    incomingAll.length = 0;
+    addsToSpawn.length = 0;
     var addsAlive = 0;
     var liveCount = 0;
     var evFx = this._eventEffects();
@@ -795,16 +803,19 @@
     for (var i = 0; i < this.enemies.length; i++) {
       var e = this.enemies[i];
       var plan = this.coordinator ? this.coordinator.getPlan(e) : null;
-      var eopts = { canAttack: playerAlive && (!plan || plan.canAttack), allies: this.enemies };
-      if (plan) {
-        eopts.role = plan.role;
-        eopts.waitX = plan.waitX;
-        eopts.waitY = plan.waitY;
-        eopts.standoff = plan.standoff;
-      }
+      var eopts = this._eopts[i] || (this._eopts[i] = {});
+      eopts.canAttack = playerAlive && (!plan || plan.canAttack);
+      eopts.allies = this.enemies;
+      eopts.role = plan ? plan.role : undefined;
+      eopts.waitX = plan ? plan.waitX : undefined;
+      eopts.waitY = plan ? plan.waitY : undefined;
+      eopts.standoff = plan ? plan.standoff : undefined;
       if (e.isBoss) {
         eopts.addsAlive = addsAlive;
         eopts.addsBlocked = liveCount >= maxEnemiesCfg;
+      } else {
+        eopts.addsAlive = undefined;
+        eopts.addsBlocked = undefined;
       }
       // Evento temporal (día 18): vista y velocidad de los demonios (no del jefe); avisos intactos.
       if (!e.isBoss) {
@@ -845,7 +856,8 @@
     }
 
     // Objetivos del jugador: solo enemigos vivos (la marca y la muerte no reciben daño).
-    var targets = [];
+    var targets = this._targets;
+    targets.length = 0;
     for (var t = 0; t < this.enemies.length; t++) if (this.enemies[t].alive) targets.push(this.enemies[t]);
     this.combat.update(dtMs, targets);
     // Día 23: gesto de daño, destello del parry y animación del sprite del jugador.
@@ -1068,60 +1080,9 @@
     var tile = a.tile;
     var i;
 
-    // Tema de la arena (día 18): el patio de siempre o el templo de la niebla.
-    var theme = a.theme || {};
-    // Fondo exterior
-    ctx.fillStyle = theme.outer || '#07060c';
-    ctx.fillRect(0, 0, CONFIG.logicalWidth, CONFIG.logicalHeight);
-
-    // Suelo embaldosado (solo las celdas visibles)
-    var startCol = Math.floor(Math.max(0, view.left) / tile);
-    var endCol = Math.ceil(Math.min(a.width, view.right) / tile);
-    var startRow = Math.floor(Math.max(0, view.top) / tile);
-    var endRow = Math.ceil(Math.min(a.height, view.bottom) / tile);
-    for (var row = startRow; row < endRow; row++) {
-      for (var col = startCol; col < endCol; col++) {
-        ctx.fillStyle = (row + col) % 2 === 0 ? (theme.floorA || '#1b1828') : (theme.floorB || '#181523');
-        ctx.fillRect(col * tile - origin.x, row * tile - origin.y, tile, tile);
-      }
-    }
-    ctx.fillStyle = theme.line || '#221e33';
-    var cy = Math.floor(a.height / 2) - origin.y;
-    var cx = Math.floor(a.width / 2) - origin.x;
-    ctx.fillRect(0, cy, CONFIG.logicalWidth, 1);
-    ctx.fillRect(cx, 0, 1, CONFIG.logicalHeight);
-
-    // Muros
-    var w = a.wall;
-    ctx.fillStyle = theme.wall || '#3a2f52';
-    ctx.fillRect(-origin.x, -origin.y, a.width, w);
-    ctx.fillRect(-origin.x, a.height - w - origin.y, a.width, w);
-    ctx.fillRect(-origin.x, -origin.y, w, a.height);
-    ctx.fillRect(a.width - w - origin.x, -origin.y, w, a.height);
-    ctx.fillStyle = theme.wallEdge || '#57457a';
-    ctx.fillRect(-origin.x, -origin.y + w - 2, a.width, 2);
-    ctx.fillRect(-origin.x, a.height - w - origin.y, a.width, 2);
-    ctx.fillRect(-origin.x + w - 2, -origin.y, 2, a.height);
-    ctx.fillRect(a.width - w - origin.x, -origin.y, 2, a.height);
-
-    // Columnas de la arena (día 18): sombra, cara y borde con el tema de la arena. Son las de
-    // `arena.obstacles`: frenan el paso y cortan la visión (DS.Perception).
-    var pil = theme.pillar || {};
-    var obs = a.obstacles || [];
-    for (i = 0; i < obs.length; i++) {
-      var ob = obs[i];
-      var ox = Math.round(ob.x - origin.x), oy = Math.round(ob.y - origin.y);
-      var ow = Math.round(ob.w), oh = Math.round(ob.h);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-      ctx.fillRect(ox + 3, oy + oh - 5, ow, 5);
-      ctx.fillStyle = pil.face || '#2f2647';
-      ctx.fillRect(ox, oy + 6, ow, oh - 6);
-      ctx.fillStyle = pil.top || '#4a3d66';
-      ctx.fillRect(ox, oy, ow, 6);
-      ctx.fillStyle = pil.edge || '#6f5c94';
-      ctx.fillRect(ox, oy, ow, 2);
-      ctx.fillRect(ox, oy + 6, 2, oh - 6);
-    }
+    // Fondo estático de la arena (tema del patio o del templo, suelo, líneas guía, muros y columnas):
+    // canvas fuera de pantalla cacheado por arena y tema, o reserva sin DOM (día 27).
+    if (DS.ArenaScene && DS.ArenaScene.drawStage) DS.ArenaScene.drawStage(ctx, a, origin, view);
 
     // Enemigos: primero las marcas del suelo, luego los cuerpos.
     for (i = 0; i < this.enemies.length; i++) {

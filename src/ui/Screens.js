@@ -594,7 +594,10 @@
     /** Texto de estado del audio en el menú ("activo", "toca la pantalla…", "no disponible…"). */
     setAudioStatus: function (text) {
       if (!this.els || !this.els.audioStatus) return;
-      this.els.audioStatus.textContent = 'Audio: ' + (text || '');
+      var txt = 'Audio: ' + (text || '');
+      if (this._audioStatusText === txt) return;
+      this._audioStatusText = txt;
+      this.els.audioStatus.textContent = txt;
     },
 
     toggleControls: function () {
@@ -605,12 +608,22 @@
       if (btn) btn.setAttribute('aria-expanded', String(!panel.hidden));
     },
 
+    // Día 27: los textos del HUD que se refrescan cada fotograma (etiqueta de oleada y FPS) solo
+    // tocan el DOM cuando cambian. Antes `textContent` se reescribía en cada render aunque fuera el
+    // mismo texto (más de 1 000 mutaciones de DOM en 15 s de partida).
     setFps: function (fps) {
-      if (this.els && this.els.fps) this.els.fps.textContent = fps + ' FPS';
+      if (!this.els || !this.els.fps) return;
+      var txt = fps + ' FPS';
+      if (this._fpsText === txt) return;
+      this._fpsText = txt;
+      this.els.fps.textContent = txt;
     },
 
     setSceneLabel: function (text) {
-      if (this.els && this.els.scene) this.els.scene.textContent = text;
+      if (!this.els || !this.els.scene) return;
+      if (this._sceneText === text) return;
+      this._sceneText = text;
+      this.els.scene.textContent = text;
     },
 
     /**

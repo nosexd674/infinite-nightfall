@@ -443,48 +443,169 @@
     ctx.restore();
   };
 
-  ArenaScene.prototype.render = function (ctx) {
+  // ---------------------------------------------------------------------------------------------
+  // Día 27: fondo estático de la arena (suelo, líneas guía, muros y columnas) en un canvas fuera de
+  // pantalla. Se pinta una vez por arena y tema y cada fotograma solo se copia la parte visible con
+  // un drawImage (1 llamada en vez de ~100 fillRect). Sin DOM (pruebas en Node) se pinta sobre el
+  // propio contexto como antes, celda a celda, sin cambiar el resultado.
+  var stageCache = {};
+  var STAGE_PILLAR = { face: '#2f2647', top: '#4a3d66', edge: '#6f5c94' };
+
+  function stageTheme(a) {
+    var t = (a && a.theme) || {};
+    return {
+      outer: t.outer || '#07060c',
+      floorA: t.floorA || '#1b1828',
+      floorB: t.floorB || '#181523',
+      line: t.line || '#221e33',
+      wall: t.wall || '#3a2f52',
+      wallEdge: t.wallEdge || '#57457a',
+      pillar: t.pillar || STAGE_PILLAR
+    };
+  }
+
+  function stageKey(a, theme) {
+    return (a.id || 'arena') + '|' + a.width + 'x' + a.height + '|' + a.tile + '|' + (a.wall || 0) + '|' + theme.outer + '|' + theme.floorA + '|' + theme.floorB + '|' + theme.wall;
+  }
+
+  function paintStageWorld(c, a, theme) {
+    var tile = a.tile, w = a.wall || 0, row, col;
+    var cols = Math.ceil(a.width / tile), rows = Math.ceil(a.height / tile);
+    for (row = 0; row < rows; row++) {
+      for (col = 0; col < cols; col++) {
+        c.fillStyle = (row + col) % 2 === 0 ? theme.floorA : theme.floorB;
+        c.fillRect(col * tile, row * tile, Math.min(tile, a.width - col * tile), Math.min(tile, a.height - row * tile));
+      }
+    }
+    c.fillStyle = theme.line;
+    c.fillRect(0, Math.floor(a.height / 2), a.width, 1);
+    c.fillRect(Math.floor(a.width / 2), 0, 1, a.height);
+    if (w > 0) {
+      c.fillStyle = theme.wall;
+      c.fillRect(0, 0, a.width, w);
+      c.fillRect(0, a.height - w, a.width, w);
+      c.fillRect(0, 0, w, a.height);
+      c.fillRect(a.width - w, 0, w, a.height);
+      c.fillStyle = theme.wallEdge;
+      c.fillRect(0, w - 2, a.width, 2);
+      c.fillRect(0, a.height - w, a.width, 2);
+      c.fillRect(w - 2, 0, 2, a.height);
+      c.fillRect(a.width - w, 0, 2, a.height);
+    }
+    var obs = a.obstacles || [], pil = theme.pillar || STAGE_PILLAR;
+    for (var i = 0; i < obs.length; i++) {
+      var ob = obs[i];
+      var ox = Math.round(ob.x), oy = Math.round(ob.y);
+      var ow = Math.round(ob.w), oh = Math.round(ob.h);
+      c.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      c.fillRect(ox + 3, oy + oh - 5, ow, 5);
+      c.fillStyle = pil.face || '#2f2647';
+      c.fillRect(ox, oy + 6, ow, oh - 6);
+      c.fillStyle = pil.top || '#4a3d66';
+      c.fillRect(ox, oy, ow, 6);
+      c.fillStyle = pil.edge || '#6f5c94';
+      c.fillRect(ox, oy, ow, 2);
+      c.fillRect(ox, oy + 6, 2, oh - 6);
+    }
+  }
+
+  function getStageCanvas(a, theme) {
+    var key = stageKey(a, theme);
+    if (Object.prototype.hasOwnProperty.call(stageCache, key)) return stageCache[key];
+    var cv = null;
+    try {
+      var doc = root.document;
+      if (doc && typeof doc.createElement === 'function') {
+        cv = doc.createElement('canvas');
+        cv.width = a.width;
+        cv.height = a.height;
+        var c = cv.getContext && cv.getContext('2d');
+        if (!c) cv = null;
+        else paintStageWorld(c, a, theme);
+      }
+    } catch (e) {
+      cv = null;
+    }
+    stageCache[key] = cv;
+    return cv;
+  }
+
+  /** Dibuja el fondo estático de la arena visible desde `origin` (y `view` para la reserva sin DOM). */
+  function drawStage(ctx, arena, origin, view) {
     var CONFIG = DS.CONFIG;
-    var a = this.arena;
-    var view = this.camera.getVisibleRect();
-    var origin = this.camera.getOrigin();
-    var tile = a.tile;
-
-    // Fondo exterior
-    ctx.fillStyle = '#07060c';
-    ctx.fillRect(0, 0, CONFIG.logicalWidth, CONFIG.logicalHeight);
-
-    // Suelo embaldosado (solo las celdas visibles)
+    var W = CONFIG.logicalWidth, H = CONFIG.logicalHeight;
+    var theme = stageTheme(arena);
+    ctx.fillStyle = theme.outer;
+    ctx.fillRect(0, 0, W, H);
+    if (typeof ctx.drawImage === 'function') {
+      var cv = getStageCanvas(arena, theme);
+      if (cv) {
+        var ox = Math.round(origin.x), oy = Math.round(origin.y);
+        var sx = Math.max(0, Math.min(cv.width, ox));
+        var sy = Math.max(0, Math.min(cv.height, oy));
+        var sw = Math.min(W, cv.width - sx);
+        var sh = Math.min(H, cv.height - sy);
+        if (sw > 0 && sh > 0) ctx.drawImage(cv, sx, sy, sw, sh, sx - ox, sy - oy, sw, sh);
+        return;
+      }
+    }
+    // Reserva sin DOM: mismas celdas visibles que antes (solo las que caen en el encuadre).
+    var tile = arena.tile;
+    view = view || { left: origin.x, top: origin.y, right: origin.x + W, bottom: origin.y + H };
     var startCol = Math.floor(Math.max(0, view.left) / tile);
-    var endCol = Math.ceil(Math.min(a.width, view.right) / tile);
+    var endCol = Math.ceil(Math.min(arena.width, view.right) / tile);
     var startRow = Math.floor(Math.max(0, view.top) / tile);
-    var endRow = Math.ceil(Math.min(a.height, view.bottom) / tile);
+    var endRow = Math.ceil(Math.min(arena.height, view.bottom) / tile);
     for (var row = startRow; row < endRow; row++) {
       for (var col = startCol; col < endCol; col++) {
-        ctx.fillStyle = (row + col) % 2 === 0 ? '#1b1828' : '#181523';
+        ctx.fillStyle = (row + col) % 2 === 0 ? theme.floorA : theme.floorB;
         ctx.fillRect(col * tile - origin.x, row * tile - origin.y, tile, tile);
       }
     }
+    ctx.fillStyle = theme.line;
+    ctx.fillRect(0, Math.floor(arena.height / 2) - origin.y, W, 1);
+    ctx.fillRect(Math.floor(arena.width / 2) - origin.x, 0, 1, H);
+    var w = arena.wall || 0;
+    if (w > 0) {
+      ctx.fillStyle = theme.wall;
+      ctx.fillRect(-origin.x, -origin.y, arena.width, w);
+      ctx.fillRect(-origin.x, arena.height - w - origin.y, arena.width, w);
+      ctx.fillRect(-origin.x, -origin.y, w, arena.height);
+      ctx.fillRect(arena.width - w - origin.x, -origin.y, w, arena.height);
+      ctx.fillStyle = theme.wallEdge;
+      ctx.fillRect(-origin.x, -origin.y + w - 2, arena.width, 2);
+      ctx.fillRect(-origin.x, arena.height - w - origin.y, arena.width, 2);
+      ctx.fillRect(-origin.x + w - 2, -origin.y, 2, arena.height);
+      ctx.fillRect(arena.width - w - origin.x, -origin.y, 2, arena.height);
+    }
+    var obs = arena.obstacles || [], pil = theme.pillar || STAGE_PILLAR;
+    for (var i = 0; i < obs.length; i++) {
+      var ob = obs[i];
+      var ox2 = Math.round(ob.x - origin.x), oy2 = Math.round(ob.y - origin.y);
+      var ow = Math.round(ob.w), oh = Math.round(ob.h);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      ctx.fillRect(ox2 + 3, oy2 + oh - 5, ow, 5);
+      ctx.fillStyle = pil.face || '#2f2647';
+      ctx.fillRect(ox2, oy2 + 6, ow, oh - 6);
+      ctx.fillStyle = pil.top || '#4a3d66';
+      ctx.fillRect(ox2, oy2, ow, 6);
+      ctx.fillStyle = pil.edge || '#6f5c94';
+      ctx.fillRect(ox2, oy2, ow, 2);
+      ctx.fillRect(ox2, oy2 + 6, 2, oh - 6);
+    }
+  }
 
-    // Línea de guía central para que se note el desplazamiento de la cámara
-    ctx.fillStyle = '#221e33';
-    var cy = Math.floor(a.height / 2) - origin.y;
-    var cx = Math.floor(a.width / 2) - origin.x;
-    ctx.fillRect(0, cy, CONFIG.logicalWidth, 1);
-    ctx.fillRect(cx, 0, 1, CONFIG.logicalHeight);
+  ArenaScene.drawStage = drawStage;
+  /** Vacía la caché del fondo estático (pruebas y depuración). */
+  ArenaScene.resetStageCache = function () { stageCache = {}; };
 
-    // Muros del borde de la arena (mismo grosor que usa la colisión)
-    var w = a.wall;
-    ctx.fillStyle = '#3a2f52';
-    ctx.fillRect(-origin.x, -origin.y, a.width, w);
-    ctx.fillRect(-origin.x, a.height - w - origin.y, a.width, w);
-    ctx.fillRect(-origin.x, -origin.y, w, a.height);
-    ctx.fillRect(a.width - w - origin.x, -origin.y, w, a.height);
-    ctx.fillStyle = '#57457a';
-    ctx.fillRect(-origin.x, -origin.y + w - 2, a.width, 2);
-    ctx.fillRect(-origin.x, a.height - w - origin.y, a.width, 2);
-    ctx.fillRect(-origin.x + w - 2, -origin.y, 2, a.height);
-    ctx.fillRect(a.width - w - origin.x, -origin.y, 2, a.height);
+  ArenaScene.prototype.render = function (ctx) {
+    var a = this.arena;
+    var view = this.camera.getVisibleRect();
+    var origin = this.camera.getOrigin();
+
+    // Fondo estático (suelo, líneas guía y muros): canvas cacheado o reserva sin DOM (día 27).
+    drawStage(ctx, a, origin, view);
 
     // Maniquí (con su aviso/ataque/aturdimiento), jugador, defensa, corte, números y avisos
     this.dummy.draw(ctx, origin);

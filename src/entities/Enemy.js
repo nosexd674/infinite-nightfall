@@ -250,7 +250,8 @@
   Enemy.prototype._updateCore = function (dt, arena, target, opts) {
     opts = opts || {};
     var dtMs = dt * 1000;
-    this.pendingHits = [];
+    // Día 27: se reutiliza el array (antes se creaba uno nuevo por enemigo y por fotograma).
+    if (this.pendingHits.length) this.pendingHits.length = 0;
     if (this.blinkMsLeft > 0) this.blinkMsLeft = Math.max(0, this.blinkMsLeft - dtMs);
     if (this.healFlashMs > 0) this.healFlashMs = Math.max(0, this.healFlashMs - dtMs);
 

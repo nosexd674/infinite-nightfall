@@ -131,6 +131,8 @@ referencia a ningún fotograma del anime.
   `docs/capturas/dia20-tormenta-orbe.png` son pantallas del propio juego en Chrome (no son assets
   del paquete). El paquete no añade imágenes, fuentes ni audio.
 
+- **v1.15.0 (día 27):** **sin cambios de assets**. Día de optimización: solo cambia código (`src/ui/Screens.js`, `src/scenes/ArenaScene.js`, `src/scenes/RunScene.js`, `src/entities/Enemy.js`), pruebas (`tests/perf.test.js`), herramientas de medición (`tools/perf/`, `docs/PERF.md`, `docs/perf/`) y documentos. El arte y el audio siguen siendo procedurales y no hay recursos nuevos; las capturas `docs/capturas/dia27-optimizacion-*.png` son pantallas del propio juego y no van en el paquete.
+
 - **v1.14.0 (día 26):** **sin cambios de assets**. Día de QA de regresión: solo cambia código (`src/scenes/RunScene.js`, `src/main.js`), pruebas (`tests/qa.test.js`) y documentos. No hay imágenes, fuentes, audio ni recursos nuevos; las capturas `docs/capturas/dia26-qa-*.png` son pantallas del propio juego y no van en el paquete.
 
 - **v1.13.0 (día 25):** **sin cambios de assets**. Día de balance: solo se añaden documentos (`docs/BALANCE.md`), mediciones (`docs/balance/`) y herramientas de desarrollo (`tools/balance/`), que no van en el paquete; el único cambio de datos es la curación de la mejora «Sed de sangre» (`src/data/progressionConfig.js`, +2 → +1 PV por baja). No hay imágenes, fuentes, audio ni recursos nuevos.
