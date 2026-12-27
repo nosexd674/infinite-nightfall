@@ -240,6 +240,9 @@
     this.effects.reset();
     this._prevHp = this.combat ? this.combat.hp : 0;
     this._prevParry = this.combat ? (this.combat.parryCount || 0) : 0;
+    // Audio (día 24): estado anterior para avisar de cada acción una sola vez.
+    this._prevCombatState = 'idle';
+    this._prevOffering = false;
     if (this.player && this.player.setAnim) this.player.setAnim('idle', 0);
     this.enemies = [];
     this.boss = null;
@@ -475,6 +478,7 @@
       var heavyHit = h.attackId === heavy.id;
       // Chispas en el punto de impacto (más y más cálidas en el pesado).
       this.effects.spawnHit(h.x, h.y + 6, this.combat.facing.x, this.combat.facing.y, heavyHit);
+      if (DS.Audio) DS.Audio.play(heavyHit ? 'hitHeavy' : 'hit');
     }
   };
 
@@ -486,6 +490,7 @@
     if (phase !== 'active' || prev === 'active') return;
     var def = this.combat.getAttack();
     if (!def) return;
+    if (DS.Audio) DS.Audio.play(this.combat.heavy ? 'attackHeavy' : 'attackLight');
     var chain = DS.COMBAT_CONFIG.lightChain || [];
     var waterId = chain.length >= 3 ? chain[2].id : 'light3';
     var ang = this._facingAngle();
@@ -518,6 +523,7 @@
         cx = e.x;
         cy = e.y;
         this.effects.spawnDeath(e.x, e.y, e.cfg.palette);
+        if (DS.Audio) DS.Audio.play('enemyDeath');
         this.stats.kills++;
         if (e.elite) this.stats.eliteKills++; // día 19: élites derrotadas
         // XP por demonio derrotado (dato en progressionConfig.enemyXp) con la mejora 'Ojo experto'
@@ -796,7 +802,10 @@
         e.speedMul = evFx.enemySpeedMul || 1;
       }
       var eOldX = e.x, eOldY = e.y;
+      var eWasState = e.state;
       e.update(dt, this.arena, playerAlive ? this.player : null, eopts);
+      // Aviso de ataque enemigo (día 24): un pitido al entrar en el aviso.
+      if (e.state === 'telegraph' && eWasState !== 'telegraph' && DS.Audio) DS.Audio.play('telegraph');
       // Columnas de la arena (día 18): los demonios tampoco las atraviesan.
       if (DS.Arena && this.arena && !e.isBoss) DS.Arena.resolveMove(e, eOldX, eOldY, this.arena);
       if (e.pendingHits && e.pendingHits.length > 0) {
@@ -831,11 +840,28 @@
     this.combat.update(dtMs, targets);
     // Día 23: gesto de daño, destello del parry y animación del sprite del jugador.
     if (this.combat.hp < this._prevHp && this.player.notifyHurt) this.player.notifyHurt();
+    if (this.combat.hp < this._prevHp && DS.Audio) DS.Audio.play('hurt');
     this._prevHp = this.combat.hp;
     if ((this.combat.parryCount || 0) > this._prevParry) {
       if (this.effects && this.effects.spawnParry) this.effects.spawnParry(this.player.x, this.player.y - 2);
+      if (DS.Audio) DS.Audio.play('parry');
     }
     this._prevParry = this.combat.parryCount || 0;
+    // Audio (día 24): ataque, habilidad, esquiva, guardia y nivel/mejora una vez por transición.
+    if (DS.Audio) {
+      var cState = this.combat.getState ? this.combat.getState() : 'idle';
+      var cPrev = this._prevCombatState || 'idle';
+      if (cState !== cPrev) {
+        if (cState === 'attack') DS.Audio.play(this.combat.heavy ? 'attackHeavy' : 'attackLight');
+        else if (cState === 'skill') DS.Audio.play('skill');
+        else if (cState === 'dodge') DS.Audio.play('dodge');
+        else if (cState === 'guard') DS.Audio.play('guard');
+      }
+      this._prevCombatState = cState;
+      var offering = !!(this.progression && this.progression.isOffering && this.progression.isOffering());
+      if (offering && !this._prevOffering) DS.Audio.play('level');
+      this._prevOffering = offering;
+    }
     if (this.player.syncCombatAnim) this.player.syncCombatAnim(this.combat, dt);
     this._processSwingFx();
     this._processHits();
@@ -845,6 +871,7 @@
       this.boss.phaseEventPending = false;
       if (this.bossStats) this.bossStats.phasesReached = 2;
       this.banner = { text: '¡FASE 2!', msLeft: 900, lifeMs: 900 };
+      if (DS.Audio) DS.Audio.play('boss');
     }
     this._syncBossStats(dtMs);
     this._syncStats();

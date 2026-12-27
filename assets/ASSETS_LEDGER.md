@@ -131,7 +131,18 @@ referencia a ningún fotograma del anime.
   `docs/capturas/dia20-tormenta-orbe.png` son pantallas del propio juego en Chrome (no son assets
   del paquete). El paquete no añade imágenes, fuentes ni audio.
 
+- **v1.12.0 (día 24):** **audio original nuevo, sin archivos**. Todos los sonidos se sintetizan en
+  el navegador con Web Audio a partir de `src/data/audioConfig.js` (`DS.AUDIO_CONFIG`) y
+  `src/systems/Audio.js` (`DS.Audio`): 15 efectos (ataque ligero y pesado, habilidad, impacto e
+  impacto pesado, parry, esquiva, guardia, daño, muerte de enemigo, aviso de ataque, nivel/mejora,
+  jefe, selección de menú y oleada) y 2 pistas de música en bucle («Noche de la Mariposa» para el
+  menú y «Filo en la Niebla» para la partida), compuestas para este proyecto por el agente Buffy
+  (notas MIDI y recetas de síntesis escritas a mano; sin muestras, sin melodías de terceros, nada
+  del anime ni de juegos oficiales). **Autor:** equipo del proyecto (Buffy). **Origen:** código
+  propio. **Licencia:** la del proyecto (fan game no comercial). No se añaden archivos de audio al
+  paquete (`assets/` sigue vacía); el paquete no hace peticiones de red.
+
 ## Archivos referenciados
 
 Ninguno. `index.html` solo carga CSS y scripts del propio proyecto; no hay fuentes, imágenes ni
-audio externos, ni URLs de red.
+audio externos (el audio se sintetiza con Web Audio), ni URLs de red.

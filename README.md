@@ -3,19 +3,19 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.11.0 (día 23 — arte final inicial: spritesheets, animaciones esenciales, paleta y VFX prioritarios)**.
+Versión: **v1.12.0 (día 24 — audio y feedback: SFX y música originales con Web Audio, mezcla y opciones)**.
 
-**Novedades de la v1.11.0 (día 23):** **arte original 100 % procedural** (sin PNG, sin red, sin material del anime/manga/juegos oficiales):
-`src/data/palette.js` (`DS.PALETTE` / `DS.Palette`: paleta unificada «Noche de la Mariposa», 70 colores con nombre, valor y uso; tabla en `docs/PALETA.md`),
-`src/data/spriteConfig.js` (`DS.SPRITE_CONFIG`) y `src/systems/Sprites.js` (`DS.Sprites`: genera hojas de sprites por código con rectángulos de píxeles; en el navegador cada fotograma se pre-renderiza en un canvas y se dibuja con `drawImage`, en las pruebas con `fillRect`).
-**Jugador** (Tanjiro, Zenitsu e Inosuke): sprites de 16×20 con **reposo, correr en las 4 direcciones, ataque (3 fotogramas), esquiva, guardia, parry y daño**.
-**Enemigos principales**: **acechador, bruto y hostigador** animados (reposo, correr, aviso, golpe, aturdido y muerte); los arquetipos nuevos del día 19, el maniquí y los **jefes conservan su dibujo provisional** (pendiente).
-**VFX prioritarios** con la paleta nueva: estela de katana (halo + arco), impactos, **parry** (anillo, cruz de luz y chispas), **muerte de enemigo** (anillo rojo/ámbar + partículas) y **avisos de ataque** (arco tenue, carga y «!»).
-Sin dependencias, sin recursos externos; las hojas se construyen en diferido después del arranque (`DS.Sprites.prewarm()`, no bloquea). Hitboxes, combate, modos, guardado, jefes, cartas y pruebas siguen igual; las pruebas nuevas están en `tests/art.test.js` (348 pruebas en total).
+**Novedades de la v1.12.0 (día 24):** **audio original 100 % sintetizado por código con Web Audio** (sin archivos de audio, sin red y sin material del anime/manga/juegos oficiales):
+`src/data/audioConfig.js` (`DS.AUDIO_CONFIG`: 15 efectos en capas de tono y ruido, 2 pistas de música con notas MIDI, volúmenes por defecto y conversión MIDI→Hz) y `src/systems/Audio.js` (`DS.Audio`: contexto perezoso, `unlock`, `play`, `startMusic`/`stopMusic` en bucle, buses de música y efectos, ajustes, estado y reserva sin Web Audio).
+**SFX:** ataque ligero y pesado, habilidad, impacto e impacto pesado, parry, esquiva, guardia, daño, muerte de enemigo, aviso de ataque enemigo, nivel/mejora, jefe (fase 2), selección de menú y oleada.
+**Música:** «Noche de la Mariposa» (menú, bucle de 4,8 s) y «Filo en la Niebla» (partida y entrenamiento, bucle de 2,4 s).
+**Mezcla y opciones en el menú:** volumen de **Música** y de **Efectos** por separado (sliders), botón **Silencio** y línea de estado («activo», «toca la pantalla para activarlo», «en silencio», «no disponible en este navegador»).
+**Guardado local v2:** el JSON pasa a `version: 2` y añade `audio: { music, sfx, muted }`; los guardados v1 y v0 se **migran** sin perder récords ni selección, y un audio inválido se repara con aviso.
+El audio **arranca con el primer toque, clic o tecla** (política de móviles); si el navegador lo bloquea o no tiene Web Audio, el juego sigue igual en silencio. La partida, los modos, el guardado, los récords, los jefes, las cartas, el arte y las 348 pruebas anteriores siguen igual; las pruebas nuevas están en `tests/audio.test.js` (358 pruebas en total).
 
 **Novedades de la v1.10.0 (día 22):** **guardado local versionado** en el almacén del navegador
 (clave propia `infinite-nightfall.save`, `src/data/saveConfig.js` → `DS.SAVE_CONFIG`, lógica en
-`src/systems/Save.js` → `DS.Save`): el JSON lleva `version: 1` y guarda **récords por modo**,
+`src/systems/Save.js` → `DS.Save`): el JSON llevaba `version: 1` (hoy `version: 2`, ver la v1.12.0) y guarda **récords por modo**,
 **ajustes** (modo, personaje y arena elegidos) y **desbloqueos** (personajes y arenas; hoy no hay
 nada bloqueado, así que se guardan todos los existentes, sin sistemas de bloqueo nuevos). Si el
 guardado es de una versión anterior sin número de versión (v0), se **migra** a la v1; si está
@@ -301,11 +301,11 @@ la partida o el entrenamiento.
 
 ## Créditos y licencia
 
-- Idea y dirección: Nose Xd. Código y arte provisional: equipo del proyecto (agente Buffy).
+- Idea y dirección: Nose Xd. Código, arte y audio: equipo del proyecto (agente Buffy).
 - Inspirado en Demon Slayer / Kimetsu no Yaiba. **Fan game no comercial**, sin afiliación con los
   titulares de la obra, sin anuncios ni compras.
-- Todo el arte es original y se dibuja en el momento con Canvas; no hay ningún recurso del anime,
-  del manga ni de juegos oficiales.
+- Todo el arte es original y se dibuja en el momento con Canvas y todo el audio es original y se
+  sintetiza con Web Audio; no hay ningún recurso del anime, del manga ni de juegos oficiales.
 
 ## Estructura
 
@@ -313,5 +313,5 @@ la partida o el entrenamiento.
 index.html              Página del juego
 styles/main.css         Estilos
 src/                    Código del juego (scripts clásicos, sin módulos ES)
-assets/                 Carpeta reservada para arte y audio futuros (ahora vacía)
+assets/                 Carpeta reservada (vacía: arte y audio son procedurales)
 ```

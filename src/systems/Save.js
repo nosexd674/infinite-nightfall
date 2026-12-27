@@ -1,15 +1,16 @@
 /* Guardado local versionado (día 22): carga, migración, saneado y escritura en localStorage.
-   Sin red. Se carga después de ModeRecords.js (necesita DS.ModeRecords, DS.ModeConfig,
-   DS.Characters, DS.Arena y DS.CHARACTER_CONFIG/DS.ARENA_CONFIG).
+   Sin red. Se carga después de ModeRecords.js y audioConfig.js (necesita DS.ModeRecords,
+   DS.ModeConfig, DS.Characters, DS.Arena, DS.CHARACTER_CONFIG/DS.ARENA_CONFIG y
+   DS.AUDIO_CONFIG). Día 24: versión 2 del formato, con los ajustes de audio (`audio`).
 
    Principios:
    - Nunca lanza: todo (acceso a localStorage, JSON.parse, escritura, cuota llena, almacenamiento
      bloqueado o ausente) va en try/catch y devuelve un estado válido o `false`.
    - `load(storage)` devuelve { state, status, notice, dropped, migrated } con status:
        'empty'       no había guardado (primera vez): valores por defecto, sin aviso
-       'ok'          guardado v1 válido
-       'migrated'    guardado de una versión anterior migrado a la v1 (aviso)
-       'repaired'    guardado v1 con partes inválidas descartadas (aviso)
+       'ok'          guardado v2 válido
+       'migrated'    guardado de una versión anterior (v0 o v1) migrado a la v2 (aviso)
+       'repaired'    guardado v2 con partes inválidas descartadas (aviso)
        'corrupt'     texto no JSON o forma imposible: valores por defecto (aviso)
        'future'      versión mayor que la actual: valores por defecto (aviso)
        'unavailable' no hay almacenamiento o está bloqueado: valores por defecto (aviso)
@@ -49,12 +50,19 @@
     return { characters: chars, arenas: arenas };
   }
 
+  /** Ajustes de audio por defecto (día 24): volumen de música y efectos (0..1) y silencio. */
+  function defaultAudio() {
+    var d = (DS.AUDIO_CONFIG && DS.AUDIO_CONFIG.defaults) || { music: 0.6, sfx: 0.8, muted: false };
+    return { music: d.music, sfx: d.sfx, muted: !!d.muted };
+  }
+
   function defaultState() {
     return {
       version: currentVersion(),
       records: {},
       selection: { mode: defaultMode(), character: defaultCharacter(), arena: defaultArena() },
-      unlocks: allUnlocks()
+      unlocks: allUnlocks(),
+      audio: defaultAudio()
     };
   }
 
@@ -91,6 +99,37 @@
     return bad;
   }
 
+  /** Sanea los ajustes de audio (día 24): volúmenes 0..1 y silencio booleano. */
+  function sanitizeAudio(audio) {
+    var d = defaultAudio();
+    var out = { music: d.music, sfx: d.sfx, muted: d.muted };
+    if (!isObj(audio)) return out;
+    var k, v;
+    for (k in { music: 1, sfx: 1 }) {
+      if (!hasOwn(audio, k)) continue;
+      v = audio[k];
+      if (typeof v === 'number' && isFinite(v)) out[k] = v < 0 ? 0 : (v > 1 ? 1 : v);
+    }
+    if (hasOwn(audio, 'muted')) out.muted = !!audio.muted;
+    return out;
+  }
+
+  /** Cuenta ajustes de audio inválidos presentes (para el aviso de reparación). */
+  function countBadAudio(audio) {
+    if (audio === undefined) return 0; // guardado v1 recién migrado: se completa con los valores por defecto
+    if (!isObj(audio)) return 1;
+    var bad = 0;
+    var keys = ['music', 'sfx'];
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (!hasOwn(audio, k)) continue;
+      var v = audio[k];
+      if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 1) bad++;
+    }
+    if (hasOwn(audio, 'muted') && typeof audio.muted !== 'boolean') bad++;
+    return bad;
+  }
+
   /** Sanea un estado completo. Devuelve { state, dropped }. */
   function sanitize(raw) {
     var out = defaultState();
@@ -104,6 +143,8 @@
     dropped += countBadSelection(raw.selection);
     out.selection = sanitizeSelection(raw.selection);
     out.unlocks = allUnlocks();
+    dropped += countBadAudio(raw.audio);
+    out.audio = sanitizeAudio(raw.audio);
     out.version = currentVersion();
     return { state: out, dropped: dropped };
   }
@@ -151,7 +192,8 @@
     var guard = 0;
     while (ver < cur && guard++ < 50) {
       if (ver === 0) data = migrateLegacy(data);
-      else data = { version: cur, records: data.records, selection: data.selection, unlocks: data.unlocks };
+      else if (ver === 1) data = { version: 2, records: data.records, selection: data.selection, unlocks: data.unlocks, audio: data.audio };
+      else data = { version: cur, records: data.records, selection: data.selection, unlocks: data.unlocks, audio: data.audio };
       if (!(data.version > ver)) data.version = cur;
       ver = data.version;
     }
@@ -243,6 +285,8 @@
     defaultState: defaultState,
     allUnlocks: allUnlocks,
     sanitize: sanitize,
+    sanitizeAudio: sanitizeAudio,
+    defaultAudio: defaultAudio,
     migrate: migrate,
     migrateLegacy: migrateLegacy,
     memoryStorage: memoryStorage,

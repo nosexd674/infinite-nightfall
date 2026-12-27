@@ -90,6 +90,7 @@
         // Si venimos del resultado (reintentar), la escena 'run' ya está activa: se reinicia a mano.
         if (scenes.currentName === 'run') runScene.enter();
         else scenes.change('run');
+        audioMusic('run');
         DS.Screens.showArena();
         DS.Screens.setSceneLabel(DS.ModeConfig ? DS.ModeConfig.resolve(selectedMode).name : 'Partida');
         syncOverlays();
@@ -104,6 +105,14 @@
       },
       onMenu: goMenu
     });
+
+    // Audio (día 24): sistema de sonido original con Web Audio. No crea el AudioContext al
+    // arrancar (los navegadores móviles lo bloquean sin gesto): se desbloquea con el primer
+    // toque o tecla (ver más abajo). Los ajustes guardados se aplican ya.
+    if (DS.Audio) {
+      DS.Audio.init();
+      DS.Audio.applySettings(flow.audio);
+    }
 
     var loop = new DS.GameLoop({
       step: CONFIG.step,
@@ -158,6 +167,30 @@
     }
 
     // Entrenamiento: la arena de siempre con el maniquí (que no puede matar).
+    function audioPlay(name) { if (DS.Audio && DS.Audio.play) DS.Audio.play(name); }
+    function audioMusic(id) { if (DS.Audio && DS.Audio.startMusic) DS.Audio.startMusic(id); }
+    function currentAudio() { return { music: flow.audio.music, sfx: flow.audio.sfx, muted: !!flow.audio.muted }; }
+    function syncAudioUi() {
+      if (DS.Screens.setAudio) DS.Screens.setAudio(flow.audio);
+      if (DS.Screens.setAudioStatus && DS.Audio && DS.Audio.statusText) DS.Screens.setAudioStatus(DS.Audio.statusText());
+    }
+    /** Cambio de mezcla desde el menú (día 24): aplica, guarda en el guardado local y avisa. */
+    function onAudioChange(change) {
+      if (!DS.Audio || !DS.Audio.applySettings) return;
+      var next = currentAudio();
+      if (change) for (var k in change) if (Object.prototype.hasOwnProperty.call(change, k)) next[k] = change[k];
+      var applied = DS.Audio.applySettings(next);
+      if (flow.setAudio) flow.setAudio(applied);
+      syncAudioUi();
+      if (!change || change.music === undefined) audioPlay('select');
+    }
+    /** Primer toque/tecla (día 24): desbloquea el audio y arranca la música pendiente. */
+    function unlockAudio() {
+      if (!DS.Audio || !DS.Audio.unlock) return;
+      DS.Audio.unlock();
+      syncAudioUi();
+    }
+
     function goArena() {
       app.mode = 'arena';
       app.paused = false;
@@ -165,6 +198,7 @@
       input.clear();
       arenaScene.setCharacter(selectedCharacter); // el entrenamiento usa el personaje elegido
       scenes.change('arena');
+      audioMusic('run');
       DS.Screens.showArena();
       DS.Screens.setSceneLabel('Entrenamiento · maniquí');
       syncOverlays();
@@ -176,6 +210,7 @@
       loop.setPaused(false);
       input.clear();
       scenes.change('menu');
+      audioMusic('menu');
       DS.Screens.showMenu();
       // Récords y aviso del guardado al día (día 22): el menú muestra las marcas guardadas.
       if (DS.Screens.setRecords) DS.Screens.setRecords(flow.records);
@@ -289,11 +324,11 @@
     }
 
     DS.Screens.init({
-      onStart: function () { flow.openIntro(); },
+      onStart: function () { audioPlay('select'); flow.openIntro(); },
       onTraining: goArena,
       onIntroStart: function () { flow.beginRun(); },
       onIntroBack: function () { flow.backToMenu(); },
-      onRetry: function () { flow.retry(); },
+      onRetry: function () { audioPlay('select'); flow.retry(); },
       onResultMenu: function () { flow.backToMenu(); },
       onRestartPause: function () { restartRun(); },
       onSelectMode: function (id) {
@@ -301,22 +336,26 @@
         selectedMode = id;
         flow.setGameMode(id);
         DS.Screens.setMode(DS.ModeConfig.get(id));
+        audioPlay('select');
       },
       onSelectCharacter: function (id) {
         if (!DS.Characters || !DS.Characters.has(id)) return;
         selectedCharacter = id;
         flow.setCharacter(id);
         DS.Screens.setCharacter(DS.Characters.get(id));
+        audioPlay('select');
       },
       onSelectArena: function (id) {
         if (!DS.Arena || !DS.Arena.has(id)) return;
         selectedArena = id;
         if (flow.setArena) flow.setArena(id);
         DS.Screens.setArena(DS.Arena.get(id));
+        audioPlay('select');
       },
       onSaveNotice: function (info) {
         DS.Screens.setSaveNote(info && info.notice ? info.notice : null);
       },
+      onAudioChange: function (change) { onAudioChange(change); },
       onPickCard: function (index) { pickCard(index); },
       onPause: function () { if (inPlayable()) setPaused(true); },
       onResume: function () { setPaused(false); },
@@ -362,9 +401,15 @@
     });
 
     scenes.change('menu');
+    syncAudioUi();
+    audioMusic('menu');
     DS.Screens.showMenu();
     if (DS.Screens.setRecords) DS.Screens.setRecords(flow.records);
     if (DS.Screens.setSaveNote) DS.Screens.setSaveNote(flow.saveNotice || null);
+    // El audio se desbloquea con el primer toque, clic o tecla (política de móviles).
+    doc.addEventListener('pointerdown', unlockAudio, true);
+    if (doc.addEventListener) doc.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+    root.addEventListener('keydown', unlockAudio, true);
     syncOverlays();
     loop.start();
     // Día 23: prepara las hojas de sprites después del arranque, sin bloquearlo.
@@ -384,7 +429,9 @@
       goMenu: goMenu,
       setPaused: setPaused,
       restart: restartRun,
-      save: function () { return flow.persist(); }
+      save: function () { return flow.persist(); },
+      audio: DS.Audio,
+      setAudio: onAudioChange
     };
   }
 

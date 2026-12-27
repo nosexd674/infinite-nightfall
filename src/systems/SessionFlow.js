@@ -7,7 +7,9 @@
    desbloqueos) y lo persiste al terminar una partida y al cambiar modo, personaje o arena.
    `hooks.storage` permite inyectar un almacén (pruebas); `hooks.save = false` desactiva el
    guardado. Sin almacenamiento o si falla, el flujo funciona igual en memoria y avisa una vez
-   por `saveNotice`/`onSaveNotice`. */
+   por `saveNotice`/`onSaveNotice`.
+   Día 24: guarda y persiste la mezcla de audio (`audio`: música, efectos y silencio; ver
+   audioConfig.js) junto con la selección; el guardado local pasa a la versión 2. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -29,6 +31,8 @@
       character: this.character,
       arena: (DS.Arena && DS.Arena.defaultId) ? DS.Arena.defaultId() : 'patio'
     };
+    // Mezcla de audio (día 24): { music, sfx, muted }; se carga del guardado y se persiste.
+    this.audio = (DS.Save && DS.Save.defaultAudio) ? DS.Save.defaultAudio() : { music: 0.6, sfx: 0.8, muted: false };
     this.storage = (hooks && hooks.storage) || undefined;
     this.saveStatus = 'ok';   // ver DS.Save.load (ok, empty, migrated, repaired, corrupt, future, unavailable, blocked)
     this.saveNotice = '';     // aviso discreto para la interfaz ('' si no hay nada que avisar)
@@ -50,6 +54,7 @@
       if (st.selection.character) this.character = st.selection.character;
       if (st.selection.arena) this.selection.arena = st.selection.arena;
     }
+    if (st.audio) this.audio = (DS.Save && DS.Save.sanitizeAudio) ? DS.Save.sanitizeAudio(st.audio) : st.audio;
     this.selection.mode = this.gameMode;
     this.selection.character = this.character;
     if (this.saveNotice) this._notifySave();
@@ -69,7 +74,8 @@
       version: (DS.SAVE_CONFIG && DS.SAVE_CONFIG.version) || 1,
       records: this.records,
       selection: { mode: this.gameMode, character: this.character, arena: this.selection.arena },
-      unlocks: DS.Save.allUnlocks ? DS.Save.allUnlocks() : undefined
+      unlocks: DS.Save.allUnlocks ? DS.Save.allUnlocks() : undefined,
+      audio: { music: this.audio.music, sfx: this.audio.sfx, muted: !!this.audio.muted }
     };
     var ok = false;
     try { ok = DS.Save.save(state, this.storage); } catch (e) { ok = false; }
@@ -116,6 +122,22 @@
       if (changed) this.persist();
     }
     return this.selection.arena;
+  };
+
+  /** Recuerda la mezcla de audio (día 24): { music, sfx, muted }. Sanea los valores, los guarda
+      en el guardado local si cambian y devuelve la copia aplicada. */
+  SessionFlow.prototype.setAudio = function (settings) {
+    var prev = this.audio;
+    function pick(v, fallback) { return (typeof v === 'number' && isFinite(v)) ? v : fallback; }
+    var next = (DS.Save && DS.Save.sanitizeAudio) ? DS.Save.sanitizeAudio({
+      music: pick(settings && settings.music, prev.music),
+      sfx: pick(settings && settings.sfx, prev.sfx),
+      muted: settings && settings.muted !== undefined ? !!settings.muted : prev.muted
+    }) : prev;
+    var changed = next.music !== prev.music || next.sfx !== prev.sfx || next.muted !== prev.muted;
+    this.audio = next;
+    if (changed) this.persist();
+    return { music: next.music, sfx: next.sfx, muted: !!next.muted };
   };
 
   SessionFlow.prototype._call = function (name, arg) {

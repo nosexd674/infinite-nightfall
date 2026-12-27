@@ -62,6 +62,10 @@
         btnPauseRestart: doc.getElementById('btn-pause-restart'),
         menuRecords: doc.getElementById('menu-records'),
         saveNote: doc.getElementById('save-note'),
+        audioMusic: doc.getElementById('audio-music'),
+        audioSfx: doc.getElementById('audio-sfx'),
+        audioMute: doc.getElementById('audio-mute'),
+        audioStatus: doc.getElementById('audio-status'),
         hudEvent: doc.getElementById('hud-event'),
         hudStatus: doc.getElementById('hud-status'),
         characterPreview: doc.getElementById('character-preview'),
@@ -95,6 +99,7 @@
       this._event = { key: '' };
       this._status = { key: '' };
       this._skills = { h1: '', h2: '', ult: '', cast: '' };
+      this._audio = { music: -1, sfx: -1, muted: null };
       this._handlers = handlers;
       this.els = els;
 
@@ -113,6 +118,20 @@
       on(els.btnRetry, handlers.onRetry);
       on(els.btnResultMenu, handlers.onResultMenu);
       on(els.btnControls, function () { self.toggleControls(); });
+      // Audio (día 24): volumen de música y de efectos por separado, y silencio.
+      function audioChange(change) {
+        if (typeof handlers.onAudioChange === 'function') handlers.onAudioChange(change);
+      }
+      function rangeVol(el) {
+        var v = el ? Number(el.value) : NaN;
+        return isFinite(v) ? Math.max(0, Math.min(1, v / 100)) : 0;
+      }
+      if (els.audioMusic) els.audioMusic.addEventListener('input', function () { audioChange({ music: rangeVol(els.audioMusic) }); });
+      if (els.audioSfx) els.audioSfx.addEventListener('input', function () { audioChange({ sfx: rangeVol(els.audioSfx) }); });
+      if (els.audioMute) els.audioMute.addEventListener('click', function (event) {
+        if (event && event.preventDefault) event.preventDefault();
+        audioChange({ muted: !(self._audio && self._audio.muted) });
+      });
       // Selector de personaje (día 16): un botón por personaje, con delegación de clic.
       if (els.characterSelect) {
         els.characterSelect.addEventListener('click', function (event) {
@@ -554,6 +573,28 @@
     hidePause: function () {
       if (!this.els) return;
       this.els.pause.hidden = true;
+    },
+
+    /** Sincroniza los controles de audio del menú con los ajustes guardados (día 24). */
+    setAudio: function (settings) {
+      if (!this.els || !settings) return;
+      var a = this._audio || (this._audio = { music: -1, sfx: -1, muted: null });
+      var mp = Math.round(Math.max(0, Math.min(1, settings.music)) * 100);
+      var sp = Math.round(Math.max(0, Math.min(1, settings.sfx)) * 100);
+      var muted = !!settings.muted;
+      if (mp !== a.music && this.els.audioMusic) { this.els.audioMusic.value = String(mp); a.music = mp; }
+      if (sp !== a.sfx && this.els.audioSfx) { this.els.audioSfx.value = String(sp); a.sfx = sp; }
+      if (muted !== a.muted && this.els.audioMute) {
+        this.els.audioMute.textContent = muted ? 'Silencio: sí' : 'Silencio: no';
+        if (this.els.audioMute.setAttribute) this.els.audioMute.setAttribute('aria-pressed', String(muted));
+        a.muted = muted;
+      }
+    },
+
+    /** Texto de estado del audio en el menú ("activo", "toca la pantalla…", "no disponible…"). */
+    setAudioStatus: function (text) {
+      if (!this.els || !this.els.audioStatus) return;
+      this.els.audioStatus.textContent = 'Audio: ' + (text || '');
     },
 
     toggleControls: function () {

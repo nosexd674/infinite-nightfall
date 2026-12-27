@@ -868,3 +868,43 @@ body.touch-on .touch-ui { display: block; }
   text-align: center;
   color: var(--gold);
 }
+
+/* Audio (día 24): volumen de música y efectos, silencio y estado */
+.audio-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 4px 0 2px;
+  padding: 4px 6px;
+  border: 1px solid rgba(168, 224, 208, 0.25);
+  border-radius: 6px;
+  justify-content: center;
+}
+.audio-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  color: var(--text-dim);
+}
+.audio-row input[type="range"] {
+  width: 72px;
+  height: 14px;
+  accent-color: #a8e0d0;
+}
+.audio-mute {
+  padding: 3px 8px;
+  font-size: 9px;
+}
+.audio-mute[aria-pressed="true"] {
+  background: rgba(255, 190, 100, 0.25);
+  color: var(--gold);
+}
+.audio-status {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 8px;
+  text-align: center;
+  color: var(--text-dim);
+}

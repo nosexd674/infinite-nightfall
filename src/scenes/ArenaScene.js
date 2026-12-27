@@ -24,6 +24,9 @@
     this.effects = deps.effects || ((DS.Effects && DS.COMBAT_CONFIG) ? new DS.Effects(DS.COMBAT_CONFIG.effects) : null);
     this._prevHp = 0;
     this._prevParry = 0;
+    // Audio (día 24): estado anterior del combate y vida del maniquí para avisar una vez.
+    this._prevCombatState = 'idle';
+    this._prevDummyHp = 0;
   }
 
   ArenaScene.prototype.setCharacter = function (id) {
@@ -43,6 +46,8 @@
     if (this.effects) this.effects.reset();
     this._prevHp = this.combat.hp;
     this._prevParry = this.combat.parryCount || 0;
+    this._prevCombatState = 'idle';
+    this._prevDummyHp = this.dummy ? this.dummy.hp : 0;
     if (this.player.setAnim) this.player.setAnim('idle', 0);
   };
 
@@ -50,11 +55,34 @@
   ArenaScene.prototype._syncArt = function (dtMs, dt) {
     var c = this.combat;
     if (c.hp < this._prevHp && this.player.notifyHurt) this.player.notifyHurt();
+    if (c.hp < this._prevHp && DS.Audio) DS.Audio.play('hurt');
     this._prevHp = c.hp;
     if ((c.parryCount || 0) > this._prevParry) {
       if (this.effects && this.effects.spawnParry) this.effects.spawnParry(this.player.x, this.player.y - 2);
+      if (DS.Audio) DS.Audio.play('parry');
     }
     this._prevParry = c.parryCount || 0;
+    // Audio (día 24): ataque, habilidad, esquiva, guardia, golpe al maniquí y aviso del maniquí.
+    if (DS.Audio) {
+      var cState = c.getState ? c.getState() : 'idle';
+      var cPrev = this._prevCombatState || 'idle';
+      if (cState !== cPrev) {
+        if (cState === 'attack') DS.Audio.play(c.heavy ? 'attackHeavy' : 'attackLight');
+        else if (cState === 'skill') DS.Audio.play('skill');
+        else if (cState === 'dodge') DS.Audio.play('dodge');
+        else if (cState === 'guard') DS.Audio.play('guard');
+      }
+      this._prevCombatState = cState;
+      var dHp = this.dummy ? this.dummy.hp : 0;
+      if (dHp < (this._prevDummyHp || 0)) DS.Audio.play('hit');
+      this._prevDummyHp = dHp;
+      if (this.dummy && this.dummy.getAttackState && this.dummy.getAttackState() === 'telegraph' && !this._dummyTele) {
+        this._dummyTele = true;
+        DS.Audio.play('telegraph');
+      } else if (this.dummy && this.dummy.getAttackState && this.dummy.getAttackState() !== 'telegraph') {
+        this._dummyTele = false;
+      }
+    }
     if (this.player.syncCombatAnim) this.player.syncCombatAnim(c, dt);
     if (this.effects) this.effects.update(dtMs);
   };
