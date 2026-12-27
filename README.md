@@ -3,7 +3,15 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.13.0 (día 25 — balance medido: curvas documentadas, curación de «Sed de sangre» ajustada y pruebas de invariantes)**.
+Versión: **v1.14.0 (día 26 — QA de regresión: bugs priorizados, dos fallos corregidos y pruebas de flujo completo)**.
+
+**Novedades de la v1.14.0 (día 26):** **QA de regresión** de todos los sistemas (GDD §14, fila 26). No hay mecánicas nuevas: se repasó todo el juego, se anotaron los bugs con severidad y se corrigieron los dos fallos funcionales (S2) encontrados, cada uno con su prueba.
+
+- **Corregido (S2, audio):** el aviso de sonido de **subida de nivel / carta** no sonaba: la oferta congela la partida antes de llegar al punto donde se lanzaba. Ahora suena una vez por cada oferta de cartas (también en subidas dobles encadenadas).
+- **Corregido (S2, interfaz):** en el **Entrenamiento (maniquí)**, el botón **«Reiniciar partida»** de la pausa no hacía nada. Ahora reinicia el entrenamiento (maniquí y vida a tope, sin salir de la pausa).
+- **Anotados (S3, no arreglados):** HUD que puede tapar al jugador en la esquina superior derecha; escalado fraccionario en pantallas de menos de 384 px; dibujo provisional de jefes, maniquí, arquetipos nuevos y élites; el combo no multiplica daño; alguna oferta final puede traer menos de 3 cartas; nombre de jefe y aviso en dos líneas en el HUD. Lista completa en `docs/QA.md` (en el repositorio, no dentro del zip).
+- **Pruebas nuevas:** `tests/qa.test.js` (8 pruebas): flujo completo menú → partida → cartas → resultado → récord → reintentar → menú y recarga; flujo Arcade con jefe final y «Jugar de nuevo»; migración v0/v1 → v2 en el flujo real; combos y cancelaciones con entrada real; una prueba por cada S2 corregido; y humo del paquete (los 50 archivos del zip cargan y el juego arranca en Node). **376 pruebas en total.**
+- La partida, los modos, el guardado v2, los récords, los jefes, las cartas, el arte, el audio y las 368 pruebas anteriores siguen igual.
 
 **Novedades de la v1.13.0 (día 25):** **balance medido y documentado** (GDD §14, fila 25). No hay mecánicas nuevas: el juego es el mismo de la v1.12.0 con **un solo ajuste de datos**, hecho a la vista de 30 partidas simuladas por bots (2 modos × 3 personajes × 5 semillas, antes y después).
 

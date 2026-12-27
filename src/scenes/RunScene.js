@@ -347,6 +347,9 @@
     if (this.finished || this.combat.isDead()) return false;
     var chosen = this.progression.choose(index);
     if (!chosen) return false;
+    // Día 26: la oferta se cerró; si queda otra subida pendiente, la siguiente oferta avisará
+    // con su propio «level» (marca reiniciada).
+    this._prevOffering = false;
     // Único punto de aplicación de los efectos de las mejoras y del personaje.
     this._applyBuild();
     if (this.progression.hasPending() && !this.progression.isOffering()) this.progression.beginOffer();
@@ -644,10 +647,17 @@
     // sigue el flujo de derrota sin romperse.
     if (this.progression.isOffering()) {
       if (!this.combat.isDead()) {
+        if (!this._prevOffering) {
+          this._prevOffering = true;
+          if (DS.Audio) DS.Audio.play('level');
+        }
+        // Día 26 (QA S2): el aviso de nivel/mejora suena aquí, al abrirse la oferta. Antes vivía
+        // después del combate y esta salida temprana lo saltaba: la carta salía en silencio.
         this.camera.follow(this.player.x, this.player.y, dt);
         return;
       }
       this.progression.cancelOffer();
+      this._prevOffering = false;
       this._notifyOffer();
     }
 
@@ -858,9 +868,10 @@
         else if (cState === 'guard') DS.Audio.play('guard');
       }
       this._prevCombatState = cState;
+      // Día 26: la oferta se comprueba al principio de update (ahí suena «level»); aquí solo se
+      // limpia la marca cuando ya no hay oferta.
       var offering = !!(this.progression && this.progression.isOffering && this.progression.isOffering());
-      if (offering && !this._prevOffering) DS.Audio.play('level');
-      this._prevOffering = offering;
+      if (!offering) this._prevOffering = false;
     }
     if (this.player.syncCombatAnim) this.player.syncCombatAnim(this.combat, dt);
     this._processSwingFx();

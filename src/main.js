@@ -159,6 +159,16 @@
     // Reinicio inmediato desde la pausa (día 21): partida nueva con el mismo modo, personaje
     // y arena, sin recargar la página ni pasar por el resultado.
     function restartRun() {
+      // Día 26: en el entrenamiento el flujo está en «menú» aunque se esté jugando; el botón de
+      // la pausa «Reiniciar partida» no hacía nada. Ahora reinicia el entrenamiento (QA S2).
+      if (app.mode === 'arena') {
+        app.paused = false;
+        loop.setPaused(false);
+        input.clear();
+        arenaScene.enter();
+        syncOverlays();
+        return true;
+      }
       if (flow.mode !== 'run') return false;
       app.paused = false;
       loop.setPaused(false);
