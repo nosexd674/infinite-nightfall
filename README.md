@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.17.0 (día 29 — documentación final y publicación; 396 pruebas en verde).**
+**Versión: v1.18.0 (día 30 — entrega final y auditoría; 402 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -129,30 +129,34 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 - **Abrir `index.html` en Android desde el gestor de archivos:** no está verificado; usa la URL
   publicada o un servidor local.
 
-## Novedades de la v1.17.0 (día 29)
+## Novedades de la v1.18.0 (día 30 — entrega final)
 
-Día de **documentación final y publicación**. No hay cambios de mecánicas, datos, balance, arte
-ni audio: el juego es el mismo de la v1.16.0, con la versión actualizada a 1.17.0.
+Día de **entrega final y auditoría**. No hay cambios de mecánicas, datos, balance, arte ni audio:
+el juego es el mismo de la v1.16.0, con la versión actualizada a 1.18.0.
 
-- **Guía del jugador:** README del repositorio reescrito como guía de uso (cómo jugar en
-  escritorio y Android, controles, modos, guardado, audio, contraste alto y solución de
-  problemas); este README breve y autosuficiente es el que va dentro del zip.
-- **Guía de publicación:** pasos exactos para publicar en GitHub Pages (los hace el dueño desde
-  fuera), enlace vigente de qu.ax con tamaño, SHA-256 y caducidad, y paquetes anteriores marcados
-  como obsoletos.
-- **Documentos y enlaces:** CONTEXTO, CHECKPOINT, CHANGELOG, GDD (anexo 29), DECISIONES (D-127 a
-  D-131), PLAN y README coherentes; versión 1.17.0 en `DS.VERSION` y `package.json`; el zip no
-  incluye `tests/`, `tools/`, `docs/` ni capturas.
-- **Pruebas:** `tests/docs.test.js` (6 pruebas nuevas) + 390 anteriores → **396 pruebas en
+- **Auditoría final:** checklist del GDD §14 repasado (combate 100 % manual, 60 FPS, Supervivencia
+  infinita y Arcade, 3 personajes, 3 jefes, 2 arenas, guardado local v2, audio original, contraste
+  alto, accesibilidad) con la evidencia de cada punto en `docs/AUDITORIA_ENTREGA.md` (en el
+  repositorio, no en el zip). Limitaciones y NV actualizadas al final de este README.
+- **Plan post-lanzamiento:** `docs/PLAN_POST_LANZAMIENTO.md` (en el repositorio) con lo que se haría
+  después de la entrega: publicar en GitHub Pages, pruebas en Android físico y `file://`, arte
+  definitivo de jefes/arquetipos/élites, S3 restantes y mejoras P1/P2 del GDD.
+- **Pruebas:** `tests/entrega.test.js` (6 pruebas nuevas) + 396 anteriores → **402 pruebas en
   verde**.
-- **Comprobación en Chrome de la nube:** v1.17.0, consola vacía, 60 FPS, Supervivencia (Tanjiro)
-  y Arcade (Inosuke) con entrada real; capturas `docs/capturas/dia29-publicacion-*.png` (en el
-  repositorio, no en el zip).
-- **NV:** Android físico, `file://`, sensación real de juego y escucha real del audio; GitHub
-  Pages con HTTP/2 real y otros navegadores. La publicación en GitHub Pages la hace el dueño.
+- **Comprobación final en Chrome de la nube:** v1.18.0, consola vacía, 60/60 FPS; Supervivencia
+  (Tanjiro, 14 s, 1 carta elegida con la tecla 1, 9 impactos, 3 demonios, 42 XP) y Arcade (Inosuke,
+  11 s, 9 impactos, 2 demonios, 28 XP); carga en caliente 265 ms. Capturas
+  `docs/capturas/dia30-entrega-*.png` (en el repositorio, no en el zip).
+- **NV:** Android físico (tacto real), `file://` en un escritorio real, GitHub Pages con HTTP/2
+  real, otros navegadores, sensación real de juego y escucha real del audio.
+
+**Novedades de la v1.17.0 (día 29):** documentación final y publicación: README del jugador y del
+paquete reescritos como guías, pasos para publicar en GitHub Pages, documentos y enlaces al día
+(396 pruebas).
 
 ## Versiones anteriores (resumen)
 
+- **v1.17.0 (día 29):** documentación final y publicación: README del jugador, guía de publicación y documentos coherentes (396 pruebas).
 - **v1.16.0 (día 28):** accesibilidad y UX: contraste alto opcional en el guardado v2, foco y
   diálogos modales, textos ≥ 9 px, ayuda de controles y 3 S3 de UX corregidos (390 pruebas).
 - **v1.15.0 (día 27):** optimización medida: menos mutaciones de DOM y llamadas de dibujo por
