@@ -2,6 +2,8 @@
    Sin red. Se carga después de ModeRecords.js y audioConfig.js (necesita DS.ModeRecords,
    DS.ModeConfig, DS.Characters, DS.Arena, DS.CHARACTER_CONFIG/DS.ARENA_CONFIG y
    DS.AUDIO_CONFIG). Día 24: versión 2 del formato, con los ajustes de audio (`audio`).
+   Día 28: la v2 añade el campo opcional `ux` (accesibilidad: `highContrast`), saneado con valores
+   por defecto si falta o es inválido; los guardados v2 sin `ux` siguen siendo válidos ('ok').
 
    Principios:
    - Nunca lanza: todo (acceso a localStorage, JSON.parse, escritura, cuota llena, almacenamiento
@@ -56,13 +58,19 @@
     return { music: d.music, sfx: d.sfx, muted: !!d.muted };
   }
 
+  /** Ajustes de accesibilidad por defecto (día 28): solo el contraste alto, apagado. */
+  function defaultUx() {
+    return { highContrast: false };
+  }
+
   function defaultState() {
     return {
       version: currentVersion(),
       records: {},
       selection: { mode: defaultMode(), character: defaultCharacter(), arena: defaultArena() },
       unlocks: allUnlocks(),
-      audio: defaultAudio()
+      audio: defaultAudio(),
+      ux: defaultUx()
     };
   }
 
@@ -130,6 +138,21 @@
     return bad;
   }
 
+  /** Sanea los ajustes de accesibilidad (día 28): solo booleanos conocidos. */
+  function sanitizeUx(ux) {
+    var out = defaultUx();
+    if (!isObj(ux)) return out;
+    if (hasOwn(ux, 'highContrast')) out.highContrast = ux.highContrast === true;
+    return out;
+  }
+
+  /** Cuenta ajustes de accesibilidad inválidos presentes (para el aviso de reparación). */
+  function countBadUx(ux) {
+    if (ux === undefined) return 0; // guardado v1/v2 anterior sin ux: se completa sin aviso
+    if (!isObj(ux)) return 1;
+    return (hasOwn(ux, 'highContrast') && typeof ux.highContrast !== 'boolean') ? 1 : 0;
+  }
+
   /** Sanea un estado completo. Devuelve { state, dropped }. */
   function sanitize(raw) {
     var out = defaultState();
@@ -145,6 +168,8 @@
     out.unlocks = allUnlocks();
     dropped += countBadAudio(raw.audio);
     out.audio = sanitizeAudio(raw.audio);
+    dropped += countBadUx(raw.ux);
+    out.ux = sanitizeUx(raw.ux);
     out.version = currentVersion();
     return { state: out, dropped: dropped };
   }
@@ -287,6 +312,8 @@
     sanitize: sanitize,
     sanitizeAudio: sanitizeAudio,
     defaultAudio: defaultAudio,
+    sanitizeUx: sanitizeUx,
+    defaultUx: defaultUx,
     migrate: migrate,
     migrateLegacy: migrateLegacy,
     memoryStorage: memoryStorage,

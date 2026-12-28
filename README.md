@@ -3,7 +3,20 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-Versión: **v1.15.0 (día 27 — optimización: menos trabajo de DOM y dibujo por fotograma, menos basura por fotograma y zip comprimido al máximo)**.
+Versión: **v1.16.0 (día 28 — accesibilidad y UX: foco y diálogos, textos más legibles, contraste alto opcional, ayuda de controles y 3 S3 de UX corregidos)**.
+
+**Novedades de la v1.16.0 (día 28):** **accesibilidad y UX** (GDD §14, fila 28). No hay mecánicas, datos ni balance nuevos: el juego se juega igual, pero todo lo que se ve y se toca es más claro y accesible. Detalle en `docs/UX.md` (en el repositorio, no dentro del zip).
+
+- **Contraste alto (opcional):** botón «Contraste alto: sí/no» en el menú, con texto de ayuda. Sube el contraste de colores y bordes y marca más el foco. Se guarda en el guardado v2 como campo opcional `ux: { highContrast }`; los guardados v2 anteriores sin `ux` y los v0/v1 siguen cargando y migrando igual, y un valor inválido se repara con aviso.
+- **Foco y diálogos:** intro, resultado, cartas y pausa son diálogos modales (`role="dialog"`, `aria-modal`). El foco entra solo: menú → Iniciar partida, intro → Comenzar, pausa → Continuar (y vuelve al cerrar), cartas → primera carta, resultado → Reintentar/Jugar de nuevo. Anillo de foco visible también en cartas y deslizadores.
+- **Textos y contraste:** ningún texto por debajo de 9 px (antes había 7,5 y 8 px en cartas y HUD); el subtítulo del título y el nombre de habilidad lanzada ganan contraste; el panel de cartas puede desplazarse si hace falta.
+- **Ayuda de controles:** la pausa muestra el recordatorio de teclas (WASD/flechas, J, K, L/Shift, Espacio, U/I/O, 1/2/3); el botón de pausa indica «Esc o P»; el botón de FPS tiene etiqueta accesible.
+- **Arreglos S3 de UX:** **BUG-03** el HUD se atenúa si el jugador queda debajo (esquina superior derecha); **BUG-09** el nombre del jefe y el aviso de su ataque ya no se parten en dos líneas (clase `is-boss`, barra estrecha y, a 1×, barra oculta); **BUG-11** un ataque pulsado durante la oferta de cartas se descarta y no sale al elegir. **BUG-04** (escalado fraccionario por debajo de 384 px) se mantiene a propósito: un zoom entero sería 0 o recortaría la vista.
+- **Pruebas:** `tests/ux.test.js` (7 pruebas: BUG-11, BUG-09, BUG-03, BUG-04 documentado, foco y diálogos, contraste alto en el guardado v2, legibilidad y contraste). **390 pruebas en total** (383 anteriores + 7 nuevas).
+- **Chrome de la nube:** v1.16.0, consola vacía, **60 FPS** y carga de 431 ms; Supervivencia (Tanjiro, 15 impactos, oferta con la tecla 1) y Arcade (Inosuke, ronda 1/5, 10 impactos), contraste alto activado/recargado/apagado, pausa con foco y ayuda, HUD de jefe a 1× y HUD atenuado en la esquina. Capturas `docs/capturas/dia28-ux-*.png`.
+- La partida, los modos, el guardado v2, los récords, los jefes, las cartas, el arte, el audio y el balance siguen igual.
+
+**Novedades de la v1.15.0 (día 27):**
 
 **Novedades de la v1.15.0 (día 27):** **optimización** medida antes/después (GDD §14, fila 27). No hay mecánicas nuevas ni cambios de datos, de balance ni de aspecto: el juego se ve y se juega igual, con menos trabajo por fotograma.
 

@@ -64,11 +64,15 @@
               <button id="audio-mute" class="btn audio-mute" type="button" aria-pressed="false">Silencio: no</button>
               <p id="audio-status" class="audio-status">Audio: toca la pantalla para activarlo.</p>
             </div>
+            <div id="ux-controls" class="ux-controls" role="group" aria-label="Opciones de accesibilidad">
+              <button id="ux-contrast" class="btn ux-btn" type="button" aria-pressed="false">Contraste alto: no</button>
+              <p class="ux-status" id="ux-status">Contraste alto: textos más claros y bordes más marcados.</p>
+            </div>
             <p class="version" id="version-label">v0.1.0</p>
           </div>
         </section>
 
-        <section id="screen-intro" class="screen screen-dim" aria-label="Inicio de partida" hidden>
+        <section id="screen-intro" class="screen screen-dim" role="dialog" aria-modal="true" aria-label="Inicio de partida" hidden>
           <div class="panel intro-panel">
             <p class="kicker">Infinite Nightfall · vertical slice</p>
             <h2 class="panel-title">LA NOCHE EMPIEZA</h2>
@@ -88,7 +92,7 @@
           </div>
         </section>
 
-        <section id="screen-result" class="screen screen-dim" aria-label="Resultado de la partida" hidden>
+        <section id="screen-result" class="screen screen-dim" role="dialog" aria-modal="true" aria-label="Resultado de la partida" hidden>
           <div class="panel result-panel">
             <p class="kicker">Resultado de la sesión</p>
             <h2 id="result-title" class="panel-title">¡NOCHE SUPERADA!</h2>
@@ -116,7 +120,7 @@
           </div>
         </section>
 
-        <section id="screen-cards" class="screen screen-dim cards-screen" aria-label="Elige una mejora" hidden>
+        <section id="screen-cards" class="screen screen-dim cards-screen" role="dialog" aria-modal="true" aria-label="Elige una mejora" hidden>
           <div class="cards-panel">
             <p class="kicker">¡Subiste de nivel!</p>
             <h2 class="panel-title">ELIGE UNA MEJORA</h2>
@@ -154,8 +158,8 @@
           </div>
           <span id="hud-combo" class="hud-combo" aria-label="Combo">COMBO 0</span>
           <div class="hud-right">
-            <span class="hud-chip" id="hud-fps">-- FPS</span>
-            <button id="btn-pause" class="btn btn-icon" type="button" aria-label="Pausa">II</button>
+            <span class="hud-chip" id="hud-fps" aria-label="Fotogramas por segundo">-- FPS</span>
+            <button id="btn-pause" class="btn btn-icon" type="button" aria-label="Pausa" title="Pausa (Esc o P)">II</button>
           </div>
         </div>
 
@@ -165,10 +169,11 @@
           <div id="touch-buttons" class="touch-buttons"></div>
         </div>
 
-        <section id="screen-pause" class="screen screen-dim" aria-label="Pausa" hidden>
+        <section id="screen-pause" class="screen screen-dim" role="dialog" aria-modal="true" aria-label="Pausa" hidden>
           <div class="panel pause-panel">
             <h2 class="panel-title">PAUSA</h2>
             <p class="note">La acción está detenida.</p>
+            <p class="note pause-help">Controles: WASD o flechas para moverte · J ataque ligero · K ataque pesado · L o Shift guardia/parry · Espacio esquiva · U, I y O habilidades. En las cartas de mejora elige con 1, 2 o 3.</p>
             <div class="menu-actions">
               <button id="btn-resume" class="btn btn-primary" type="button">Continuar</button>
               <button id="btn-pause-restart" class="btn" type="button">Reiniciar partida</button>

@@ -66,6 +66,7 @@
         audioSfx: doc.getElementById('audio-sfx'),
         audioMute: doc.getElementById('audio-mute'),
         audioStatus: doc.getElementById('audio-status'),
+        uxContrast: doc.getElementById('ux-contrast'),
         hudEvent: doc.getElementById('hud-event'),
         hudStatus: doc.getElementById('hud-status'),
         characterPreview: doc.getElementById('character-preview'),
@@ -89,7 +90,9 @@
         skillUlt: doc.getElementById('hud-skill-ult'),
         skillCast: doc.getElementById('hud-skill-cast')
       };
-      this._dummy = { name: '', pct: -1, txt: '', down: null, stunned: null };
+      this._dummy = { name: '', pct: -1, txt: '', down: null, stunned: null, boss: null };
+      this._hudDim = null;
+      this._focusReturn = null;
       this._player = { hp: -1, st: -1, cls: '' };
       this._combo = { n: -1, hot: null };
       this._parry = { n: -1 };
@@ -100,6 +103,7 @@
       this._status = { key: '' };
       this._skills = { h1: '', h2: '', ult: '', cast: '' };
       this._audio = { music: -1, sfx: -1, muted: null };
+      this._ux = { contrast: null };
       this._handlers = handlers;
       this.els = els;
 
@@ -131,6 +135,11 @@
       if (els.audioMute) els.audioMute.addEventListener('click', function (event) {
         if (event && event.preventDefault) event.preventDefault();
         audioChange({ muted: !(self._audio && self._audio.muted) });
+      });
+      // Accesibilidad (día 28): opción opcional «Contraste alto», guardada en el guardado v2.
+      if (els.uxContrast) els.uxContrast.addEventListener('click', function (event) {
+        if (event && event.preventDefault) event.preventDefault();
+        if (typeof handlers.onUxChange === 'function') handlers.onUxChange({ highContrast: !(self._ux && self._ux.contrast) });
       });
       // Selector de personaje (día 16): un botón por personaje, con delegación de clic.
       if (els.characterSelect) {
@@ -355,6 +364,44 @@
       }
     },
 
+    /** Enfoca un elemento sin lanzar si no puede (pruebas, navegadores sin focus). Día 28. */
+    _focus: function (el) {
+      if (!el || typeof el.focus !== 'function') return false;
+      try { el.focus({ preventScroll: true }); return true; } catch (e) {
+        try { el.focus(); return true; } catch (e2) { return false; }
+      }
+    },
+
+    /** Sincroniza el botón de contraste alto del menú (día 28). */
+    setUx: function (settings) {
+      if (!this.els || !settings) return;
+      var a = this._ux || (this._ux = { contrast: null });
+      var hc = !!settings.highContrast;
+      if (hc !== a.contrast) {
+        if (this.els.uxContrast) {
+          this.els.uxContrast.textContent = hc ? 'Contraste alto: sí' : 'Contraste alto: no';
+          if (this.els.uxContrast.setAttribute) this.els.uxContrast.setAttribute('aria-pressed', String(hc));
+        }
+        a.contrast = hc;
+      }
+    },
+
+    /** Atenúa los paneles informativos del HUD si el jugador está debajo (día 28, QA BUG-03). */
+    setHudDimmed: function (dimmed) {
+      if (!this.els || !this.els.hud) return;
+      var on = !!dimmed;
+      if (this._hudDim === on) return;
+      this._hudDim = on;
+      this.els.hud.classList.toggle('is-player-under', on);
+    },
+
+    /** ¿Se solapan dos rectángulos {left, right, top, bottom} con un margen? (día 28) */
+    overlaps: function (a, b, pad) {
+      if (!a || !b) return false;
+      pad = pad || 0;
+      return a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
+    },
+
     _hideOverlays: function () {
       if (!this.els) return;
       if (this.els.menu) this.els.menu.hidden = true;
@@ -369,6 +416,8 @@
       this._hideOverlays();
       this.els.menu.hidden = false;
       this.els.hud.hidden = true;
+      this._focusReturn = null;
+      this._focus(this.els.btnStart);
     },
 
     /** Pantalla previa a la partida: breve introducción y botón para empezar. */
@@ -377,6 +426,7 @@
       this._hideOverlays();
       this.els.hud.hidden = true;
       if (this.els.intro) this.els.intro.hidden = false;
+      this._focus(this.els.btnIntroStart);
     },
 
     /** HUD visible durante la partida o el entrenamiento (sin menús encima). */
@@ -482,6 +532,7 @@
       els.result.classList.toggle('is-victory', victory);
       if (els.btnRetry) els.btnRetry.textContent = victory ? 'Jugar de nuevo' : 'Reintentar';
       els.result.hidden = false;
+      this._focus(els.btnRetry);
     },
 
     /** Muestra la oferta de 3 cartas de mejora (o la oculta si offer es null). */
@@ -530,6 +581,8 @@
       }
       if (this.els.cardsSub) this.els.cardsSub.textContent = 'Elige una de las tres cartas. La partida sigue después.';
       this.els.cards.hidden = false;
+      // Día 28: el foco entra en la primera carta (se elige con Intro/Espacio, 1/2/3 o toque).
+      this._focus(list.firstChild);
     },
 
     hideCards: function () {
@@ -567,12 +620,18 @@
 
     showPause: function () {
       if (!this.els) return;
+      if (root.document) this._focusReturn = root.document.activeElement || null;
       this.els.pause.hidden = false;
+      this._focus(this.els.btnResume);
     },
 
     hidePause: function () {
       if (!this.els) return;
       this.els.pause.hidden = true;
+      // Día 28: al cerrar la pausa el foco vuelve a donde estaba (p. ej. el botón II).
+      var back = this._focusReturn;
+      this._focusReturn = null;
+      if (back && back !== (root.document && root.document.body)) this._focus(back);
     },
 
     /** Sincroniza los controles de audio del menú con los ajustes guardados (día 24). */
@@ -638,6 +697,7 @@
       var aturdido = !down && info.stunned === true;
       var name = info.name || '';
       var txt = info.text !== undefined ? String(info.text) : '';
+      var boss = info.boss === true || / · FASE [0-9]+$/.test(name);
       if (down) pct = 0;
       if (this._dummy.name !== name) {
         if (this.els.dummyName) this.els.dummyName.textContent = name;
@@ -658,6 +718,11 @@
       if (this._dummy.stunned !== aturdido) {
         if (this.els.hudDummy) this.els.hudDummy.classList.toggle('is-stunned', aturdido);
         this._dummy.stunned = aturdido;
+      }
+      // Día 28 (QA BUG-09): los jefes tienen nombre y aviso largos: clase compacta sin saltos de línea.
+      if (this._dummy.boss !== boss) {
+        if (this.els.hudDummy) this.els.hudDummy.classList.toggle('is-boss', boss);
+        this._dummy.boss = boss;
       }
     },
 

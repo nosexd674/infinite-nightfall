@@ -152,3 +152,5 @@ referencia a ningún fotograma del anime.
 
 Ninguno. `index.html` solo carga CSS y scripts del propio proyecto; no hay fuentes, imágenes ni
 audio externos (el audio se sintetiza con Web Audio), ni URLs de red.
+
+- **v1.16.0 (día 28):** **sin cambios de assets**. Día de accesibilidad y UX: solo cambia código (`index.html`, `styles/main.css`, `src/ui/Screens.js`, `src/main.js`, `src/scenes/RunScene.js`, `src/systems/Save.js`, `src/systems/SessionFlow.js`, `src/data/saveConfig.js`), pruebas (`tests/ux.test.js`) y documentos. No hay imágenes, fuentes, audio ni recursos nuevos; las capturas `docs/capturas/dia28-ux-*.png` son pantallas del propio juego y no van en el paquete. El guardado v2 añade el campo opcional `ux` (contraste alto) sin recursos externos.

@@ -353,6 +353,9 @@
     if (this.finished || this.combat.isDead()) return false;
     var chosen = this.progression.choose(index);
     if (!chosen) return false;
+    // Día 28 (QA BUG-11): una pulsación de ataque/esquiva/habilidad hecha justo antes de elegir
+    // (mientras la oferta estaba abierta) no debe salir como acción al reanudar la partida.
+    if (this.input && typeof this.input.clearPressed === 'function') this.input.clearPressed();
     // Día 26: la oferta se cerró; si queda otra subida pendiente, la siguiente oferta avisará
     // con su propio «level» (marca reiniciada).
     this._prevOffering = false;
@@ -659,6 +662,17 @@
         }
         // Día 26 (QA S2): el aviso de nivel/mejora suena aquí, al abrirse la oferta. Antes vivía
         // después del combate y esta salida temprana lo saltaba: la carta salía en silencio.
+        // Día 28 (QA BUG-11): con la oferta abierta el mundo está congelado; las pulsaciones de
+        // combate que lleguen ahora se descartan para que el personaje no ataque al cerrarla.
+        if (this.input && typeof this.input.consumePressed === 'function') {
+          this.input.consumePressed('attackLight');
+          this.input.consumePressed('attackHeavy');
+          this.input.consumePressed('dodge');
+          this.input.consumePressed('guard');
+          this.input.consumePressed('skill1');
+          this.input.consumePressed('skill2');
+          this.input.consumePressed('ultimate');
+        }
         this.camera.follow(this.player.x, this.player.y, dt);
         return;
       }

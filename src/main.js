@@ -200,6 +200,20 @@
       DS.Audio.unlock();
       syncAudioUi();
     }
+    /** Accesibilidad (día 28): aplica el contraste alto al documento y sincroniza el botón. */
+    function applyUxUi() {
+      var hc = !!(flow.ux && flow.ux.highContrast);
+      if (doc.body && doc.body.classList) doc.body.classList.toggle('high-contrast', hc);
+      if (DS.Screens.setUx) DS.Screens.setUx(flow.ux);
+      return hc;
+    }
+    /** Cambio del contraste alto desde el menú: aplica y guarda en el guardado v2. */
+    function onUxChange(change) {
+      var next = flow.setUx ? flow.setUx(change || {}) : { highContrast: !!(flow.ux && flow.ux.highContrast) };
+      applyUxUi();
+      audioPlay('select');
+      return next;
+    }
 
     function goArena() {
       app.mode = 'arena';
@@ -297,7 +311,8 @@
             pct: (focus.hp / focus.maxHp) * 100,
             text: ftext,
             stunned: stunned,
-            down: false
+            down: false,
+            boss: !!focus.isBoss
           });
         } else {
           var curWave = runScene.getCurrentWave();
@@ -324,13 +339,42 @@
 
     var hudTimer = 0;
     var lastHud = 0;
+    var lastDim = 0;
     function updateHud() {
       hudTimer += loop.stats.frameTime || 0;
-      if (hudTimer - lastHud < 0.25) return;
-      lastHud = hudTimer;
-      if (inPlayable()) {
-        DS.Screens.setFps(loop.stats.fps || 0);
+      if (hudTimer - lastHud >= 0.25) {
+        lastHud = hudTimer;
+        if (inPlayable()) DS.Screens.setFps(loop.stats.fps || 0);
       }
+      // Día 28 (QA BUG-03): si el jugador se mete debajo del HUD, se atenúan los paneles.
+      if (hudTimer - lastDim >= 0.12) {
+        lastDim = hudTimer;
+        updateHudDim();
+      }
+    }
+    function updateHudDim() {
+      if (!DS.Screens.setHudDimmed) return;
+      if (!inPlayable() || app.paused) { DS.Screens.setHudDimmed(false); return; }
+      var scene = activeScene();
+      if (!scene || !scene.player || !stage.getBoundingClientRect || !doc.querySelectorAll) return;
+      var o = camera.getOrigin();
+      var sr = stage.getBoundingClientRect();
+      if (!(sr.width > 0) || !(sr.height > 0)) return;
+      var sx = sr.width / CONFIG.logicalWidth;
+      var sy = sr.height / CONFIG.logicalHeight;
+      var pr = {
+        left: sr.left + (scene.player.x - 8 - o.x) * sx,
+        right: sr.left + (scene.player.x + 8 - o.x) * sx,
+        top: sr.top + (scene.player.y - 10 - o.y) * sy,
+        bottom: sr.top + (scene.player.y + 6 - o.y) * sy
+      };
+      var nodes = doc.querySelectorAll('#hud .hud-left, #hud .hud-dummy, #hud .hud-combo, #hud .hud-right');
+      var under = false;
+      for (var i = 0; i < nodes.length && !under; i++) {
+        var r = nodes[i].getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && DS.Screens.overlaps(pr, r, 2)) under = true;
+      }
+      DS.Screens.setHudDimmed(under);
     }
 
     DS.Screens.init({
@@ -366,6 +410,7 @@
         DS.Screens.setSaveNote(info && info.notice ? info.notice : null);
       },
       onAudioChange: function (change) { onAudioChange(change); },
+      onUxChange: function (change) { onUxChange(change); },
       onPickCard: function (index) { pickCard(index); },
       onPause: function () { if (inPlayable()) setPaused(true); },
       onResume: function () { setPaused(false); },
@@ -412,6 +457,7 @@
 
     scenes.change('menu');
     syncAudioUi();
+    applyUxUi();
     audioMusic('menu');
     DS.Screens.showMenu();
     if (DS.Screens.setRecords) DS.Screens.setRecords(flow.records);

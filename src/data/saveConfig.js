@@ -7,8 +7,11 @@
          records: { [modeId]: entrada de récord },   // ver DS.ModeRecords
          selection: { mode, character, arena },      // última selección del menú ("ajustes")
          unlocks: { characters: [ids], arenas: [ids] }, // desbloqueos: hoy todo el contenido existente
-         audio: { music: 0..1, sfx: 0..1, muted: bool } // mezcla de música y efectos (día 24)
+         audio: { music: 0..1, sfx: 0..1, muted: bool }, // mezcla de música y efectos (día 24)
+         ux: { highContrast: bool }                  // accesibilidad (día 28): campo opcional
        }
+   - `ux` es opcional y se añadió en el día 28 sin subir la versión: un guardado v2 anterior sin `ux`
+     se carga como 'ok' (sin aviso) y se completa con { highContrast: false } al sanear.
    - La versión 1 es la v2 sin `audio` (día 22): al migrar se conservan récords, selección y
      desbloqueos y se añade el audio por defecto (DS.AUDIO_CONFIG.defaults). La versión 2 es la
      actual; una versión mayor se trata como futura (no se interpreta).

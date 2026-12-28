@@ -9,7 +9,9 @@
    guardado. Sin almacenamiento o si falla, el flujo funciona igual en memoria y avisa una vez
    por `saveNotice`/`onSaveNotice`.
    Día 24: guarda y persiste la mezcla de audio (`audio`: música, efectos y silencio; ver
-   audioConfig.js) junto con la selección; el guardado local pasa a la versión 2. */
+   audioConfig.js) junto con la selección; el guardado local pasa a la versión 2.
+   Día 28: guarda y persiste (`setUx`) los ajustes de accesibilidad (`ux`: contraste alto),
+   campo opcional dentro del guardado v2. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -33,6 +35,8 @@
     };
     // Mezcla de audio (día 24): { music, sfx, muted }; se carga del guardado y se persiste.
     this.audio = (DS.Save && DS.Save.defaultAudio) ? DS.Save.defaultAudio() : { music: 0.6, sfx: 0.8, muted: false };
+    // Accesibilidad (día 28): { highContrast }; se carga del guardado y se persiste.
+    this.ux = (DS.Save && DS.Save.defaultUx) ? DS.Save.defaultUx() : { highContrast: false };
     this.storage = (hooks && hooks.storage) || undefined;
     this.saveStatus = 'ok';   // ver DS.Save.load (ok, empty, migrated, repaired, corrupt, future, unavailable, blocked)
     this.saveNotice = '';     // aviso discreto para la interfaz ('' si no hay nada que avisar)
@@ -55,6 +59,7 @@
       if (st.selection.arena) this.selection.arena = st.selection.arena;
     }
     if (st.audio) this.audio = (DS.Save && DS.Save.sanitizeAudio) ? DS.Save.sanitizeAudio(st.audio) : st.audio;
+    if (st.ux) this.ux = (DS.Save && DS.Save.sanitizeUx) ? DS.Save.sanitizeUx(st.ux) : st.ux;
     this.selection.mode = this.gameMode;
     this.selection.character = this.character;
     if (this.saveNotice) this._notifySave();
@@ -75,7 +80,8 @@
       records: this.records,
       selection: { mode: this.gameMode, character: this.character, arena: this.selection.arena },
       unlocks: DS.Save.allUnlocks ? DS.Save.allUnlocks() : undefined,
-      audio: { music: this.audio.music, sfx: this.audio.sfx, muted: !!this.audio.muted }
+      audio: { music: this.audio.music, sfx: this.audio.sfx, muted: !!this.audio.muted },
+      ux: { highContrast: !!(this.ux && this.ux.highContrast) }
     };
     var ok = false;
     try { ok = DS.Save.save(state, this.storage); } catch (e) { ok = false; }
@@ -138,6 +144,18 @@
     this.audio = next;
     if (changed) this.persist();
     return { music: next.music, sfx: next.sfx, muted: !!next.muted };
+  };
+
+  /** Recuerda y guarda los ajustes de accesibilidad (día 28): { highContrast }. Sanea, persiste
+      en el guardado local si cambia y devuelve la copia aplicada. */
+  SessionFlow.prototype.setUx = function (settings) {
+    var prev = this.ux || { highContrast: false };
+    var raw = { highContrast: settings && settings.highContrast !== undefined ? !!settings.highContrast : prev.highContrast };
+    var next = (DS.Save && DS.Save.sanitizeUx) ? DS.Save.sanitizeUx(raw) : raw;
+    var changed = next.highContrast !== prev.highContrast;
+    this.ux = next;
+    if (changed) this.persist();
+    return { highContrast: next.highContrast };
   };
 
   SessionFlow.prototype._call = function (name, arg) {

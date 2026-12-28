@@ -80,7 +80,7 @@ html, body {
 .screen-dim { background: rgba(5, 4, 10, 0.72); }
 
 .panel {
-  width: min(100%, 340px);
+  width: min(100%, 348px);
   max-height: 100%;
   overflow: auto;
   padding: 14px 16px;
@@ -115,7 +115,7 @@ html, body {
   font-weight: 400;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--crimson);
+  color: #ff8496;
   text-shadow: none;
 }
 
@@ -193,14 +193,14 @@ html, body {
 
 .character-desc {
   margin: 2px 0 0;
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.3;
   color: var(--text);
 }
 
 .character-stats {
   margin: 2px 0 0;
-  font-size: 9px;
+  font-size: 10px;
   color: var(--text-dim);
 }
 
@@ -268,7 +268,7 @@ html, body {
 
 .note {
   margin: 8px 0 0;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.4;
   color: var(--text-dim);
 }
@@ -365,7 +365,7 @@ html, body {
 }
 .hud-level[hidden] { display: none; }
 .hud-level-text {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--gold);
@@ -390,6 +390,8 @@ html, body {
 .cards-panel {
   width: 100%;
   max-width: 372px;
+  max-height: 100%;
+  overflow: auto;
   padding: 7px 8px 6px;
   background: var(--panel);
   border: 2px solid var(--line);
@@ -397,9 +399,9 @@ html, body {
   box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35);
   text-align: center;
 }
-.cards-panel .kicker { margin: 0 0 2px; font-size: 9px; }
+.cards-panel .kicker { margin: 0 0 2px; font-size: 9.5px; }
 .cards-panel .panel-title { margin: 0 0 2px; font-size: 13px; letter-spacing: 0.1em; }
-.cards-sub { margin: 0 0 6px; font-size: 8.5px; line-height: 1.3; color: var(--text-dim); }
+.cards-sub { margin: 0 0 6px; font-size: 9.5px; line-height: 1.3; color: var(--text-dim); }
 .cards-list { display: flex; gap: 5px; align-items: stretch; justify-content: center; }
 .card {
   flex: 1 1 0;
@@ -420,39 +422,40 @@ html, body {
   touch-action: manipulation;
   text-align: center;
 }
-.card:hover, .card:focus-visible { border-color: var(--gold); outline: none; background: #1c1930; }
+.card:hover, .card:focus-visible { border-color: var(--gold); background: #1c1930; }
+.card:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
 .card:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); }
 .card-key {
   display: inline-block;
-  min-width: 15px;
+  min-width: 16px;
   padding: 1px 3px;
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
   line-height: 1.1;
   color: var(--ink);
   background: var(--gold);
   border-radius: 2px;
 }
-.card-name { font-size: 9.5px; font-weight: 700; line-height: 1.15; color: var(--gold); }
-.card-desc { font-size: 8px; line-height: 1.3; color: var(--text); }
+.card-name { font-size: 10px; font-weight: 700; line-height: 1.15; color: var(--gold); }
+.card-desc { font-size: 9px; line-height: 1.3; color: var(--text); }
 .card-syn {
   display: block;
   padding: 1px 3px;
-  font-size: 7.5px;
+  font-size: 9px;
   font-weight: 700;
   line-height: 1.2;
-  color: #9ff0ff;
+  color: #b8f4ff;
   background: rgba(35, 90, 110, 0.45);
   border: 1px solid rgba(120, 220, 240, 0.55);
   border-radius: 2px;
 }
-.card-lvl { margin-top: auto; font-size: 7.5px; letter-spacing: 0.04em; color: var(--text-dim); }
-.cards-hint { margin: 5px 0 0; font-size: 8px; color: var(--text-dim); }
+.card-lvl { margin-top: auto; font-size: 9px; letter-spacing: 0.04em; color: var(--text-dim); }
+.cards-hint { margin: 5px 0 0; font-size: 9px; color: var(--text-dim); }
 .result-synergies { color: #9ff0ff; }
 .result-upgrades {
   margin: 0 0 5px;
   padding: 4px 6px;
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.35;
   color: var(--text);
   background: rgba(11, 10, 18, 0.6);
@@ -479,7 +482,7 @@ html, body {
 }
 .result-sub {
   margin: 6px 0 8px;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.4;
   color: var(--text-dim);
   text-align: center;
@@ -500,7 +503,7 @@ html, body {
   border-radius: 3px;
 }
 .result-grid dt {
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-dim);
@@ -517,7 +520,7 @@ html, body {
 
 /* Contador de parries dentro del panel del maniquí */
 .hud-parry {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--gold);
@@ -533,7 +536,7 @@ html, body {
   top: 34px;
   transform: translateX(-50%);
   padding: 2px 7px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--gold);
@@ -570,7 +573,7 @@ html, body {
 }
 
 .hud-dummy-name {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--gold);
@@ -593,7 +596,7 @@ html, body {
 
 .hud-dummy-text {
   min-width: 54px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   color: var(--text);
   text-align: left;
@@ -711,10 +714,10 @@ body.touch-on .touch-ui { display: block; }
 
 .arena-btn {
   flex: 1 1 0;
-  min-height: 28px;
+  min-height: 32px;
   padding: 3px 6px;
   font: inherit;
-  font-size: 9px;
+  font-size: 10px;
   color: var(--text-dim);
   background: rgba(11, 10, 18, 0.72);
   border: 1px solid var(--line);
@@ -732,14 +735,14 @@ body.touch-on .touch-ui { display: block; }
 
 .arena-desc {
   margin: 0 0 4px;
-  font-size: 9px;
+  font-size: 10px;
   text-align: center;
   color: var(--text-dim);
 }
 
 .hud-event {
   padding: 1px 5px;
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: 0.04em;
@@ -765,7 +768,7 @@ body.touch-on .touch-ui { display: block; }
 /* Día 19: chip de efecto temporal sobre el jugador (ralentización del controlador) */
 .hud-status {
   padding: 1px 5px;
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: 0.04em;
@@ -787,7 +790,7 @@ body.touch-on .touch-ui { display: block; }
 
 .hud-skill {
   padding: 1px 4px;
-  font-size: 8px;
+  font-size: 9px;
   line-height: 1.3;
   color: #ffe9a8;
   background: rgba(11, 10, 18, 0.72);
@@ -803,11 +806,14 @@ body.touch-on .touch-ui { display: block; }
 
 .hud-skill-cast {
   flex: 1 0 100%;
-  min-height: 10px;
-  font-size: 8px;
+  min-height: 12px;
+  padding: 0 3px;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--gold);
+  background: rgba(11, 10, 18, 0.72);
+  border-radius: 2px;
   text-shadow: 1px 1px 0 rgba(11, 10, 18, 0.9);
   white-space: nowrap;
 }
@@ -826,10 +832,10 @@ body.touch-on .touch-ui { display: block; }
 
 .mode-btn {
   flex: 1 1 0;
-  min-height: 28px;
+  min-height: 32px;
   padding: 3px 6px;
   font: inherit;
-  font-size: 9px;
+  font-size: 10px;
   color: var(--text-dim);
   background: rgba(11, 10, 18, 0.72);
   border: 1px solid var(--line);
@@ -847,7 +853,7 @@ body.touch-on .touch-ui { display: block; }
 
 .mode-desc {
   margin: 0 0 4px;
-  font-size: 9px;
+  font-size: 10px;
   text-align: center;
   color: var(--text-dim);
 }
@@ -857,14 +863,14 @@ body.touch-on .touch-ui { display: block; }
 /* Guardado local (día 22): récords en el menú y aviso discreto */
 .menu-records {
   margin: 0 0 3px;
-  font-size: 9px;
+  font-size: 10px;
   text-align: center;
   color: #a8e0d0;
 }
 
 .save-note {
   margin: 0 0 3px;
-  font-size: 9px;
+  font-size: 10px;
   text-align: center;
   color: var(--gold);
 }
@@ -885,7 +891,7 @@ body.touch-on .touch-ui { display: block; }
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 9px;
+  font-size: 10px;
   color: var(--text-dim);
 }
 .audio-row input[type="range"] {
@@ -894,8 +900,9 @@ body.touch-on .touch-ui { display: block; }
   accent-color: #a8e0d0;
 }
 .audio-mute {
+  min-height: 30px;
   padding: 3px 8px;
-  font-size: 9px;
+  font-size: 10px;
 }
 .audio-mute[aria-pressed="true"] {
   background: rgba(255, 190, 100, 0.25);
@@ -904,7 +911,79 @@ body.touch-on .touch-ui { display: block; }
 .audio-status {
   flex-basis: 100%;
   margin: 0;
-  font-size: 8px;
+  font-size: 9px;
   text-align: center;
   color: var(--text-dim);
 }
+
+/* --- Día 28: accesibilidad y UX --- */
+
+/* BUG-09: el nombre del jefe y el aviso de su ataque nunca se parten en dos líneas. */
+.hud-dummy-name, .hud-dummy-text { white-space: nowrap; }
+.hud-dummy.is-boss { gap: 3px; padding: 2px 3px; max-width: calc(100% - 6px); }
+.hud-dummy.is-boss .hud-dummy-name { font-size: 9px; letter-spacing: 0; }
+.hud-dummy.is-boss .hud-dummy-bar { width: 28px; }
+.hud-dummy.is-boss .hud-dummy-text { min-width: 0; font-size: 9px; }
+
+/* BUG-03: si el jugador está debajo del HUD, los paneles informativos se atenúan. */
+.hud.is-player-under .hud-left,
+.hud.is-player-under .hud-dummy,
+.hud.is-player-under .hud-combo,
+.hud.is-player-under .hud-right { opacity: 0.15; }
+
+/* En ventanas muy estrechas (etapa a 1x) el panel de jefe oculta la barra para caber sin cortes. */
+@media (max-width: 700px) {
+  .hud-dummy.is-boss .hud-dummy-bar { display: none; }
+  .hud-dummy.is-boss { padding: 2px; }
+}
+
+/* Ayuda de controles en la pausa (día 28). */
+.pause-help { text-align: left; }
+
+/* Foco visible también en los deslizadores de volumen. */
+.audio-row input[type="range"]:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
+
+/* Opciones de accesibilidad del menú: botón de contraste alto. */
+.ux-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  margin: 4px 0 2px;
+  padding: 4px 6px;
+  border: 1px solid rgba(168, 224, 208, 0.25);
+  border-radius: 6px;
+}
+.ux-btn { min-height: 30px; padding: 3px 8px; font-size: 10px; }
+.ux-btn[aria-pressed="true"] { background: rgba(255, 190, 100, 0.25); color: var(--gold); }
+.ux-status { flex-basis: 100%; margin: 0; font-size: 9px; text-align: center; color: var(--text-dim); }
+
+/* Contraste alto (opcional, se guarda en el guardado v2, campo ux). */
+body.high-contrast {
+  --ink: #050409;
+  --ink-soft: #100e1a;
+  --panel: rgba(6, 5, 12, 0.98);
+  --line: #a79dd4;
+  --text: #ffffff;
+  --text-dim: #f0ecfa;
+  --water: #7fd0ff;
+}
+body.high-contrast .btn,
+body.high-contrast .card,
+body.high-contrast .hud-chip,
+body.high-contrast .hud-dummy,
+body.high-contrast .hud-event,
+body.high-contrast .hud-skill { border-color: #d9d2ff; }
+body.high-contrast .btn:focus-visible,
+body.high-contrast .card:focus-visible,
+body.high-contrast .character-btn:focus-visible,
+body.high-contrast .mode-btn:focus-visible,
+body.high-contrast .arena-btn:focus-visible { outline: 3px solid #8fdcff; outline-offset: 2px; }
+body.high-contrast .card-desc,
+body.high-contrast .card-lvl,
+body.high-contrast .note,
+body.high-contrast .result-sub,
+body.high-contrast .cards-sub,
+body.high-contrast .cards-hint { color: var(--text); }
+body.high-contrast .card-syn { color: #d9fbff; border-color: #b8f4ff; }
