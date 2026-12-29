@@ -67,6 +67,14 @@
         audioMute: doc.getElementById('audio-mute'),
         audioStatus: doc.getElementById('audio-status'),
         uxContrast: doc.getElementById('ux-contrast'),
+        touchSize: doc.getElementById('touch-size'),
+        touchSizeStatus: doc.getElementById('touch-size-status'),
+        btnKeys: doc.getElementById('btn-keys'),
+        keysPanel: doc.getElementById('keys-panel'),
+        keysList: doc.getElementById('keys-list'),
+        keysReset: doc.getElementById('keys-reset'),
+        keysNote: doc.getElementById('keys-note'),
+        srAnnouncer: doc.getElementById('sr-announcer'),
         hudEvent: doc.getElementById('hud-event'),
         hudStatus: doc.getElementById('hud-status'),
         characterPreview: doc.getElementById('character-preview'),
@@ -103,7 +111,10 @@
       this._status = { key: '' };
       this._skills = { h1: '', h2: '', ult: '', cast: '' };
       this._audio = { music: -1, sfx: -1, muted: null };
-      this._ux = { contrast: null };
+      this._ux = { contrast: null, touchSize: null };
+      this._keys = { map: null, capturing: null, note: '' };
+      this._sr = { text: '' };
+      this._lowN = false;
       this._handlers = handlers;
       this.els = els;
 
@@ -122,6 +133,27 @@
       on(els.btnRetry, handlers.onRetry);
       on(els.btnResultMenu, handlers.onResultMenu);
       on(els.btnControls, function () { self.toggleControls(); });
+      on(els.btnKeys, function () { self.toggleKeys(); });
+      // Remapeo de teclas (día 33): cada botón pide capturar una tecla; «Restablecer» vuelve a WASD/U/I/O.
+      if (els.keysReset) els.keysReset.addEventListener('click', function (event) {
+        if (event && event.preventDefault) event.preventDefault();
+        if (typeof handlers.onKeysReset === 'function') handlers.onKeysReset();
+      });
+      if (els.keysList) els.keysList.addEventListener('click', function (event) {
+        var t = event && event.target;
+        while (t && t !== els.keysList && !(t.getAttribute && t.getAttribute('data-action'))) t = t.parentNode;
+        if (!t || t === els.keysList || !t.getAttribute) return;
+        if (event && event.preventDefault) event.preventDefault();
+        if (typeof handlers.onKeyCapture === 'function') handlers.onKeyCapture(t.getAttribute('data-action'));
+      });
+      // Tamaño de los controles táctiles (día 33): Pequeño / Normal / Grande.
+      if (els.touchSize) els.touchSize.addEventListener('click', function (event) {
+        var t = event && event.target;
+        while (t && t !== els.touchSize && !(t.getAttribute && t.getAttribute('data-touch-size'))) t = t.parentNode;
+        if (!t || t === els.touchSize || !t.getAttribute) return;
+        if (event && event.preventDefault) event.preventDefault();
+        if (typeof handlers.onUxChange === 'function') handlers.onUxChange({ touchSize: t.getAttribute('data-touch-size') });
+      });
       // Audio (día 24): volumen de música y de efectos por separado, y silencio.
       function audioChange(change) {
         if (typeof handlers.onAudioChange === 'function') handlers.onAudioChange(change);
@@ -185,6 +217,19 @@
       }
 
       if (els.version && DS.VERSION) els.version.textContent = 'v' + DS.VERSION;
+      // Botones de remapeo (día 33) a partir de DS.KEY_CONFIG.
+      if (els.keysList && DS.KEY_CONFIG && DS.KEY_CONFIG.actions) {
+        while (els.keysList.firstChild) els.keysList.removeChild(els.keysList.firstChild);
+        var keyActs = DS.KEY_CONFIG.actions;
+        for (var ki = 0; ki < keyActs.length; ki++) {
+          var kb = doc.createElement('button');
+          kb.type = 'button';
+          kb.className = 'key-btn';
+          kb.setAttribute('data-action', keyActs[ki].action);
+          kb.textContent = keyActs[ki].label;
+          els.keysList.appendChild(kb);
+        }
+      }
       // Botones de personaje a partir de los datos (DS.CHARACTER_CONFIG).
       if (els.characterSelect && DS.Characters && DS.Characters.list) {
         while (els.characterSelect.firstChild) els.characterSelect.removeChild(els.characterSelect.firstChild);
@@ -375,7 +420,7 @@
     /** Sincroniza el botón de contraste alto del menú (día 28). */
     setUx: function (settings) {
       if (!this.els || !settings) return;
-      var a = this._ux || (this._ux = { contrast: null });
+      var a = this._ux || (this._ux = { contrast: null, touchSize: null });
       var hc = !!settings.highContrast;
       if (hc !== a.contrast) {
         if (this.els.uxContrast) {
@@ -383,6 +428,25 @@
           if (this.els.uxContrast.setAttribute) this.els.uxContrast.setAttribute('aria-pressed', String(hc));
         }
         a.contrast = hc;
+      }
+      // Día 33: tamaño de los controles táctiles (Pequeño / Normal / Grande).
+      var sizes = (DS.TOUCH_CONFIG && DS.TOUCH_CONFIG.sizes) || { small: 0.85, normal: 1, large: 1.2 };
+      var ts = settings.touchSize;
+      if (typeof ts !== 'string' || !sizes[ts]) ts = 'normal';
+      if (ts !== a.touchSize) {
+        if (this.els.touchSize && this.els.touchSize.querySelectorAll) {
+          var btns = this.els.touchSize.querySelectorAll('button[data-touch-size]');
+          for (var i = 0; i < btns.length; i++) {
+            var on = btns[i].getAttribute('data-touch-size') === ts;
+            btns[i].classList.toggle('is-selected', on);
+            btns[i].setAttribute('aria-checked', String(on));
+          }
+        }
+        if (this.els.touchSizeStatus) {
+          var labels = (DS.TOUCH_CONFIG && DS.TOUCH_CONFIG.sizeLabels) || { small: 'Pequeño', normal: 'Normal', large: 'Grande' };
+          this.els.touchSizeStatus.textContent = 'Tamaño táctil: ' + (labels[ts] || ts) + '. Ajusta el joystick y los botones sin tapar la acción ni las cartas.';
+        }
+        a.touchSize = ts;
       }
     },
 
@@ -532,6 +596,8 @@
       els.result.classList.toggle('is-victory', victory);
       if (els.btnRetry) els.btnRetry.textContent = victory ? 'Jugar de nuevo' : 'Reintentar';
       els.result.hidden = false;
+      this._lowN = false;
+      this.announce('Fin de la partida: ' + (victory ? 'noche superada, has ganado' : 'has caído'));
       this._focus(els.btnRetry);
     },
 
@@ -581,6 +647,7 @@
       }
       if (this.els.cardsSub) this.els.cardsSub.textContent = 'Elige una de las tres cartas. La partida sigue después.';
       this.els.cards.hidden = false;
+      this.announce('Subiste de nivel: elige una de las tres cartas.');
       // Día 28: el foco entra en la primera carta (se elige con Intro/Espacio, 1/2/3 o toque).
       this._focus(list.firstChild);
     },
@@ -667,6 +734,83 @@
       if (btn) btn.setAttribute('aria-expanded', String(!panel.hidden));
     },
 
+    /** Panel de remapeo de teclas (día 33): se abre y cierra como el de controles. */
+    toggleKeys: function () {
+      if (!this.els || !this.els.keysPanel) return;
+      var panel = this.els.keysPanel;
+      var btn = this.els.btnKeys;
+      panel.hidden = !panel.hidden;
+      if (btn) btn.setAttribute('aria-expanded', String(!panel.hidden));
+      if (!panel.hidden) {
+        var first = this.els.keysList && this.els.keysList.firstChild;
+        if (first) this._focus(first);
+      }
+    },
+
+    /** Lector de pantalla (día 33): anuncia un estado importante en #sr-announcer (role=status,
+        aria-live=polite). Solo se llama en cambios de estado, nunca cada fotograma. Si el texto
+        se repite, se limpia antes para que el lector lo vuelva a leer. */
+    announce: function (text) {
+      if (!this.els || !this.els.srAnnouncer) return false;
+      var t = text ? String(text) : '';
+      if (!t) return false;
+      var el = this.els.srAnnouncer;
+      if (this._sr.text === t) el.textContent = '';
+      el.textContent = t;
+      this._sr.text = t;
+      return true;
+    },
+
+    /** Texto de ayuda del remapeo de teclas (también se anuncia). */
+    setKeysNote: function (text) {
+      if (!this.els || !this.els.keysNote) return;
+      var t = text || '';
+      if (this._keys.note === t) return;
+      this._keys.note = t;
+      this.els.keysNote.textContent = t;
+    },
+
+    /** Sincroniza la lista de teclas (día 33): cada botón muestra acción y tecla actual. */
+    setKeys: function (map) {
+      if (!this.els || !this.els.keysList) return;
+      var clean = (DS.KeyMap && DS.KeyMap.sanitize) ? DS.KeyMap.sanitize(map) : (map || {});
+      this._keys.map = clean;
+      var map2 = clean;
+      var btns = this.els.keysList.querySelectorAll ? this.els.keysList.querySelectorAll('button[data-action]') : [];
+      for (var i = 0; i < btns.length; i++) {
+        var action = btns[i].getAttribute('data-action');
+        var label = (DS.KeyMap && DS.KeyMap.actionLabel) ? DS.KeyMap.actionLabel(action) : action;
+        var keyTxt = (DS.KeyMap && DS.KeyMap.label) ? DS.KeyMap.label(map2[action]) : map2[action];
+        var capturing = this._keys.capturing === action;
+        btns[i].textContent = label + ': ' + (capturing ? 'pulsa una tecla…' : keyTxt);
+        if (btns[i].setAttribute) {
+          btns[i].setAttribute('aria-label', 'Cambiar tecla de ' + label + ': ahora ' + keyTxt);
+          btns[i].setAttribute('aria-pressed', String(capturing));
+        }
+        if (btns[i].classList) btns[i].classList.toggle('is-capturing', capturing);
+      }
+    },
+
+    /** Entra en modo captura para una acción: el siguiente teclado que llega se propone. */
+    setKeyCapture: function (action, message) {
+      if (!this.els) return;
+      this._keys.capturing = action || null;
+      if (this.els.keysNote) this._keys.note = null;
+      this.setKeysNote(message || 'Pulsa la nueva tecla. Esc cancela.');
+      this.setKeys(this._keys.map || (DS.KeyMap && DS.KeyMap.defaults ? DS.KeyMap.defaults() : {}));
+    },
+
+    /** Sale del modo captura y muestra el resultado (cambio hecho, conflicto o cancelado). */
+    endKeyCapture: function (message) {
+      if (!this.els) return;
+      this._keys.capturing = null;
+      this.setKeys(this._keys.map || (DS.KeyMap && DS.KeyMap.defaults ? DS.KeyMap.defaults() : {}));
+      if (message !== undefined) {
+        this._keys.note = null;
+        this.setKeysNote(message);
+      }
+    },
+
     // Día 27: los textos del HUD que se refrescan cada fotograma (etiqueta de oleada y FPS) solo
     // tocan el DOM cuando cambian. Antes `textContent` se reescribía en cada render aunque fuera el
     // mismo texto (más de 1 000 mutaciones de DOM en 15 s de partida).
@@ -683,6 +827,8 @@
       if (this._sceneText === text) return;
       this._sceneText = text;
       this.els.scene.textContent = text;
+      // Día 33: la oleada/ronda se anuncia una sola vez, cuando cambia el texto (no cada fotograma).
+      if (/^(Oleada|Ronda)\b/.test(String(text || ''))) this.announce(text);
     },
 
     /**
@@ -700,6 +846,8 @@
       var boss = info.boss === true || / · FASE [0-9]+$/.test(name);
       if (down) pct = 0;
       if (this._dummy.name !== name) {
+        // Día 33: la aparición del jefe y el cambio de fase se anuncian (el resto del objetivo, no).
+        if (boss && name) this.announce('Jefe: ' + name);
         if (this.els.dummyName) this.els.dummyName.textContent = name;
         this._dummy.name = name;
       }
@@ -747,6 +895,14 @@
       if (this._player.st !== stPct) {
         this.els.playerStaminaFill.style.width = stPct + '%';
         this._player.st = stPct;
+      }
+      // Día 33: «vida baja» se anuncia una sola vez al cruzar el 25 %; se rearma al recuperarse.
+      var low = maxHp > 0 && hp > 0 && (hp / maxHp) <= 0.25;
+      if (low && !this._lowN) {
+        this._lowN = true;
+        this.announce('Vida baja: ' + Math.max(0, Math.ceil(hp)) + ' de ' + Math.ceil(maxHp) + ' PV');
+      } else if (!low) {
+        this._lowN = false;
       }
       var cls = state === 'stun' ? 'is-stunned' : (state === 'guard' ? 'is-guard' : (state === 'dead' ? 'is-dead' : ''));
       if (this._player.cls !== cls) {

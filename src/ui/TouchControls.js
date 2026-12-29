@@ -36,6 +36,7 @@
     this.doc = options.doc || root.document || null;
     this.win = options.win || root;
     this.config = options.config || DS.TOUCH_CONFIG || {};
+    this.userScale = clampScale(options.scale);
     this.els = null;
     this.buttonEls = {};
     this.supported = false;
@@ -156,6 +157,26 @@
   };
 
   /** Recoloca joystick y botones según el tamaño actual de la etapa y la configuración. */
+  /** Tamaño elegido por el usuario (día 33): 0.75..1.25. Multiplica botones y joystick. */
+  TouchControls.prototype.setScale = function (scale) {
+    var s = Number(scale);
+    this.userScale = clampScale(isFinite(s) && s > 0 ? s : 1);
+    this.layout();
+    return this.userScale;
+  };
+
+  /** Escala efectiva de los botones (config * tamaño elegido), siempre dentro de 0.75..1.25. */
+  TouchControls.prototype._buttonScale = function () {
+    return clampScale(clampScale(this.config.scale) * this.userScale);
+  };
+
+  /** Joystick efectivo con el tamaño elegido aplicado. */
+  TouchControls.prototype._joy = function () {
+    var j = this.config.joystick || { radius: 32, knobRadius: 13, deadzone: 6, restX: 62, restY: 168 };
+    var s = this.userScale;
+    return { radius: j.radius * s, knobRadius: j.knobRadius * s, deadzone: j.deadzone, restX: j.restX, restY: j.restY };
+  };
+
   TouchControls.prototype.layout = function () {
     var els = this.els;
     if (!els) return;
@@ -171,7 +192,7 @@
     els.zone.style.width = Math.round(zone.widthRatio * pw) + 'px';
     els.zone.style.height = Math.round(zone.heightRatio * ph) + 'px';
 
-    var j = cfg.joystick || { radius: 32, knobRadius: 13, restX: 62, restY: 168 };
+    var j = this._joy();
     var baseD = Math.max(2, Math.round(2 * j.radius * this._scalePx));
     var knobD = Math.max(2, Math.round(2 * j.knobRadius * this._scalePx));
     els.base.style.width = baseD + 'px';
@@ -179,7 +200,7 @@
     els.knob.style.width = knobD + 'px';
     els.knob.style.height = knobD + 'px';
 
-    var bScale = clampScale(cfg.scale);
+    var bScale = this._buttonScale();
     var buttons = cfg.buttons || [];
     for (var i = 0; i < buttons.length; i++) {
       var b = buttons[i];
@@ -204,7 +225,7 @@
   TouchControls.prototype._placeJoy = function (pos) {
     var els = this.els;
     if (!els) return;
-    var j = this.config.joystick || { radius: 32, knobRadius: 13 };
+    var j = this._joy();
     var s = this._scalePx;
     els.base.style.left = Math.round((pos.x - j.radius) * s) + 'px';
     els.base.style.top = Math.round((pos.y - j.radius) * s) + 'px';
@@ -213,7 +234,7 @@
   };
 
   TouchControls.prototype._updateVector = function (p) {
-    var j = this.config.joystick || { radius: 32, deadzone: 6 };
+    var j = this._joy();
     var v = computeVector(p.x - this.base.x, p.y - this.base.y, j.radius, j.deadzone);
     this.knobOffset = { x: v.knobX, y: v.knobY };
     if (this.input) this.input.setVirtualAxis(v.x, v.y);
@@ -225,7 +246,7 @@
     if (this.joyId !== null) return; // ya hay un dedo en el joystick
     if (typeof e.preventDefault === 'function') e.preventDefault();
     var p = this._toLogical(e.clientX, e.clientY);
-    var j = this.config.joystick || { radius: 32 };
+    var j = this._joy();
     var size = this._logicalSize();
     // La base aparece bajo el dedo, pero siempre entera dentro de la pantalla.
     this.base = {

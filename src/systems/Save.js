@@ -4,14 +4,17 @@
    DS.AUDIO_CONFIG). Día 24: versión 2 del formato, con los ajustes de audio (`audio`).
    Día 28: la v2 añade el campo opcional `ux` (accesibilidad: `highContrast`), saneado con valores
    por defecto si falta o es inválido; los guardados v2 sin `ux` siguen siendo válidos ('ok').
+   Día 33: versión 3 del formato: añade `controls` (remapeo de mover y U/I/O) y amplía `ux` con
+   `touchSize` (tamaño de los controles táctiles). La migración v2 → v3 conserva récords,
+   selección, desbloqueos, audio y ux, y añade `controls` por defecto.
 
    Principios:
    - Nunca lanza: todo (acceso a localStorage, JSON.parse, escritura, cuota llena, almacenamiento
      bloqueado o ausente) va en try/catch y devuelve un estado válido o `false`.
    - `load(storage)` devuelve { state, status, notice, dropped, migrated } con status:
        'empty'       no había guardado (primera vez): valores por defecto, sin aviso
-       'ok'          guardado v2 válido
-       'migrated'    guardado de una versión anterior (v0 o v1) migrado a la v2 (aviso)
+       'ok'          guardado v3 válido
+       'migrated'    guardado de una versión anterior (v0, v1 o v2) migrado a la v3 (aviso)
        'repaired'    guardado v2 con partes inválidas descartadas (aviso)
        'corrupt'     texto no JSON o forma imposible: valores por defecto (aviso)
        'future'      versión mayor que la actual: valores por defecto (aviso)
@@ -58,9 +61,39 @@
     return { music: d.music, sfx: d.sfx, muted: !!d.muted };
   }
 
-  /** Ajustes de accesibilidad por defecto (día 28): solo el contraste alto, apagado. */
+  /** Ajustes de accesibilidad por defecto (día 28; día 33 añade el tamaño táctil): contraste
+      alto apagado y controles táctiles de tamaño normal. */
   function defaultUx() {
-    return { highContrast: false };
+    return { highContrast: false, touchSize: 'normal' };
+  }
+
+  /** Tamaños táctiles válidos (día 33): claves de DS.TOUCH_CONFIG.sizes. */
+  function validTouchSize(v) {
+    var sizes = (DS.TOUCH_CONFIG && DS.TOUCH_CONFIG.sizes) || { small: 0.85, normal: 1, large: 1.2 };
+    return typeof v === 'string' && hasOwn(sizes, v);
+  }
+
+  /** Remapeo de teclas por defecto (día 33): mover + habilidades U/I/O. */
+  function defaultControls() {
+    if (DS.KeyMap && DS.KeyMap.defaults) return DS.KeyMap.defaults();
+    return { moveUp: 'KeyW', moveDown: 'KeyS', moveLeft: 'KeyA', moveRight: 'KeyD', skill1: 'KeyU', skill2: 'KeyI', ultimate: 'KeyO' };
+  }
+
+  /** Sanea el remapeo de teclas (día 33): teclas válidas y sin choques; si no, por defecto. */
+  function sanitizeControls(controls) {
+    if (DS.KeyMap && DS.KeyMap.sanitize) return DS.KeyMap.sanitize(controls);
+    var out = defaultControls();
+    if (isObj(controls)) {
+      var k;
+      for (k in out) if (hasOwn(out, k) && typeof controls[k] === 'string' && controls[k]) out[k] = controls[k];
+    }
+    return out;
+  }
+
+  function countBadControls(controls) {
+    if (controls === undefined) return 0;
+    if (DS.KeyMap && DS.KeyMap.countBad) return DS.KeyMap.countBad(controls);
+    return isObj(controls) ? 0 : 1;
   }
 
   function defaultState() {
@@ -70,7 +103,8 @@
       selection: { mode: defaultMode(), character: defaultCharacter(), arena: defaultArena() },
       unlocks: allUnlocks(),
       audio: defaultAudio(),
-      ux: defaultUx()
+      ux: defaultUx(),
+      controls: defaultControls()
     };
   }
 
@@ -138,19 +172,24 @@
     return bad;
   }
 
-  /** Sanea los ajustes de accesibilidad (día 28): solo booleanos conocidos. */
+  /** Sanea los ajustes de accesibilidad (día 28 y día 33): contraste alto booleano y tamaño
+      táctil conocido ('small' | 'normal' | 'large'); lo inválido cae al valor por defecto. */
   function sanitizeUx(ux) {
     var out = defaultUx();
     if (!isObj(ux)) return out;
     if (hasOwn(ux, 'highContrast')) out.highContrast = ux.highContrast === true;
+    if (hasOwn(ux, 'touchSize') && validTouchSize(ux.touchSize)) out.touchSize = ux.touchSize;
     return out;
   }
 
   /** Cuenta ajustes de accesibilidad inválidos presentes (para el aviso de reparación). */
   function countBadUx(ux) {
-    if (ux === undefined) return 0; // guardado v1/v2 anterior sin ux: se completa sin aviso
+    if (ux === undefined) return 0; // guardado anterior sin ux: se completa sin aviso
     if (!isObj(ux)) return 1;
-    return (hasOwn(ux, 'highContrast') && typeof ux.highContrast !== 'boolean') ? 1 : 0;
+    var bad = 0;
+    if (hasOwn(ux, 'highContrast') && typeof ux.highContrast !== 'boolean') bad++;
+    if (hasOwn(ux, 'touchSize') && !validTouchSize(ux.touchSize)) bad++;
+    return bad;
   }
 
   /** Sanea un estado completo. Devuelve { state, dropped }. */
@@ -170,6 +209,8 @@
     out.audio = sanitizeAudio(raw.audio);
     dropped += countBadUx(raw.ux);
     out.ux = sanitizeUx(raw.ux);
+    dropped += countBadControls(raw.controls);
+    out.controls = sanitizeControls(raw.controls);
     out.version = currentVersion();
     return { state: out, dropped: dropped };
   }
@@ -218,7 +259,8 @@
     while (ver < cur && guard++ < 50) {
       if (ver === 0) data = migrateLegacy(data);
       else if (ver === 1) data = { version: 2, records: data.records, selection: data.selection, unlocks: data.unlocks, audio: data.audio };
-      else data = { version: cur, records: data.records, selection: data.selection, unlocks: data.unlocks, audio: data.audio };
+      else if (ver === 2) data = { version: 3, records: data.records, selection: data.selection, unlocks: data.unlocks, audio: data.audio, ux: data.ux, controls: data.controls };
+      else data = { version: cur, records: data.records, selection: data.selection, unlocks: data.unlocks, audio: data.audio, ux: data.ux, controls: data.controls };
       if (!(data.version > ver)) data.version = cur;
       ver = data.version;
     }
@@ -314,6 +356,8 @@
     defaultAudio: defaultAudio,
     sanitizeUx: sanitizeUx,
     defaultUx: defaultUx,
+    sanitizeControls: sanitizeControls,
+    defaultControls: defaultControls,
     migrate: migrate,
     migrateLegacy: migrateLegacy,
     memoryStorage: memoryStorage,

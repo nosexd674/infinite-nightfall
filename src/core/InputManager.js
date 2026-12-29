@@ -178,5 +178,189 @@
     return { x: x, y: y };
   };
 
+  // --- Remapeo de teclas (día 33): DS.KeyMap ---
+  // Acciones configurables desde el menú: mover (4) y habilidades (U/I/O). El resto son fijas.
+  function keyDefaults() {
+    if (DS.KEY_CONFIG && DS.KEY_CONFIG.defaults) return DS.KEY_CONFIG.defaults;
+    return { moveUp: 'KeyW', moveDown: 'KeyS', moveLeft: 'KeyA', moveRight: 'KeyD', skill1: 'KeyU', skill2: 'KeyI', ultimate: 'KeyO' };
+  }
+  function remapActions() {
+    var list = (DS.KEY_CONFIG && DS.KEY_CONFIG.actions) || [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) out.push(list[i].action);
+    return out.length ? out : ['moveUp', 'moveDown', 'moveLeft', 'moveRight', 'skill1', 'skill2', 'ultimate'];
+  }
+  function fixedLabels() {
+    return (DS.KEY_CONFIG && DS.KEY_CONFIG.fixedLabels) || {};
+  }
+  function actionLabel(action) {
+    var list = (DS.KEY_CONFIG && DS.KEY_CONFIG.actions) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].action === action) return list[i].label;
+    var fl = fixedLabels();
+    return fl[action] || action;
+  }
+  function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  /** Teclas que no se pueden asignar: modificadores solos, Tab y Bloq Mayús. */
+  function isBindable(code) {
+    if (typeof code !== 'string' || !code) return false;
+    if (/^(Shift|Control|Alt|Meta)(Left|Right)?$/.test(code)) return false;
+    if (code === 'Tab' || code === 'CapsLock' || code === 'ContextMenu') return false;
+    return /^[A-Z][A-Za-z0-9]*$/.test(code);
+  }
+  function cardCodes() {
+    var out = {};
+    var keys = (DS.PROGRESSION_CONFIG && DS.PROGRESSION_CONFIG.cardKeys) || [];
+    for (var i = 0; i < keys.length; i++) {
+      for (var j = 0; j < keys[i].length; j++) out[keys[i][j]] = 'card' + (i + 1);
+    }
+    return out;
+  }
+  /** Códigos efectivos de una acción para un mapa de controles: si la tecla es la primaria por
+      defecto, se conservan también los alias por defecto (p. ej. W + flecha arriba). */
+  function codesFor(action, code) {
+    var base = (DS.CONFIG && DS.CONFIG.keymap) || {};
+    if (code === keyDefaults()[action] && base[action]) return base[action].slice();
+    return code ? [code] : [];
+  }
+  /** Devuelve { action: [codes] } con todas las acciones efectivas para un mapa de controles. */
+  function effective(map) {
+    var base = (DS.CONFIG && DS.CONFIG.keymap) || {};
+    var defaults = keyDefaults();
+    var rem = remapActions();
+    var out = {};
+    var action;
+    for (action in base) {
+      if (!Object.prototype.hasOwnProperty.call(base, action)) continue;
+      if (rem.indexOf(action) !== -1) {
+        var code = (isObj(map) && typeof map[action] === 'string' && isBindable(map[action])) ? map[action] : defaults[action];
+        out[action] = codesFor(action, code);
+      } else {
+        out[action] = base[action].slice();
+      }
+    }
+    return out;
+  }
+  function label(code) {
+    var names = {
+      ArrowUp: 'Flecha arriba', ArrowDown: 'Flecha abajo', ArrowLeft: 'Flecha izquierda', ArrowRight: 'Flecha derecha',
+      Space: 'Espacio', Escape: 'Esc', Enter: 'Intro', NumpadEnter: 'Intro (num)', Backspace: 'Retroceso', Tab: 'Tab',
+      ShiftLeft: 'Shift izq.', ShiftRight: 'Shift der.', ControlLeft: 'Ctrl izq.', ControlRight: 'Ctrl der.',
+      AltLeft: 'Alt izq.', AltRight: 'Alt der.', CapsLock: 'Bloq Mayús', Minus: '-', Equal: '=', BracketLeft: '[',
+      BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Backquote: '`', Comma: ',', Period: '.',
+      Slash: '/', Insert: 'Insert', Delete: 'Supr', Home: 'Inicio', End: 'Fin', PageUp: 'Re Pág', PageDown: 'Av Pág',
+      F1: 'F1', F2: 'F2', F3: 'F3', F4: 'F4', F5: 'F5', F6: 'F6', F7: 'F7', F8: 'F8', F9: 'F9', F10: 'F10', F11: 'F11', F12: 'F12'
+    };
+    if (typeof code !== 'string' || !code) return '';
+    if (names[code]) return names[code];
+    var m = /^Key([A-Z])$/.exec(code);
+    if (m) return m[1];
+    m = /^Digit([0-9])$/.exec(code);
+    if (m) return m[1];
+    m = /^Numpad([0-9])$/.exec(code);
+    if (m) return 'Num ' + m[1];
+    return code;
+  }
+  function defaults() {
+    var d = keyDefaults();
+    var out = {};
+    var rem = remapActions();
+    for (var i = 0; i < rem.length; i++) out[rem[i]] = d[rem[i]];
+    return out;
+  }
+  /** Reservado = teclas de acciones fijas (incluidos los alias de movimiento por defecto) y
+      las teclas 1/2/3 de las cartas. Devuelve { code: etiqueta }. */
+  function reserved() {
+    var base = (DS.CONFIG && DS.CONFIG.keymap) || {};
+    var fl = fixedLabels();
+    var rem = remapActions();
+    var out = {};
+    var action, i;
+    for (action in base) {
+      if (!Object.prototype.hasOwnProperty.call(base, action) || rem.indexOf(action) !== -1) continue;
+      for (i = 0; i < base[action].length; i++) out[base[action][i]] = fl[action] || action;
+    }
+    var cards = cardCodes();
+    for (action in cards) if (Object.prototype.hasOwnProperty.call(cards, action)) out[action] = fl[cards[action]] || cards[action];
+    return out;
+  }
+  /** Sanea un mapa de controles: teclas válidas, sin modificadores solos, sin choques con
+      acciones fijas ni entre acciones; lo inválido o duplicado cae al valor por defecto. */
+  function sanitizeControls(raw) {
+    var defaultsMap = defaults();
+    var rem = remapActions();
+    var fixed = reserved();
+    var used = {};
+    var out = {};
+    var i, j;
+    for (i = 0; i < rem.length; i++) {
+      var action = rem[i];
+      var def = defaultsMap[action];
+      var code = (isObj(raw) && typeof raw[action] === 'string' && isBindable(raw[action])) ? raw[action] : def;
+      var eff = codesFor(action, code);
+      var clash = false;
+      if (code !== def) {
+        if (fixed[code]) clash = true;
+        for (j = 0; j < eff.length && !clash; j++) if (used[eff[j]] || fixed[eff[j]]) clash = true;
+        if (clash) { code = def; eff = codesFor(action, code); }
+      }
+      out[action] = code;
+      for (j = 0; j < eff.length; j++) used[eff[j]] = true;
+    }
+    return out;
+  }
+  function countBadControls(raw) {
+    if (raw === undefined) return 0;
+    if (!isObj(raw)) return 1;
+    var clean = sanitizeControls(raw);
+    var rem = remapActions();
+    var bad = 0;
+    for (var i = 0; i < rem.length; i++) {
+      var a = rem[i];
+      if (!Object.prototype.hasOwnProperty.call(raw, a)) continue;
+      if (raw[a] !== clean[a]) bad++;
+    }
+    return bad;
+  }
+  /** Busca si `code` ya está ocupado por otra acción (remapeable o fija o carta).
+      Devuelve la etiqueta de la acción que lo usa, o null si está libre. */
+  function conflict(map, action, code) {
+    if (!isBindable(code)) return null;
+    var eff = effective(map);
+    var fl = fixedLabels();
+    for (var other in eff) {
+      if (!Object.prototype.hasOwnProperty.call(eff, other) || other === action) continue;
+      if (eff[other].indexOf(code) !== -1) return fl[other] || actionLabel(other);
+    }
+    var cards = cardCodes();
+    if (cards[code]) return fl[cards[code]] || actionLabel(cards[code]);
+    return null;
+  }
+  /** Aplica un mapa de controles al InputManager: remapea las 7 acciones configurables y
+      conserva intactas las fijas. Devuelve el mapa saneado aplicado. */
+  function applyTo(input, map) {
+    var clean = sanitizeControls(map);
+    var rem = remapActions();
+    if (input && typeof input.remap === 'function') {
+      for (var i = 0; i < rem.length; i++) {
+        var a = rem[i];
+        input.remap(a, codesFor(a, clean[a]));
+      }
+    }
+    return clean;
+  }
+
+  DS.KeyMap = {
+    defaults: defaults,
+    actions: remapActions,
+    label: label,
+    actionLabel: actionLabel,
+    isBindable: isBindable,
+    effective: effective,
+    sanitize: sanitizeControls,
+    countBad: countBadControls,
+    conflict: conflict,
+    applyTo: applyTo
+  };
+
   DS.InputManager = InputManager;
 })(typeof window !== 'undefined' ? window : globalThis);

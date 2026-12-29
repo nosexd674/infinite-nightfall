@@ -3,7 +3,7 @@
   'use strict';
   var DS = root.DS || (root.DS = {});
 
-  DS.VERSION = '1.20.0';
+  DS.VERSION = '1.21.0';
 
   DS.CONFIG = {
     logicalWidth: 384,
@@ -45,6 +45,46 @@
       interact: ['KeyE'],
       pause: ['Escape', 'KeyP'],
       debug: ['KeyH', 'F1']
+    }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* Remapeo de teclas (día 33): acciones que se pueden cambiar desde el menú («Teclas») y valores
+   por defecto. El resto de acciones (ataques, esquiva, guardia, interactuar, pausa, depuración y
+   las teclas 1/2/3 de las cartas) son fijas y no se pueden ocupar con otro remapeo. */
+(function (root) {
+  'use strict';
+  var DS = root.DS || (root.DS = {});
+  DS.KEY_CONFIG = {
+    actions: [
+      { action: 'moveUp', label: 'Mover arriba' },
+      { action: 'moveDown', label: 'Mover abajo' },
+      { action: 'moveLeft', label: 'Mover izquierda' },
+      { action: 'moveRight', label: 'Mover derecha' },
+      { action: 'skill1', label: 'Habilidad 1 (H1)' },
+      { action: 'skill2', label: 'Habilidad 2 (H2)' },
+      { action: 'ultimate', label: 'Ultimate (ULT)' }
+    ],
+    defaults: {
+      moveUp: 'KeyW',
+      moveDown: 'KeyS',
+      moveLeft: 'KeyA',
+      moveRight: 'KeyD',
+      skill1: 'KeyU',
+      skill2: 'KeyI',
+      ultimate: 'KeyO'
+    },
+    fixedLabels: {
+      attackLight: 'Ataque ligero',
+      attackHeavy: 'Ataque pesado',
+      dodge: 'Esquiva',
+      guard: 'Guardia / parry',
+      interact: 'Interactuar',
+      pause: 'Pausa',
+      debug: 'Depuración',
+      card1: 'Elegir carta 1',
+      card2: 'Elegir carta 2',
+      card3: 'Elegir carta 3'
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

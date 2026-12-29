@@ -15,6 +15,7 @@
       <canvas id="game-canvas" width="384" height="216" aria-label="Vista del juego"></canvas>
 
       <div id="ui">
+        <div id="sr-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
         <section id="screen-menu" class="screen" aria-label="Menú principal">
           <div class="panel menu-panel">
             <p class="kicker">Fan game no comercial</p>
@@ -39,6 +40,7 @@
               <button id="btn-start" class="btn btn-primary" type="button">Iniciar partida</button>
               <button id="btn-training" class="btn" type="button">Entrenamiento (maniquí)</button>
               <button id="btn-controls" class="btn" type="button" aria-expanded="false" aria-controls="controls-panel">Controles</button>
+              <button id="btn-keys" class="btn" type="button" aria-expanded="false" aria-controls="keys-panel">Teclas</button>
             </div>
             <div id="controls-panel" class="controls-panel" hidden>
               <table class="controls-table">
@@ -58,6 +60,14 @@
               </table>
               <p class="note">Mover: WASD/flechas o joystick táctil. Ataque ligero: J, clic izquierdo o botón A (cadena de 3 golpes). Ataque pesado: K o botón PES. Esquiva: Espacio o botón ESQ (invulnerable al inicio). Guardia: mantener L, Shift o botón GRD; pulsa justo antes del golpe para hacer parry y aturdir al enemigo. Los demonios avisan antes de golpear. En la partida puedes morir; en el entrenamiento el maniquí no te mata. Pausa: Esc, P o el botón II. Depuración de hitboxes: H o F1. Habilidades: U (H1), I (H2) y O (ULT) o los botones H1, H2 y ULT; cada una tiene su enfriamiento (se ve en el HUD) y el nombre del personaje al lanzarla. Elige personaje en el menú: Tanjiro (Corte de Agua, Danza del Dios del Fuego, Sol de mediodía), Zenitsu (Primera Forma, Contraataque instantáneo tras esquivar o parry, Trueno y furia) o Inosuke (Carga bestial, Desgarro doble, Frenesí de colmillos). En las oleadas-hito aparece un jefe, en ciclo: 10 Demonio de la mano (su barrido se esquiva o se bloquea; su agarre no se puede bloquear: esquiva o parry), 20 Demonio de las patas (pinza en cruz que se esquiva en diagonal, se bloquea o se hace parry; embestida por un carril que no se puede bloquear: esquiva o sal del carril), 30 Demonio de la tormenta (orbes apuntados que se esquivan saliendo del carril, se bloquean o se paran con parry; onda de choque a su alrededor que se esquiva o se bloquea) y luego 40 mano, 50 patas, 60 tormenta… Todos tienen dos fases: la fase 2 llega al 50 % de su vida. Elige también la arena en el menú: el Patio de la Casa Mariposa o el Templo de la Niebla (cuatro columnas que cortan el paso y la visión). Cada 2 oleadas (desde la 2, salvo las de jefe) hay un evento temporal avisado en el HUD: niebla (la vista de los demonios se recorta), frenesí (se mueven más rápido, con los mismos avisos) o viento del este (empuja hacia la derecha). Más allá de la oleada 10 entran tres arquetipos nuevos: el emboscador (rápido, acecha y avisa en 450 ms), el controlador (onda violeta que ralentiza: esquívala, bloquéala o haz parry) y el demonio de apoyo (cura a otros demonios con un haz verde avisado); cada 5 oleadas (5, 15, 25…) aparece una variante élite con aura dorada, más vida, daño y XP, marcada en el objetivo con «· ÉLITE». Modos (día 21): Supervivencia infinita (la partida sin techo de siempre, con hito en la oleada 10) o Arcade (5 rondas con la misma curva y el Demonio de la mano como jefe final; al superar la ronda 5 ganas y la partida termina). El resultado muestra modo, récord de la sesión, tiempo, oleada o ronda, jefe, personaje y arena; el récord es de la sesión y se guarda en el navegador (día 22). Botón «Reiniciar partida» en la pausa y «Reintentar»/«Jugar de nuevo» en el resultado: partida nueva al instante sin recargar la página. Guardado local (día 22): al terminar una partida se guardan en el navegador los récords de cada modo, el último modo, personaje y arena elegidos; al volver a abrir el juego se recuperan (el menú muestra «Récords: …»). Si el guardado falta o está dañado se empieza de cero o se repara sin romper nada, y si el navegador lo bloquea o está lleno se juega igual con un aviso discreto («Guardado no disponible: esta sesión no se guardará»). Arte (día 23): sprites originales dibujados por código (jugador Tanjiro/Zenitsu/Inosuke con reposo, correr, ataque, esquiva, guardia/parry y daño; acechador, bruto y hostigador animados), paleta unificada y VFX nuevos de estela, impacto, parry, muerte y avisos; los jefes conservan su dibujo provisional. Audio (día 24): efectos (ataque ligero y pesado, impacto, parry, esquiva, guardia, daño, muerte de enemigo, aviso de ataque, nivel, jefe, oleada y selección de menú) y música en bucle para el menú y la partida, todo original y sintetizado por código con Web Audio, sin archivos ni red. En el menú hay volumen de música y de efectos por separado y botón de silencio; se guardan en el guardado local (versión 2). El audio arranca con el primer toque o tecla; si el navegador lo bloquea o no tiene Web Audio, se juega igual. Guardado local (día 22, versión 2 desde el día 24): al terminar una partida se guardan en el navegador los récords de cada modo, el último modo, personaje, arena y la mezcla de audio; al volver a abrir el juego se recuperan.</p>
             </div>
+            <div id="keys-panel" class="controls-panel keys-panel" hidden>
+              <p class="keys-title">Remapeo de teclas (mover y habilidades)</p>
+              <div id="keys-list" class="keys-list" role="group" aria-label="Teclas de movimiento y habilidades"></div>
+              <div class="keys-actions">
+                <button id="keys-reset" class="btn ux-btn" type="button">Restablecer teclas</button>
+              </div>
+              <p id="keys-note" class="note keys-note" role="status" aria-live="polite">Elige una acción y pulsa la nueva tecla. Esc cancela.</p>
+            </div>
             <div id="audio-controls" class="audio-controls" role="group" aria-label="Opciones de audio">
               <label class="audio-row" for="audio-music"><span>Música</span><input id="audio-music" type="range" min="0" max="100" step="5" value="60" aria-label="Volumen de música"></label>
               <label class="audio-row" for="audio-sfx"><span>Efectos</span><input id="audio-sfx" type="range" min="0" max="100" step="5" value="80" aria-label="Volumen de efectos"></label>
@@ -66,7 +76,14 @@
             </div>
             <div id="ux-controls" class="ux-controls" role="group" aria-label="Opciones de accesibilidad">
               <button id="ux-contrast" class="btn ux-btn" type="button" aria-pressed="false">Contraste alto: no</button>
+              <div id="touch-size" class="size-select" role="radiogroup" aria-label="Tamaño de los controles táctiles">
+                <span class="size-label" aria-hidden="true">Táctil:</span>
+                <button class="btn ux-btn size-btn" type="button" role="radio" data-touch-size="small" aria-checked="false">Pequeño</button>
+                <button class="btn ux-btn size-btn" type="button" role="radio" data-touch-size="normal" aria-checked="true">Normal</button>
+                <button class="btn ux-btn size-btn" type="button" role="radio" data-touch-size="large" aria-checked="false">Grande</button>
+              </div>
               <p class="ux-status" id="ux-status">Contraste alto: textos más claros y bordes más marcados.</p>
+              <p class="ux-status" id="touch-size-status">Tamaño táctil: afecta al joystick y a los botones sin tapar la acción ni las cartas.</p>
             </div>
             <p class="version" id="version-label">v0.1.0</p>
           </div>

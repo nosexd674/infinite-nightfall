@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.20.0 (día 32 — S3 de QA; 419 pruebas en verde).**
+**Versión: v1.21.0 (día 33 — accesibilidad; 428 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -12,7 +12,7 @@ historial git.
 
 ## Cómo jugar
 
-- **En una computadora:** descomprime el zip y haz doble clic en `index.html` (Chrome, Edge o
+- **En una computadora de escritorio:** descomprime el zip y haz doble clic en `index.html` (Chrome, Edge o
   Firefox). No hace falta servidor ni internet.
 - **En GitHub Pages:** sube el contenido de `dist/infinite-nightfall-pages/` (o descomprime este
   zip en la rama de publicación). El juego queda en la raíz del sitio.
@@ -52,6 +52,14 @@ permite Continuar, Reiniciar partida o Volver al menú y recuerda las teclas.
 - Los controles táctiles solo aparecen en pantallas táctiles y solo dentro de la partida o el
   entrenamiento. El joystick se agarra en la franja izquierda inferior; los botones están a la
   derecha. Se puede mover y pulsar un botón a la vez.
+- **Remapeo de teclas (día 33):** en el menú, botón **Teclas** → elige una acción (mover arriba,
+  abajo, izquierda, derecha o H1/H2/ULT) y pulsa la tecla nueva. Si la tecla ya está ocupada
+  (ataque, esquiva, guardia, pausa, 1/2/3 de las cartas u otra acción) avisa y no la cambia.
+  **Restablecer teclas** vuelve a WASD y U/I/O. **Esc** cancela la captura. Las flechas siguen
+  moviendo mientras mover siga en WASD; al cambiar la tecla de mover, la flecha deja de moverse.
+- **Tamaño táctil (día 33):** en el menú, **Táctil: Pequeño / Normal / Grande** escala el joystick
+  y los botones (0,85 / 1 / 1,2). Los botones grandes siguen dentro de la pantalla, sin tapar la
+  zona del personaje, y las cartas y la pausa quedan por encima del táctil.
 
 ## Modos de juego
 
@@ -86,11 +94,11 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 
 - Se guarda en el **almacén local del navegador** (clave `infinite-nightfall.save`, versión 2):
   récords por modo, modo/personaje/arena elegidos, desbloqueos, ajustes de audio (música, efectos,
-  silencio) y la opción de contraste alto (`ux.highContrast`). Sin cuenta, backend ni envío de
-  datos.
+  silencio), accesibilidad (`ux.highContrast` y `ux.touchSize`) y remapeo de teclas (`controls`).
+  Formato **v3**. Sin cuenta, backend ni envío de datos.
 - Se guarda al terminar una partida, al cambiar de modo/personaje/arena, al tocar audio o
   contraste y al salir de la página.
-- Los guardados antiguos (v0 y v1) se **migran** solos. Si el guardado está corrupto, incompleto o
+- Los guardados antiguos (v0, v1 y v2) se **migran** solos (conservan récords, selección, audio y contraste alto; añaden las teclas y el tamaño táctil por defecto). Si el guardado está corrupto, incompleto o
   es de una versión más nueva, se recupera con valores por defecto y un **aviso discreto** en el
   menú. Si el almacén está lleno o bloqueado (modo privado), se juega igual **sin guardar** y se
   avisa una vez.
@@ -105,17 +113,27 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 - En **Opciones de audio** (menú): deslizadores de **Música** (60 % por defecto) y **Efectos**
   (80 %), y botón **Silencio: sí/no**. Se guardan.
 - **Contraste alto (opcional):** botón «Contraste alto: sí/no» en el menú, con texto de ayuda.
-  Sube el contraste de colores, bordes y foco y se guarda en el guardado v2.
+  Sube el contraste de colores, bordes y foco (también en los botones de teclas, el tamaño táctil
+  y los controles táctiles) y se guarda en el guardado v3.
+- **Lector de pantalla:** una región discreta (`#sr-announcer`, `role=status`, `aria-live=polite`)
+  anuncia **solo estados importantes**: oleada o ronda nueva, vida baja (al cruzar el 25 %, una vez
+  y se rearma al recuperarse), aparición de jefe y cambio de fase, subida de nivel con cartas y
+  fin de la partida (derrota o victoria). Los textos que cambian cada fotograma (FPS, combo, reloj,
+  objetivo) no son regiones vivas: no hay ruido de fondo.
 - **Accesibilidad:** ningún texto baja de 9 px; el foco es visible; la intro, la pausa, las cartas
   y el resultado son diálogos modales con foco automático; la pausa recuerda las teclas; el HUD se
   atenúa si el personaje queda debajo y el panel del jefe se oculta en pantallas estrechas.
+  El lector de pantalla real (TalkBack/VoiceOver) no se ha podido probar en la nube (NV).
 
 ## Solución de problemas
 
 - **No se oye nada:** el audio necesita un gesto (pulsa **Iniciar partida** o toca la pantalla);
   revisa **Silencio**, los deslizadores y el volumen multimedia del móvil.
 - **No aparecen los controles táctiles:** solo salen en pantallas táctiles y dentro de la partida
-  o el entrenamiento.
+  o el entrenamiento. Si te parecen pequeños o grandes, cambia **Táctil: Pequeño / Normal / Grande**
+  en el menú.
+- **Una tecla remapeada no responde:** en el menú, **Teclas** → **Restablecer teclas**; o pulsa
+  **Esc** durante la captura para cancelar.
 - **No se guardan los récords o los ajustes:** modo privado/incógnito o almacén bloqueado; se
   juega en memoria y el menú lo avisa.
 - **El menú avisa de que el guardado se recuperó:** estaba corrupto o era de una versión más
@@ -129,79 +147,44 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 - **Abrir `index.html` en Android desde el gestor de archivos:** no está verificado; usa la URL
   publicada o un servidor local.
 
-## Novedades de la v1.20.0 (día 32 — S3 de QA)
+La auditoría del proyecto está en `docs/AUDITORIA_ENTREGA.md` y el plan post-lanzamiento en
+`docs/PLAN_POST_LANZAMIENTO.md` (en el repositorio, no en este zip).
 
-Cierre de los S3 que quedaban de la QA por impacto para el jugador. Sin cambios de mecánicas de
-combate, de datos de enemigos u oleadas ni de balance medido.
+## Novedades de la v1.21.0 (día 33 — accesibilidad)
 
-- **Cartas (BUG-07):** si al subir de nivel quedan 1 o 2 mejoras válidas, la oferta se completa
-  hasta **3 cartas distintas** con cartas de relleno repetibles que curan al elegirlas («Venda de
-  campo», +20 PV; «Bálsamo de hierbas», +30 PV). No se acumulan ni tocan los modificadores, y
-  solo salen cuando casi todo el catálogo está al máximo.
-- **Audio (BUG-08):** al quitar el «Silencio» (o subir la música de 0), la música vuelve en el
-  acto; antes podía tardar hasta un bucle (2,4 s) en volver.
-- **Arte (BUG-05):** cerrado en la v1.19.0 (jefes, maniquí, arquetipos nuevos y élites ya usan
-  hojas de sprites animadas).
-- **Combo (BUG-06):** no se toca; el combo informa y no multiplica daño (decisión de diseño
-  D-028). **Tropa desde la oleada 20 (BUG-10):** sigue abierto y pasa al plan post-lanzamiento
-  como «Variedad a partir de la oleada 20». **BUG-04** sigue abierto a propósito.
-- **Pruebas:** `tests/s3.test.js` (8 pruebas nuevas) + 411 anteriores → **419 pruebas en verde**.
-- **Comprobación en Chrome de la nube:** v1.20.0, 60/60 FPS, sin errores del juego; Supervivencia
-  real con teclas (7 impactos, 1 demonio), oferta de 3 cartas con relleno al forzar el final del
-  catálogo (elegir «Venda de campo» con el ratón: 30 → 50 PV) y la música que vuelve al momento
-  tras el silencio. Capturas `docs/capturas/dia32-s3-*.png` (en el repositorio, no en el zip).
-- **NV:** Android físico (tacto real), `file://` en un escritorio real, GitHub Pages con HTTP/2
-  real, otros navegadores, sensación real de juego y escucha real del audio (la vuelta de la
-  música se verifica por el grafo de audio y los temporizadores, no de oído).
+Sin cambios de combate, enemigos, oleadas ni balance: la sensación de partida es la misma.
 
-**Novedades de la v1.19.0 (día 31 — arte definitivo):** sprites animados de los arquetipos nuevos
-(emboscador, controlador y apoyo), de los tres jefes en fase 1 y fase 2, del maniquí y corona
-dorada de las élites, con la misma tubería que el jugador y los enemigos base (411 pruebas).
+- **Teclas:** botón **Teclas** en el menú para cambiar mover (arriba/abajo/izquierda/derecha) y
+  H1/H2/ULT. Avisa si la tecla ya está ocupada (ataque, esquiva, guardia, pausa, 1/2/3 de las
+  cartas u otra acción), **Esc** cancela y **Restablecer teclas** vuelve a WASD y U/I/O.
+- **Guardado v3 con migración:** guarda el remapeo (`controls`) y el tamaño táctil
+  (`ux.touchSize`); los guardados v0, v1 y v2 se migran solos sin perder récords ni ajustes.
+- **Táctil:** **Táctil: Pequeño / Normal / Grande** (0,85 / 1 / 1,2) escala joystick y botones;
+  con Grande todo cabe en pantalla sin tapar al personaje y las cartas quedan por encima.
+- **Contraste alto y lector de pantalla:** el contraste alto cubre los controles nuevos. Una
+  región `#sr-announcer` (`role=status`, `aria-live=polite`) anuncia solo oleada/ronda, vida baja,
+  jefe y fase, cartas y fin de partida; FPS, combo y objetivo no son regiones vivas.
+- **Pruebas:** `tests/acc.test.js` (9 nuevas) → **428 pruebas en verde**. Capturas
+  `docs/capturas/dia33-*.png` (en el repositorio, no en el zip). **NV:** lector real
+  (TalkBack/VoiceOver), Android físico, `file://`, HTTP/2 real, otros navegadores, sensación de
+  juego y escucha real.
 
-**Novedades de la v1.18.0 (día 30 — entrega final):** entrega final y auditoría: checklist del GDD
-en `docs/AUDITORIA_ENTREGA.md`, plan post-lanzamiento en `docs/PLAN_POST_LANZAMIENTO.md` y paquete
-de entrega (402 pruebas).
+**Novedades de la v1.20.0 (día 32 — S3 de QA):** oferta siempre de 3 cartas con relleno que cura
+(BUG-07), la música vuelve en el acto al quitar el silencio (BUG-08); BUG-05 cerrado en la v1.19.0,
+BUG-06 por diseño y BUG-10 al plan (419 pruebas).
 
-**Novedades de la v1.17.0 (día 29):** documentación final y publicación: README del jugador y del
-paquete reescritos como guías, pasos para publicar en GitHub Pages, documentos y enlaces al día
-(396 pruebas).
+**Novedades de la v1.19.0 (día 31 — arte definitivo):** sprites animados de los arquetipos
+nuevos, los tres jefes (fase 1 y 2), el maniquí y la corona élite (411 pruebas).
+
+**Novedades de la v1.18.0 (día 30 — entrega final):** auditoría de entrega, plan post-lanzamiento
+y paquete de entrega (402 pruebas).
+
+**Novedades de la v1.17.0 (día 29):** documentación final y publicación (396 pruebas).
 
 ## Versiones anteriores (resumen)
 
+- **v1.21.0 (día 33):** accesibilidad: remapeo de teclas desde el menú, guardado v3 con migración, tamaño táctil Pequeño/Normal/Grande, revisión del contraste alto y anuncios del lector de pantalla (428 pruebas).
 - **v1.20.0 (día 32):** cierre de los S3 de QA: oferta siempre de 3 cartas con relleno que cura (BUG-07), la música vuelve en el acto al quitar el silencio (BUG-08); BUG-05 cerrado en la v1.19.0 (419 pruebas).
 - **v1.19.0 (día 31):** arte definitivo: sprites animados de los arquetipos nuevos, de los tres jefes (fase 1 y fase 2), del maniquí y corona dorada de las élites (411 pruebas).
 - **v1.18.0 (día 30):** entrega final y auditoría: checklist del GDD, plan post-lanzamiento y paquete de entrega (402 pruebas).
 - **v1.17.0 (día 29):** documentación final y publicación: README del jugador, guía de publicación y documentos coherentes (396 pruebas).
-- **v1.16.0 (día 28):** accesibilidad y UX: contraste alto opcional en el guardado v2, foco y
-  diálogos modales, textos ≥ 9 px, ayuda de controles y 3 S3 de UX corregidos (390 pruebas).
-- **v1.15.0 (día 27):** optimización medida: menos mutaciones de DOM y llamadas de dibujo por
-  fotograma, menos basura y zip al máximo (383 pruebas).
-- **v1.14.0 (día 26):** QA de regresión: 11 bugs priorizados, 2 S2 corregidos y 9 S3 anotados
-  (376 pruebas).
-- **v1.13.0 (día 25):** balance medido con bots; curación de «Sed de sangre» ajustada de +2 a +1
-  PV por baja y nivel (368 pruebas).
-- **v1.12.0 (día 24):** audio y feedback originales con Web Audio, mezcla y opciones (358
-  pruebas).
-- **v1.11.0 (día 23):** arte final inicial: spritesheets animados, paleta documentada y VFX
-  prioritarios (348 pruebas).
-- **v1.10.0 (día 22):** guardado local versionado (v1 → v2 el día 24), récords persistentes,
-  desbloqueos y ajustes (333 pruebas).
-- **v1.9.0 (día 21):** modos P0: Supervivencia infinita y Arcade con récord, resumen y reinicio
-  (320 pruebas).
-- **v1.8.0 (día 20):** jefes adicionales: Demonio de las patas y Demonio de la tormenta.
-- **v1.7.0 (día 19):** arquetipos nuevos (emboscador, controlador, apoyo) y élites.
-- **v1.6.0 (día 18):** dos arenas (Patio y Templo) y eventos temporales; **día 17:** habilidades
-  H1/H2/ULT con efecto; **día 16:** tres personajes jugables; **día 15:** primer jefe; **día 14:**
-  escalado 1-30 y partida sin techo; **día 13:** director de oleadas con semilla; **día 12:**
-  coordinación; **día 11:** percepción; **días 1-10:** menú, combate con guardia/parry/esquiva,
-  cartas, 20 mejoras y 6 sinergias.
-
-## Créditos y licencia
-
-- **Idea original y dirección:** Nose Xd, fan de Demon Slayer.
-- **Diseño, código y arte:** equipo del proyecto (Buffy como agente de desarrollo).
-- **Inspiración:** Demon Slayer: Kimetsu no Yaiba (Koyoharu Gotouge / Shueisha / ufotable). Este
-  proyecto **no** está afiliado ni avalado por los titulares de la obra.
-- **Fan game no comercial:** sin anuncios, sin compras, sin monetización. Todo el arte, el audio y
-  los textos son originales (Canvas 2D y Web Audio); no se usa ningún recurso del anime, del manga
-  ni de videojuegos oficiales.

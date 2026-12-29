@@ -106,6 +106,9 @@
       onMenu: goMenu
     });
 
+    // Día 33: aplica el remapeo de teclas guardado (mover y habilidades) y deja las fijas intactas.
+    if (DS.KeyMap && DS.KeyMap.applyTo) DS.KeyMap.applyTo(input, flow.controls);
+
     // Audio (día 24): sistema de sonido original con Web Audio. No crea el AudioContext al
     // arrancar (los navegadores móviles lo bloquean sin gesto): se desbloquea con el primer
     // toque o tecla (ver más abajo). Los ajustes guardados se aplican ya.
@@ -200,19 +203,86 @@
       DS.Audio.unlock();
       syncAudioUi();
     }
-    /** Accesibilidad (día 28): aplica el contraste alto al documento y sincroniza el botón. */
+    /** Accesibilidad (día 28; día 33 añade el tamaño táctil): aplica el contraste alto al
+        documento, el tamaño de los controles táctiles y sincroniza los botones del menú. */
     function applyUxUi() {
       var hc = !!(flow.ux && flow.ux.highContrast);
       if (doc.body && doc.body.classList) doc.body.classList.toggle('high-contrast', hc);
+      var ts = (flow.ux && flow.ux.touchSize) || 'normal';
+      var sizes = (DS.TOUCH_CONFIG && DS.TOUCH_CONFIG.sizes) || { small: 0.85, normal: 1, large: 1.2 };
+      var scale = sizes[ts] || 1;
+      if (touch && touch.setScale) touch.setScale(scale);
       if (DS.Screens.setUx) DS.Screens.setUx(flow.ux);
       return hc;
     }
-    /** Cambio del contraste alto desde el menú: aplica y guarda en el guardado v2. */
+    /** Cambio de accesibilidad (contraste alto o tamaño táctil) desde el menú: aplica y guarda. */
     function onUxChange(change) {
-      var next = flow.setUx ? flow.setUx(change || {}) : { highContrast: !!(flow.ux && flow.ux.highContrast) };
+      var next = flow.setUx ? flow.setUx(change || {}) : { highContrast: !!(flow.ux && flow.ux.highContrast), touchSize: (flow.ux && flow.ux.touchSize) || 'normal' };
       applyUxUi();
       audioPlay('select');
       return next;
+    }
+
+    // Remapeo de teclas (día 33): captura la siguiente tecla desde el panel «Teclas» del menú.
+    var keyCapture = null;
+    function keyCaptureNote(text) {
+      if (DS.Screens.setKeysNote) DS.Screens.setKeysNote(text);
+      if (DS.Screens.announce) DS.Screens.announce(text);
+    }
+    function startKeyCapture(action) {
+      if (!action || !DS.KeyMap) return;
+      keyCapture = { action: action };
+      if (DS.Screens.setKeyCapture) {
+        DS.Screens.setKeyCapture(action, 'Pulsa la nueva tecla para «' + DS.KeyMap.actionLabel(action) + '». Esc cancela.');
+      }
+    }
+    function cancelKeyCapture(message) {
+      keyCapture = null;
+      var msg = message || 'Cambio cancelado: las teclas no cambian.';
+      if (DS.Screens.endKeyCapture) DS.Screens.endKeyCapture(msg);
+      if (DS.Screens.announce) DS.Screens.announce(msg);
+    }
+    /** Aplica y guarda un mapa de teclas: actualiza el InputManager, la lista del menú y avisa. */
+    function applyControls(next, note) {
+      var applied = flow.setControls ? flow.setControls(next) : (DS.KeyMap ? DS.KeyMap.sanitize(next) : next);
+      if (DS.KeyMap && DS.KeyMap.applyTo) applied = DS.KeyMap.applyTo(input, applied);
+      input.clear();
+      if (DS.Screens.setKeys) DS.Screens.setKeys(applied);
+      if (note) keyCaptureNote(note);
+      return applied;
+    }
+    root.addEventListener('keydown', function (event) {
+      if (!keyCapture || !event) return;
+      if (typeof event.preventDefault === 'function') event.preventDefault();
+      if (typeof event.stopPropagation === 'function') event.stopPropagation();
+      var action = keyCapture.action;
+      var code = event.code;
+      if (code === 'Escape') { cancelKeyCapture(); return; }
+      if (!DS.KeyMap || !DS.KeyMap.isBindable(code)) {
+        keyCaptureNote('Esa tecla no se puede asignar. Elige otra o pulsa Esc para cancelar.');
+        return;
+      }
+      var conflict = DS.KeyMap.conflict(flow.controls, action, code);
+      if (conflict) {
+        keyCaptureNote('Esa tecla ya está ocupada por ' + conflict + '. Elige otra o pulsa Esc para cancelar.');
+        return;
+      }
+      var next = {};
+      for (var k in flow.controls) if (Object.prototype.hasOwnProperty.call(flow.controls, k)) next[k] = flow.controls[k];
+      next[action] = code;
+      keyCapture = null;
+      applyControls(next, 'Tecla de ' + DS.KeyMap.actionLabel(action) + ' cambiada a ' + DS.KeyMap.label(code) + '.');
+      if (DS.Screens.endKeyCapture) DS.Screens.endKeyCapture();
+      audioPlay('select');
+    }, true);
+    function resetControls() {
+      keyCapture = null;
+      var defaults = DS.KeyMap ? DS.KeyMap.defaults() : flow.controls;
+      var applied = applyControls(defaults, 'Teclas por defecto restablecidas.');
+      if (DS.Screens.endKeyCapture) DS.Screens.endKeyCapture();
+      if (DS.Screens.setKeys) DS.Screens.setKeys(applied);
+      audioPlay('select');
+      return applied;
     }
 
     function goArena() {
@@ -411,6 +481,8 @@
       },
       onAudioChange: function (change) { onAudioChange(change); },
       onUxChange: function (change) { onUxChange(change); },
+      onKeyCapture: function (action) { startKeyCapture(action); },
+      onKeysReset: function () { resetControls(); },
       onPickCard: function (index) { pickCard(index); },
       onPause: function () { if (inPlayable()) setPaused(true); },
       onResume: function () { setPaused(false); },
@@ -442,6 +514,7 @@
     if (DS.ModeConfig && DS.Screens.setMode) DS.Screens.setMode(DS.ModeConfig.resolve(selectedMode));
     if (DS.Screens.setRecords) DS.Screens.setRecords(flow.records);
     if (DS.Screens.setSaveNote) DS.Screens.setSaveNote(flow.saveNotice || null);
+    if (DS.Screens.setKeys) DS.Screens.setKeys(flow.controls);
 
     function onResize() {
       viewport.resize();
@@ -487,7 +560,11 @@
       restart: restartRun,
       save: function () { return flow.persist(); },
       audio: DS.Audio,
-      setAudio: onAudioChange
+      setAudio: onAudioChange,
+      setUx: onUxChange,
+      setControls: applyControls,
+      resetControls: resetControls,
+      startKeyCapture: startKeyCapture
     };
   }
 
