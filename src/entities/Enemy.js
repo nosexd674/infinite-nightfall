@@ -920,7 +920,11 @@
     // Cuerpo: los tres arquetipos de siempre usan el dibujo genérico; los nuevos (día 19) tienen
     // su propia silueta y colores de datos (sin arte externo).
     var d = this.attackDir;
-    if (cfg.shape === 'ambusher') {
+    if (DS.Sprites && DS.Sprites.has('enemy', this.type)) {
+      // Día 23/31: spritesheet original de todos los arquetipos (DS.Sprites); la élite añade corona dorada.
+      var ss = this.getSpriteState();
+      DS.Sprites.draw(ctx, 'enemy', this.type, ss.anim, ss.dir, ss.frame, sx, sy + hh, { flash: flash, elite: !!this.elite });
+    } else if (cfg.shape === 'ambusher') {
       // Emboscador: encapuchado y agazapado, una sola franja de ojo y dos hojas cortas.
       ctx.fillStyle = flash ? '#ffffff' : cfg.body;
       ctx.fillRect(sx - hw - 1, sy - hh + 5, hw * 2 + 2, hh * 2 - 6);
@@ -963,10 +967,6 @@
       ctx.fillRect(sx - 2, sy - hh + 6, 4, 2);
       ctx.fillStyle = flash ? '#ffffff' : cfg.horn;
       ctx.fillRect(sx - 1, sy - 3, 2, 6);
-    } else if (DS.Sprites && DS.Sprites.has('enemy', this.type)) {
-      // Día 23: spritesheet original del acechador, el bruto y el hostigador (DS.Sprites).
-      var ss = this.getSpriteState();
-      DS.Sprites.draw(ctx, 'enemy', this.type, ss.anim, ss.dir, ss.frame, sx, sy + hh, { flash: flash });
     } else {
       // Reserva sin DS.Sprites: cuerpo de rectángulos (acechador, bruto y hostigador).
       ctx.fillStyle = flash ? '#ffffff' : cfg.body;

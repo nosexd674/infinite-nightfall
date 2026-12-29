@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-26 (v1.11.0, día 23)
+Actualizado: 2026-12-29 (v1.19.0, día 31)
 
 ## Assets
 
@@ -12,6 +12,14 @@ Actualizado: 2026-12-26 (v1.11.0, día 23)
 | `sprite.enemy.stalker` | `src/systems/Sprites.js` + `spriteConfig.js` | spritesheet procedural (6 animaciones × 4 direcciones, 20×22) | Proyecto (Buffy) | `paintStalker` | Original del proyecto | 2026-12-26 | Día 23 |
 | `sprite.enemy.brute` | ídem | spritesheet procedural (6 × 4, 28×30) | Proyecto (Buffy) | `paintBrute` | Original del proyecto | 2026-12-26 | Día 23 |
 | `sprite.enemy.harrier` | ídem | spritesheet procedural (6 × 4, 20×22) | Proyecto (Buffy) | `paintHarrier` | Original del proyecto | 2026-12-26 | Día 23 |
+| `sprite.enemy.ambusher` | `src/systems/Sprites.js` + `spriteConfig.js` | spritesheet procedural (6 animaciones × 4 direcciones, 20×22) | Proyecto (Buffy) | `paintAmbusher` | Original del proyecto | 2026-12-29 | Día 31. Colores `enemy.ambusher.*` de `src/data/palette.js` |
+| `sprite.enemy.controller` | ídem | spritesheet procedural (6 × 4, 22×24) | Proyecto (Buffy) | `paintController` (túnica y bastón con orbe) | Original del proyecto | 2026-12-29 | Día 31. Colores `enemy.controller.*` |
+| `sprite.enemy.support` | ídem | spritesheet procedural (6 × 4, 22×24) | Proyecto (Buffy) | `paintSupport` (túnica flotante, halo y talismán) | Original del proyecto | 2026-12-29 | Día 31. Colores `enemy.support.*` |
+| `elite.crown` | ídem | superposición procedural por fotograma (`eliteRuns`) | Proyecto (Buffy) | `paintElite` (corona dorada encima de la cabeza) | Original del proyecto | 2026-12-29 | Día 31. Colores `vfx.gold` y `vfx.fireHi`; se activa con `opts.elite` |
+| `sprite.boss.mano` | ídem | spritesheet procedural (6 × 4, 64×64) | Proyecto (Buffy) | `paintMano` (fase 1 `mano` y fase 2 `mano2`) | Original del proyecto | 2026-12-29 | Día 31. Colores `boss.mano.*` y `boss.mano2.*` |
+| `sprite.boss.patas` | ídem | spritesheet procedural (6 × 4, 68×54) | Proyecto (Buffy) | `paintPatas` (fase 1 `patas` y fase 2 `patas2`) | Original del proyecto | 2026-12-29 | Día 31. Colores `boss.patas.*` y `boss.patas2.*` |
+| `sprite.boss.tormenta` | ídem | spritesheet procedural (6 × 4, 52×66) | Proyecto (Buffy) | `paintTormenta` (fase 1 `tormenta` y fase 2 `tormenta2`) | Original del proyecto | 2026-12-29 | Día 31. Colores `boss.tormenta.*` y `boss.tormenta2.*` |
+| `sprite.dummy` | ídem | spritesheet procedural (4 animaciones × 4 direcciones, 24×28) | Proyecto (Buffy) | `paintDummy` (poste, paja, cuerdas, cabeza y diana) | Original del proyecto | 2026-12-29 | Día 31. Colores `dummy.*` |
 
 No hay ninguna imagen ni audio externos: los «archivos» de la tabla son código propio que genera los
 fotogramas en memoria (no hay PNG en el repositorio ni en el paquete). Autor: el proyecto (Buffy como
@@ -158,3 +166,5 @@ audio externos (el audio se sintetiza con Web Audio), ni URLs de red.
 - **v1.17.0 (día 29):** **sin cambios de assets**. Día de documentación final y publicación: solo cambian documentos (`README.md`, `docs/README_PACKAGE.md`, `docs/PUBLICACION_PAGES.md`, `CONTEXTO.md`, `docs/CHECKPOINT.md`, `docs/CHANGELOG.md`, `docs/GDD.md`, `docs/DECISIONES.md`, `docs/PLAN_PRIMEROS_3_DIAS.md`), pruebas (`tests/docs.test.js` y la versión 1.17.0 en las pruebas existentes), la versión en `src/data/config.js` y `package.json`, y el zip regenerado. No hay imágenes, fuentes, audio ni recursos nuevos; las capturas `docs/capturas/dia29-publicacion-*.png` son pantallas del propio juego y no van en el paquete. `assets/` sigue vacía de recursos y el paquete no hace peticiones de red.
 
 - **v1.18.0 (día 30):** **sin cambios de assets**. Día de entrega final y auditoría: solo cambian documentos (`docs/AUDITORIA_ENTREGA.md`, `docs/PLAN_POST_LANZAMIENTO.md`, `README.md`, `docs/README_PACKAGE.md`, `docs/PUBLICACION_PAGES.md`, `CONTEXTO.md`, `docs/CHECKPOINT.md`, `docs/CHANGELOG.md`, `docs/GDD.md`, `docs/DECISIONES.md`, `docs/PLAN_PRIMEROS_3_DIAS.md`), pruebas (`tests/entrega.test.js`, `tests/docs.test.js` y la versión 1.18.0 en las pruebas existentes), la versión en `src/data/config.js` y `package.json`, y el zip regenerado. No hay imágenes, fuentes, audio ni recursos nuevos; las capturas `docs/capturas/dia30-entrega-*.png` son pantallas del propio juego y no van en el paquete. `assets/` sigue vacía de recursos y el paquete no hace peticiones de red.
+
+- **v1.19.0 (día 31):** **arte definitivo con la misma tubería de sprites** (`src/systems/Sprites.js` + `src/data/spriteConfig.js` + paleta en `src/data/palette.js`, tabla en `docs/PALETA.md`). Sprites animados originales de los arquetipos nuevos **emboscador**, **controlador** y **apoyo** (6 animaciones × 4 direcciones), de los tres jefes **mano**, **patas** y **tormenta** en **fase 1 y fase 2** (`mano`/`mano2`, `patas`/`patas2`, `tormenta`/`tormenta2`; 6 animaciones × 4 direcciones, fotogramas 64×64, 68×54 y 52×66), del **maniquí** de entrenamiento (4 animaciones × 4 direcciones) y **corona dorada** de las variantes **élite** (`eliteRuns` por fotograma, `opts.elite`; también sobre los enemigos principales). `Enemy.draw`, `Boss.draw` (`spriteId` y `getSpriteState`) y `TrainingDummy.draw` usan la hoja con reserva de rectángulos si no hay `DS.Sprites`; todos los colores nuevos están en la paleta y los sprites nuevos no añaden archivos: `assets/` sigue sin imágenes ni audio y el paquete no hace peticiones de red. Las capturas `docs/capturas/dia31-arte-*.png` son pantallas del propio juego (Chrome de la nube; las de arquetipos y jefes son el canvas del juego con `DS.Sprites.draw`) y no van en el paquete. **NV:** Android físico, `file://`, sensación real de juego y escucha real del audio.

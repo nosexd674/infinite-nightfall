@@ -585,7 +585,393 @@
     }
   }
 
-  var PAINTERS = { imp: paintStalker, brute: paintBrute, harrier: paintHarrier };
+  // ============================ ARQUETIPOS NUEVOS (día 31) ============================
+  // Emboscador: agazapado, capucha, una franja de ojo y dos hojas cortas.
+  function paintAmbusher(p, spec, dir, anim, f) {
+    var c = spec.palette;
+    var body = hex(c.body), body2 = hex(c.body2), horn = hex(c.horn), eye = hex(c.eye);
+    var cx = 10;
+    var side = (dir === 'left' || dir === 'right');
+    var step = [1, 0, -1, 0][f % 4];
+    var bob = (anim === 'run' || anim === 'idle') ? (f % 2) : 0;
+    var crouch = anim === 'windup' ? 2 : (anim === 'stunned' ? 3 : (anim === 'dying' ? 5 : (anim === 'strike' ? 1 : 0)));
+    var top = 4 + bob + crouch;
+    var fx = dir === 'right' ? 1 : (dir === 'left' ? -1 : 0);
+    var fy = dir === 'down' ? 1 : (dir === 'up' ? -1 : 0);
+    // Piernas cortas y agazapadas
+    var legsT = top + 13;
+    if (side) {
+      p.rect(cx - 2 - step, legsT, 3, 21 - legsT, body2);
+      p.rect(cx + step, legsT, 3, 21 - legsT, body);
+    } else {
+      p.rect(cx - 4, legsT, 3, 21 - legsT - (step > 0 ? 1 : 0), body2);
+      p.rect(cx + 1, legsT, 3, 21 - legsT - (step < 0 ? 1 : 0), body);
+    }
+    // Capa y capucha
+    var cloakW = side ? 8 : 10;
+    var cloakX = cx - Math.floor(cloakW / 2);
+    p.rect(cloakX, top + 6, cloakW, 10 - Math.min(4, crouch), body);
+    p.rect(cloakX, top + 6, cloakW, 2, body2);
+    p.rect(cloakX + 1, top + 13 - Math.min(4, crouch), cloakW - 2, 2, horn);
+    p.rect(cx - 4, top, 8, 7, body2);
+    p.rect(cx - 2, top - 1, 4, 2, body2);
+    p.rect(cx - 4, top + 5, 8, 2, body);
+    // Franja de ojo (no se ve de espaldas)
+    if (dir !== 'up') {
+      if (anim === 'stunned') {
+        p.px(cx - 3, top + 3, eye); p.px(cx + 2, top + 3, eye);
+        p.px(cx - 2, top + 2, eye); p.px(cx + 1, top + 2, eye);
+      } else if (side) {
+        p.rect(cx + (fx < 0 ? -4 : 1), top + 3, 3, 1, anim === 'dying' ? horn : eye);
+      } else {
+        p.rect(cx - 3, top + 3, 6, 1, anim === 'dying' ? horn : eye);
+      }
+    }
+    // Dos hojas cortas
+    var hy = top + 10;
+    if (anim === 'windup') {
+      p.rect(cx - 6, hy - 4, 2, 5, horn); p.rect(cx + 4, hy - 4, 2, 5, horn);
+      p.px(cx - 6, hy - 5, eye); p.px(cx + 5, hy - 5, eye);
+    } else if (anim === 'strike') {
+      if (fx !== 0) {
+        p.rect(cx + fx * 5 - (fx < 0 ? 4 : 0), hy, 5, 2, horn);
+        p.rect(cx + fx * 9 - (fx < 0 ? 4 : 0), hy, 4, 2, eye);
+      } else {
+        var sy0 = hy + (fy > 0 ? 6 : -8);
+        p.rect(cx - 2, sy0, 2, 5, horn);
+        p.rect(cx + 1, sy0, 2, 5, horn);
+        p.rect(cx - 2, sy0 + (fy > 0 ? 4 : -2), 2, 2, eye);
+        p.rect(cx + 1, sy0 + (fy > 0 ? 4 : -2), 2, 2, eye);
+      }
+    } else {
+      p.rect(cx - 7, hy, 2, 4, horn);
+      p.rect(cx + 5, hy, 2, 4, horn);
+      if (anim === 'dying') { p.rect(cx - 6, hy + 4, 2, 2, horn); p.rect(cx + 4, hy + 4, 2, 2, horn); }
+    }
+  }
+
+  // Controlador: túnica alta y bastón con orbe violeta al lado.
+  function paintController(p, spec, dir, anim, f) {
+    var c = spec.palette;
+    var body = hex(c.body), body2 = hex(c.body2), horn = hex(c.horn), eye = hex(c.eye);
+    var cx = 11;
+    var side = (dir === 'left' || dir === 'right');
+    var step = [1, 0, -1, 0][f % 4];
+    var bob = (anim === 'run' || anim === 'idle') ? (f % 2) : 0;
+    var crouch = anim === 'windup' ? 1 : (anim === 'stunned' ? 3 : (anim === 'dying' ? 6 : 0));
+    var top = 2 + bob + crouch;
+    var fx = dir === 'right' ? 1 : (dir === 'left' ? -1 : 0);
+    var fy = dir === 'down' ? 1 : (dir === 'up' ? -1 : 0);
+    // Túnica hasta los pies
+    p.rect(cx - 5, top + 7, 10, 23 - (top + 7), body);
+    p.rect(cx - 6, top + 16, 12, 3, body2);
+    p.rect(cx - 5, 21, 10, 2, body2);
+    if (anim === 'run') p.rect(cx - 6 - step, 21, 3, 2, horn);
+    // Capucha y hombros
+    p.rect(cx - 4, top, 8, 7, body2);
+    p.rect(cx - 5, top + 4, 10, 3, body);
+    // Ojos
+    if (dir !== 'up') {
+      if (anim === 'stunned') {
+        p.px(cx - 3, top + 4, eye); p.px(cx + 2, top + 4, eye);
+        p.px(cx - 2, top + 3, eye); p.px(cx + 1, top + 3, eye);
+      } else if (side) {
+        p.rect(cx + (fx < 0 ? -4 : 1), top + 4, 3, 2, anim === 'dying' ? body2 : eye);
+      } else {
+        p.rect(cx - 3, top + 4, 2, 2, anim === 'dying' ? body2 : eye);
+        p.rect(cx + 1, top + 4, 2, 2, anim === 'dying' ? body2 : eye);
+      }
+    }
+    // Bastón con orbe (se adelanta al golpear)
+    var sh = anim === 'strike' ? 4 : 0;
+    var stx = cx + (side ? fx * (7 + sh) : 8);
+    var sty = top + 1 + (anim === 'windup' ? 2 : 0);
+    p.rect(stx, sty, 2, 16, horn);
+    var orbY = sty - 3 + (fy < 0 ? -2 : 0) + (fy > 0 ? 2 : 0);
+    if (anim === 'windup') {
+      p.rect(stx - 1, orbY - 1, 4, 4, eye);
+      p.px(stx, orbY, hex('vfx.spark'));
+    } else if (anim === 'stunned') {
+      p.rect(stx - 1, orbY + 1, 4, 3, body2);
+    } else {
+      p.rect(stx - 1, orbY, 4, 4, eye);
+      p.px(stx, orbY + 1, hex('vfx.spark'));
+    }
+    // Vuelo de la túnica al correr o al morir
+    if (anim === 'run' || anim === 'dying') p.rect(cx - 7, top + 10, 2, 6, body2);
+  }
+
+  // Demonio de apoyo: túnica flotante clara, halo y talismán; sin patas visibles.
+  function paintSupport(p, spec, dir, anim, f) {
+    var c = spec.palette;
+    var body = hex(c.body), body2 = hex(c.body2), horn = hex(c.horn), eye = hex(c.eye);
+    var cx = 11;
+    var side = (dir === 'left' || dir === 'right');
+    var bob = (anim === 'run' || anim === 'idle') ? (f % 2) : 0;
+    var float = 3 + bob;
+    var crouch = anim === 'windup' ? 1 : (anim === 'stunned' ? 3 : (anim === 'dying' ? 6 : 0));
+    var top = 2 + bob + crouch;
+    var fx = dir === 'right' ? 1 : (dir === 'left' ? -1 : 0);
+    // Halo
+    p.rect(cx - 5, top - 1, 10, 2, body2);
+    p.px(cx - 6, top, eye); p.px(cx + 5, top, eye);
+    // Túnica flotante
+    p.rect(cx - 4, top + 3, 8, 4, body2);
+    p.rect(cx - 6, top + 7, 12, 9 - Math.min(3, crouch), body);
+    p.rect(cx - 7, top + 15 - Math.min(3, crouch), 14, 2, body2);
+    p.rect(cx - 5, 23 - float, 10, 2, body);
+    // Ojos
+    if (dir !== 'up') {
+      if (anim === 'stunned') {
+        p.px(cx - 3, top + 5, eye); p.px(cx + 2, top + 5, eye);
+      } else if (side) {
+        p.rect(cx + (fx < 0 ? -3 : 1), top + 5, 2, 2, anim === 'dying' ? body2 : eye);
+      } else {
+        p.rect(cx - 3, top + 5, 2, 2, anim === 'dying' ? body2 : eye);
+        p.rect(cx + 1, top + 5, 2, 2, anim === 'dying' ? body2 : eye);
+      }
+    }
+    // Talismán en el pecho y luz al canalizar
+    p.rect(cx - 1, top + 9, 2, 5, horn);
+    if (anim === 'windup') {
+      p.rect(cx - 1, top + 8, 2, 1, eye);
+      p.px(cx - 4, top + 7, eye); p.px(cx + 3, top + 7, eye);
+    }
+    if (anim === 'strike') { p.rect(cx - 2, top + 18 - float, 4, 2, eye); p.px(cx, top + 20 - float, eye); }
+    if (anim === 'dying') p.rect(cx - 6, top + 18, 12, 2, horn);
+  }
+
+  // Corona dorada de las variantes élite (misma tubería que el cuerpo del sprite).
+  function paintElite(p, spec, dir, anim, f) {
+    var E = DS.SPRITE_CONFIG.elite || {};
+    var gold = hex(E.gold || 'vfx.gold');
+    var pale = hex(E.pale || 'vfx.fireHi');
+    var cx = spec.frame.w / 2;
+    var bob = (anim === 'run' || anim === 'idle') ? (f % 2) : 0;
+    var drop = anim === 'windup' ? 1 : (anim === 'stunned' ? 2 : (anim === 'dying' ? 3 : 0));
+    var top = (spec.eliteTop || 4) + bob + drop;
+    if (top < 5) top = 5; // marcos con la capucha muy arriba: la corona se apoya sobre la cabeza
+    var w = spec.frame.w >= 26 ? 6 : 4;
+    p.rect(cx - w, top - 2, w * 2, 2, gold);
+    p.rect(cx - w, top - 4, 2, 2, gold);
+    p.rect(cx - 1, top - 5, 2, 3, gold);
+    p.rect(cx + w - 2, top - 4, 2, 2, gold);
+    p.px(cx - w + 1, top - 2, pale);
+    p.px(cx + w - 2, top - 2, pale);
+    if (w > 4) {
+      p.rect(cx - w - 2, top - 1, 2, 1, gold);
+      p.rect(cx + w, top - 1, 2, 1, gold);
+    }
+  }
+
+  // ============================ JEFES (día 31) ============================
+  // Demonio de la mano: palma grande, cuatro dedos con garra, muñeca y cuernos.
+  function paintMano(p, spec, dir, anim, f) {
+    var c = spec.palette;
+    var body = hex(c.body), body2 = hex(c.body2), horn = hex(c.horn), eye = hex(c.eye);
+    var cx = 32;
+    var side = (dir === 'left' || dir === 'right');
+    var fx = dir === 'right' ? 1 : (dir === 'left' ? -1 : 0);
+    var fy = dir === 'down' ? 1 : (dir === 'up' ? -1 : 0);
+    var bob = (anim === 'run' || anim === 'idle') ? (f % 2) : 0;
+    var sink = anim === 'stunned' ? 6 : (anim === 'dying' ? 9 : (anim === 'windup' ? 2 : 0));
+    var push = anim === 'strike' ? 1 : 0;
+    var px = cx + fx * push * 4;
+    var py = 36 + bob + sink + fy * push * 3;
+    // Muñeca y palma
+    if (py + 16 < 62) p.rect(px - 12, py + 16, 24, Math.min(10, 62 - (py + 16)), body2);
+    p.rect(px - 18, py - 16, 36, 34, body);
+    p.rect(px - 16, py - 14, 32, 5, body2);
+    p.rect(px - 12, py + 8, 24, 4, body2);
+    // Cuatro dedos con garra encima (más largos al avisar)
+    var fLen = 14 + (anim === 'windup' ? 4 : 0) - (anim === 'stunned' ? 5 : 0) - (anim === 'dying' ? 7 : 0) + (anim === 'strike' ? 2 : 0);
+    for (var i = 0; i < 4; i++) {
+      var fxp = px - 17 + i * 9;
+      var fy0 = py - 16 - fLen;
+      p.rect(fxp, fy0, 6, fLen, body);
+      p.rect(fxp + 1, fy0 - 5, 4, 5, horn);
+      if (push && fy !== 0) p.rect(fxp + 1, fy0 - 9, 4, 4, horn);
+    }
+    // Cuernos laterales
+    p.rect(px - 22, py - 12, 5, 8, horn);
+    p.rect(px + 17, py - 12, 5, 8, horn);
+    // Ojo (de espaldas no se ve) y nudillos
+    if (dir === 'up') {
+      for (var k = 0; k < 3; k++) p.rect(px - 12 + k * 9, py - 8, 6, 4, body2);
+      p.rect(px - 1, py + 16, 2, 6, body2);
+    } else {
+      var ex = px + (side ? fx * 7 : 0);
+      if (anim === 'stunned') {
+        p.rect(ex - 6, py - 1, 4, 2, eye); p.rect(ex + 2, py - 1, 4, 2, eye);
+      } else if (anim === 'strike') {
+        p.rect(ex - 6, py - 3, 12, 6, eye);
+        p.rect(ex - 4, py - 1, 3, 2, horn); p.rect(ex + 1, py - 1, 3, 2, horn);
+      } else {
+        p.rect(ex - 6, py - 3, 12, 6, eye);
+        p.rect(ex - 1, py - 2, 3, 4, horn);
+      }
+      p.rect(px - 1, py - 13, 2, 5, spec.phase2 ? eye : horn);
+    }
+    if (anim === 'dying') p.rect(px - 18, py - 2, 36, 2, horn);
+  }
+
+  // Demonio de las patas: arácnido bajo con placas dorsales, patas y pinzas.
+  function paintPatas(p, spec, dir, anim, f) {
+    var c = spec.palette;
+    var body = hex(c.body), body2 = hex(c.body2), horn = hex(c.horn), eye = hex(c.eye);
+    var cx = 34;
+    var side = (dir === 'left' || dir === 'right');
+    var fx = dir === 'right' ? 1 : (dir === 'left' ? -1 : 0);
+    var fy = dir === 'down' ? 1 : (dir === 'up' ? -1 : 0);
+    var bob = (anim === 'run' || anim === 'idle') ? (f % 2) : 0;
+    var sink = anim === 'stunned' ? 5 : (anim === 'dying' ? 8 : (anim === 'windup' ? 3 : 0));
+    var push = anim === 'strike' ? 1 : 0;
+    var px = cx + fx * push * 5;
+    var py = 30 + bob + sink + fy * push * 2;
+    var spread = anim === 'windup' ? 3 : (spec.phase2 ? 2 : 0);
+    // Patas: tres a cada lado
+    for (var l = 0; l < 3; l++) {
+      var ly = py - 8 + l * 8;
+      var lx = 6 + spread;
+      p.rect(px - 22 - lx, ly, lx + 2, 3, horn);
+      p.rect(px + 20, ly, lx + 2, 3, horn);
+      p.rect(px - 22 - lx - 2, ly + (l === 1 ? 4 : 0), 3, 5, horn);
+      p.rect(px + 21 + lx, ly + (l === 1 ? 4 : 0), 3, 5, horn);
+    }
+    // Caparazón y placas
+    p.rect(px - 22, py - 13, 44, 26, body);
+    p.rect(px - 20, py - 15, 40, 5, body2);
+    p.rect(px - 17, py - 3, 34, 4, body2);
+    p.rect(px - 12, py + 10, 24, 3, horn);
+    // Pinzas (delante; de espaldas no se ven)
+    if (dir !== 'up') {
+      var open = anim === 'windup' ? 3 : 0;
+      var reach = anim === 'strike' ? 4 : 0;
+      p.rect(px - 19 - reach, py - 19 - open, 5, 9 + open, horn);
+      p.rect(px + 14 + reach, py - 19 - open, 5, 9 + open, horn);
+      p.rect(px - 21 - reach, py - 22 - open, 4, 4, horn);
+      p.rect(px + 17 + reach, py - 22 - open, 4, 4, horn);
+    }
+    // Ojos (cuatro en fase 2) y marca dorsal
+    if (dir !== 'up') {
+      if (anim === 'stunned') {
+        p.px(px - 7, py - 1, eye); p.px(px + 6, py - 1, eye);
+        p.rect(px - 5, py - 2, 1, 1, eye); p.rect(px + 4, py - 2, 1, 1, eye);
+      } else if (side) {
+        p.rect(px + (fx < 0 ? -10 : 3), py - 2, 7, 4, anim === 'dying' ? body2 : eye);
+        if (spec.phase2) p.rect(px + (fx < 0 ? -3 : 1), py - 5, 3, 2, eye);
+      } else {
+        p.rect(px - 9, py - 2, 5, 4, anim === 'dying' ? body2 : eye);
+        p.rect(px + 4, py - 2, 5, 4, anim === 'dying' ? body2 : eye);
+        if (spec.phase2) { p.rect(px - 15, py - 5, 4, 2, eye); p.rect(px + 11, py - 5, 4, 2, eye); }
+      }
+      p.rect(px - 1, py + 5, 2, 5, spec.phase2 ? eye : horn);
+    }
+  }
+
+  // Demonio de la tormenta: manto flotante con capucha, núcleo y chispas.
+  function paintTormenta(p, spec, dir, anim, f) {
+    var c = spec.palette;
+    var body = hex(c.body), body2 = hex(c.body2), horn = hex(c.horn), eye = hex(c.eye);
+    var cx = 26;
+    var side = (dir === 'left' || dir === 'right');
+    var fx = dir === 'right' ? 1 : (dir === 'left' ? -1 : 0);
+    var fy = dir === 'down' ? 1 : (dir === 'up' ? -1 : 0);
+    var bob = (anim === 'run' || anim === 'idle') ? (f % 2) : 0;
+    var sink = anim === 'stunned' ? 5 : (anim === 'dying' ? 10 : (anim === 'windup' ? -2 : 0));
+    var push = anim === 'strike' ? 1 : 0;
+    var px = cx + fx * push * 4;
+    var py = 34 + bob + sink + fy * push * 2;
+    // Capucha y manto
+    p.rect(px - 18, py - 16, 36, 6, horn);
+    p.rect(px - 16, py - 12, 32, 30, body);
+    p.rect(px - 14, py - 10, 28, 5, body2);
+    p.rect(px - 13, py - 20, 26, 5, body);
+    p.rect(px - 12, py - 15, 24, 2, body2);
+    // Jirones del manto (más largos en fase 2)
+    var tat = 8 + (spec.phase2 ? 4 : 0) - sink;
+    for (var t = 0; t < 3; t++) p.rect(px - 14 + t * 10, py + 17, 6, Math.max(2, tat), horn);
+    // Ojos y núcleo (de espaldas, solo el manto)
+    if (dir !== 'up') {
+      if (anim === 'stunned') {
+        p.px(px - 7, py - 6, eye); p.px(px + 6, py - 6, eye);
+        p.rect(px - 5, py - 7, 1, 1, eye); p.rect(px + 4, py - 7, 1, 1, eye);
+      } else {
+        var ex = px + (side ? fx * 6 : 0);
+        p.rect(ex - 8, py - 8, 5, 4, anim === 'dying' ? body2 : eye);
+        p.rect(ex + 3, py - 8, 5, 4, anim === 'dying' ? body2 : eye);
+      }
+      p.rect(px - 4, py + 2, 8, 8, body2);
+      p.rect(px - 2, py + 4, 4, 4, anim === 'dying' ? body2 : eye);
+      p.rect(px - 1, py - 22, 2, 4, spec.phase2 ? eye : horn);
+    }
+    // Chispas alrededor (más al avisar y en fase 2)
+    var n = (spec.phase2 ? 4 : 2) + (anim === 'windup' ? 2 : 0);
+    var sparks = [[-20, -8], [17, 2], [-16, 9], [15, -12], [-21, 0], [19, 12]];
+    for (var s = 0; s < n && s < sparks.length; s++) {
+      var spx = px + sparks[s][0], spy = py + sparks[s][1] + (anim === 'windup' ? -2 : 0);
+      p.rect(spx, spy, 3, 3, anim === 'stunned' ? body2 : eye);
+    }
+    if (anim === 'strike') {
+      p.rect(px - 3, py - 26, 6, 4, eye);
+      p.px(px, py - 23, hex('vfx.spark'));
+    }
+  }
+
+  // ============================ MANIQUÍ (día 31) ============================
+  // Maniquí de entrenamiento: saco de paja sobre un poste con diana, brazos de paja.
+  function paintDummy(p, spec, dir, anim, f) {
+    var c = spec.palette;
+    var post = hex(c.post), straw = hex(c.straw), straw2 = hex(c.straw2);
+    var rope = hex(c.rope), head = hex(c.head), target = hex(c.target);
+    var cx = 12;
+    var bob = anim === 'idle' ? (f % 2) : 0;
+    var tilt = anim === 'stunned' ? 2 : (anim === 'windup' ? 1 : 0);
+    // Poste y base
+    p.rect(cx - 2, 12, 4, 15, post);
+    p.rect(cx - 5, 25, 10, 2, post);
+    // Cuerpo de paja
+    p.rect(cx - 8, 9 + bob, 16, 11, straw);
+    p.rect(cx - 8, 9 + bob, 16, 2, straw2);
+    p.rect(cx - 6, 19 + bob, 12, 2, straw2);
+    // Cuerdas
+    p.rect(cx - 8, 12 + bob, 16, 1, rope);
+    p.rect(cx - 8, 16 + bob, 16, 1, rope);
+    // Cabeza
+    var hy = 4 + bob;
+    p.rect(cx - 5 + tilt, hy, 10, 6, head);
+    p.rect(cx - 5 + tilt, hy, 10, 1, straw2);
+    // Diana
+    p.rect(cx - 1 + tilt, hy + 2, 2, 3, target);
+    // Brazos de paja según la animación
+    if (anim === 'strike') {
+      p.rect(cx - 12, 13, 4, 2, straw2); p.rect(cx + 8, 13, 4, 2, straw2);
+    } else if (anim === 'windup') {
+      p.rect(cx - 10, 10 + bob, 2, 4, straw2); p.rect(cx + 8, 10 + bob, 2, 4, straw2);
+    } else {
+      p.rect(cx - 10, 13 + bob, 2, 3, straw2); p.rect(cx + 8, 13 + bob, 2, 3, straw2);
+    }
+    if (anim === 'stunned') {
+      p.rect(cx + 4, hy - 1, 2, 1, target);
+      p.px(cx - 6, hy + 2, target);
+    }
+  }
+
+  var PAINTERS = {
+    imp: paintStalker, brute: paintBrute, harrier: paintHarrier,
+    ambusher: paintAmbusher, controller: paintController, support: paintSupport
+  };
+  var BOSS_PAINTERS = { mano: paintMano, patas: paintPatas, tormenta: paintTormenta };
+
+  function specFor(kind, id) {
+    var SC = DS.SPRITE_CONFIG;
+    var map = kind === 'player' ? SC.players : (kind === 'boss' ? SC.bosses : (kind === 'dummy' ? SC.dummies : SC.enemies));
+    return (map || {})[id] || null;
+  }
+  function animsFor(kind) {
+    var SC = DS.SPRITE_CONFIG;
+    return kind === 'player' ? SC.playerAnims : (kind === 'dummy' ? SC.dummyAnims : SC.enemyAnims);
+  }
 
   // ============================ HOJAS ============================
   var sheets = {};
@@ -593,9 +979,9 @@
   function buildSheet(kind, id) {
     var SC = DS.SPRITE_CONFIG;
     if (!SC) return null;
-    var spec = kind === 'player' ? (SC.players || {})[id] : (SC.enemies || {})[id];
+    var spec = specFor(kind, id);
     if (!spec) return null;
-    var animsCfg = kind === 'player' ? SC.playerAnims : SC.enemyAnims;
+    var animsCfg = animsFor(kind);
     var specFrame = spec.frame || (kind === 'player' ? SC.playerFrame : { w: 20, h: 22, anchorX: 10, anchorY: 21 });
     var sheet = {
       kind: kind, id: id, frame: specFrame, anims: {}, dirs: SC.dirs.slice(), useCanvas: false
@@ -612,12 +998,23 @@
           var genDir = mirror ? 'left' : dir;
           var p = new Painter(specFrame.w, specFrame.h, mirror);
           if (kind === 'player') paintPlayerFrame(p, spec, genDir, anim, f);
+          else if (kind === 'boss') {
+            var bfn = BOSS_PAINTERS[spec.kind];
+            if (bfn) bfn(p, spec, genDir, anim, f);
+          } else if (kind === 'dummy') paintDummy(p, spec, genDir, anim, f);
           else {
             var fn = PAINTERS[spec.kind];
             if (fn) fn(p, spec, genDir, anim, f);
             else paintStalker(p, spec, genDir, anim, f);
           }
-          frames.push({ w: specFrame.w, h: specFrame.h, ax: specFrame.anchorX, ay: specFrame.anchorY, runs: p.runs, canvas: null, canvasTried: false });
+          // Día 31: corona élite por fotograma (se dibuja encima con opts.elite).
+          var eliteRuns = null;
+          if (kind === 'enemy' && SC.elite) {
+            var pe = new Painter(specFrame.w, specFrame.h, mirror);
+            paintElite(pe, spec, genDir, anim, f);
+            eliteRuns = pe.runs;
+          }
+          frames.push({ w: specFrame.w, h: specFrame.h, ax: specFrame.anchorX, ay: specFrame.anchorY, runs: p.runs, eliteRuns: eliteRuns, canvas: null, canvasTried: false });
         }
         a.dirs[dir] = frames;
       }
@@ -678,7 +1075,7 @@
     /** Índice de fotograma para una animación y un tiempo en ms. */
     frameIndex: function (kind, anim, ms) {
       var SC = DS.SPRITE_CONFIG;
-      var cfg = ((kind === 'player' ? SC.playerAnims : SC.enemyAnims) || {})[anim] || { frames: 1, msPerFrame: 200, loop: true };
+      var cfg = ((kind === 'player' ? SC.playerAnims : (kind === 'dummy' ? SC.dummyAnims : SC.enemyAnims)) || {})[anim] || { frames: 1, msPerFrame: 200, loop: true };
       var n = cfg.frames || 1;
       var i = Math.floor((ms > 0 ? ms : 0) / (cfg.msPerFrame || 100));
       if (cfg.loop) return i % n;
@@ -692,7 +1089,7 @@
     has: function (kind, id) {
       var SC = DS.SPRITE_CONFIG;
       if (!SC) return false;
-      return !!(kind === 'player' ? (SC.players || {})[id] : (SC.enemies || {})[id]);
+      return !!specFor(kind, id);
     },
     getSheet: getSheet,
     getFrame: getFrame,
@@ -716,6 +1113,14 @@
         ctx.fillStyle = flash ? col : r.color;
         ctx.fillRect(dx + r.x, dy + r.y, r.w, r.h);
       }
+      // Día 31: corona dorada de la variante élite encima del cuerpo.
+      if (!flash && opts && opts.elite && frame.eliteRuns) {
+        for (var e = 0; e < frame.eliteRuns.length; e++) {
+          var er = frame.eliteRuns[e];
+          ctx.fillStyle = er.color;
+          ctx.fillRect(dx + er.x, dy + er.y, er.w, er.h);
+        }
+      }
       return true;
     },
     /** Construye (en diferido) las hojas del jugador y de los enemigos principales. */
@@ -723,9 +1128,10 @@
       if (!root.document || !DS.SPRITE_CONFIG) return false;
       try {
         root.setTimeout(function () {
-          var i, ids = DS.SPRITE_CONFIG.players || {}, eids = DS.SPRITE_CONFIG.enemies || {};
+          var i, ids = DS.SPRITE_CONFIG.players || {}, eids = DS.SPRITE_CONFIG.enemies || {}, dids = DS.SPRITE_CONFIG.dummies || {};
           for (i in ids) if (Object.prototype.hasOwnProperty.call(ids, i)) getSheet('player', i);
           for (i in eids) if (Object.prototype.hasOwnProperty.call(eids, i)) getSheet('enemy', i);
+          for (i in dids) if (Object.prototype.hasOwnProperty.call(dids, i)) getSheet('dummy', i);
         }, 0);
         return true;
       } catch (e) {

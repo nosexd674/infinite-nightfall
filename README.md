@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.18.0 (día 30 — entrega final y auditoría; 402 pruebas en verde).**
+**Versión: v1.19.0 (día 31 — arte definitivo; 411 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -129,26 +129,32 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 - **Abrir `index.html` en Android desde el gestor de archivos:** no está verificado; usa la URL
   publicada o un servidor local.
 
-## Novedades de la v1.18.0 (día 30 — entrega final)
+## Novedades de la v1.19.0 (día 31 — arte definitivo)
 
-Día de **entrega final y auditoría**. No hay cambios de mecánicas, datos, balance, arte ni audio:
-el juego es el mismo de la v1.16.0, con la versión actualizada a 1.18.0.
+Primer bloque del plan post-lanzamiento que se puede hacer sin un Android físico: **arte
+definitivo** con la misma tubería de sprites que el jugador y los enemigos principales. No cambian
+las mecánicas, los datos de juego, el balance ni el audio.
 
-- **Auditoría final:** checklist del GDD §14 repasado (combate 100 % manual, 60 FPS, Supervivencia
-  infinita y Arcade, 3 personajes, 3 jefes, 2 arenas, guardado local v2, audio original, contraste
-  alto, accesibilidad) con la evidencia de cada punto en `docs/AUDITORIA_ENTREGA.md` (en el
-  repositorio, no en el zip). Limitaciones y NV actualizadas al final de este README.
-- **Plan post-lanzamiento:** `docs/PLAN_POST_LANZAMIENTO.md` (en el repositorio) con lo que se haría
-  después de la entrega: publicar en GitHub Pages, pruebas en Android físico y `file://`, arte
-  definitivo de jefes/arquetipos/élites, S3 restantes y mejoras P1/P2 del GDD.
-- **Pruebas:** `tests/entrega.test.js` (6 pruebas nuevas) + 396 anteriores → **402 pruebas en
-  verde**.
-- **Comprobación final en Chrome de la nube:** v1.18.0, consola vacía, 60/60 FPS; Supervivencia
-  (Tanjiro, 14 s, 1 carta elegida con la tecla 1, 9 impactos, 3 demonios, 42 XP) y Arcade (Inosuke,
-  11 s, 9 impactos, 2 demonios, 28 XP); carga en caliente 265 ms. Capturas
-  `docs/capturas/dia30-entrega-*.png` (en el repositorio, no en el zip).
+- **Arquetipos nuevos con sprite animado:** emboscador, controlador y apoyo (reposo, correr,
+  aviso, golpe, aturdido y muerte, en 4 direcciones).
+- **Jefes con sprite animado:** Demonio de la mano, Demonio de las patas y Demonio de la tormenta,
+  cada uno en **fase 1 y fase 2** (reposo, correr, aviso, golpe, aturdido y muerte, en 4
+  direcciones), con el aviso del ataque y el aura de fase 2 encima como siempre.
+- **Maniquí de entrenamiento** con sprite animado (reposo, aviso, golpe y aturdido) y **corona
+  dorada** para las variantes **élite** (también en acechador, bruto y hostigador).
+- Todos los colores nuevos están en la paleta del juego; no hay imágenes, fuentes ni audio
+  externos: `assets/` sigue vacía de recursos y el paquete no hace peticiones de red.
+- **Pruebas:** `tests/art2.test.js` (9 pruebas nuevas) + 402 anteriores → **411 pruebas en verde**.
+- **Comprobación en Chrome de la nube:** v1.19.0, 60/60 FPS, sin errores del juego; Entrenamiento
+  con el maniquí nuevo, Supervivencia real con teclas (8 impactos, 3 demonios) y partida con jefe
+  «Demonio de las patas», élite dorada, controlador y apoyo en pantalla. Capturas
+  `docs/capturas/dia31-arte-*.png` (en el repositorio, no en el zip).
 - **NV:** Android físico (tacto real), `file://` en un escritorio real, GitHub Pages con HTTP/2
   real, otros navegadores, sensación real de juego y escucha real del audio.
+
+**Novedades de la v1.18.0 (día 30 — entrega final):** entrega final y auditoría: checklist del GDD
+en `docs/AUDITORIA_ENTREGA.md`, plan post-lanzamiento en `docs/PLAN_POST_LANZAMIENTO.md` y paquete
+de entrega (402 pruebas).
 
 **Novedades de la v1.17.0 (día 29):** documentación final y publicación: README del jugador y del
 paquete reescritos como guías, pasos para publicar en GitHub Pages, documentos y enlaces al día
@@ -156,6 +162,8 @@ paquete reescritos como guías, pasos para publicar en GitHub Pages, documentos 
 
 ## Versiones anteriores (resumen)
 
+- **v1.19.0 (día 31):** arte definitivo: sprites animados de los arquetipos nuevos, de los tres jefes (fase 1 y fase 2), del maniquí y corona dorada de las élites (411 pruebas).
+- **v1.18.0 (día 30):** entrega final y auditoría: checklist del GDD, plan post-lanzamiento y paquete de entrega (402 pruebas).
 - **v1.17.0 (día 29):** documentación final y publicación: README del jugador, guía de publicación y documentos coherentes (396 pruebas).
 - **v1.16.0 (día 28):** accesibilidad y UX: contraste alto opcional en el guardado v2, foco y
   diálogos modales, textos ≥ 9 px, ayuda de controles y 3 S3 de UX corregidos (390 pruebas).
@@ -184,7 +192,7 @@ paquete reescritos como guías, pasos para publicar en GitHub Pages, documentos 
 ## Créditos y licencia
 
 - **Idea original y dirección:** Nose Xd, fan de Demon Slayer.
-- **Diseño, código y arte provisional:** equipo del proyecto (Buffy como agente de desarrollo).
+- **Diseño, código y arte:** equipo del proyecto (Buffy como agente de desarrollo).
 - **Inspiración:** Demon Slayer: Kimetsu no Yaiba (Koyoharu Gotouge / Shueisha / ufotable). Este
   proyecto **no** está afiliado ni avalado por los titulares de la obra.
 - **Fan game no comercial:** sin anuncios, sin compras, sin monetización. Todo el arte, el audio y

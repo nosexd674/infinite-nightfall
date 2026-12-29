@@ -98,6 +98,11 @@
     this.markMsLeft = this.spawnMarkMs;
     this.deathMsLeft = 0;
     this.blinkMsLeft = 0;
+    // Día 31: estado de animación del sprite (dirección, si se movió y tiempo de animación).
+    this.faceDir = 'down';
+    this.moveDir = 'down';
+    this.moved = false;
+    this.animMs = 0;
     this.phase = 1;
     this.phasesReached = 1;
     this.phaseEventPending = false; // RunScene lo consume para el cartel «¡FASE 2!»
@@ -380,7 +385,25 @@
    *   demás esperan; el jefe tiene prioridad cuando está listo.
    * - addsAlive: cuántos adds viven ahora (tope maxAlive); addsBlocked: tope de la oleada.
    */
+  /** Paso fijo: lógica de siempre (`_updateCore`) y después el estado de animación del sprite (día 31). */
   Boss.prototype.update = function (dt, arena, target, opts) {
+    var px0 = this.x, py0 = this.y;
+    this._updateCore(dt, arena, target, opts);
+    var mdx = this.x - px0, mdy = this.y - py0;
+    this.moved = (mdx * mdx + mdy * mdy) > 0.01;
+    if (DS.Sprites) {
+      if (this.moved) {
+        this.moveDir = DS.Sprites.dirFromVector(mdx, mdy, this.moveDir || 'down');
+        this.faceDir = this.moveDir;
+      }
+      if ((this.state === 'telegraph' || this.state === 'active') && this.attackDir) {
+        this.faceDir = DS.Sprites.dirFromVector(this.attackDir.x, this.attackDir.y, this.faceDir || 'down');
+      }
+    }
+    this.animMs += dt > 0 ? dt * 1000 : 0;
+  };
+
+  Boss.prototype._updateCore = function (dt, arena, target, opts) {
     opts = opts || {};
     var dtMs = dt * 1000;
     this.pendingHits = [];
@@ -559,6 +582,43 @@
     this._clampToArena(arena);
   };
 
+  /** Id del sprite del jefe: mano, patas o tormenta; `2` en la fase 2 (día 31). */
+  Boss.prototype.spriteId = function () {
+    var base = this.cfg.shape || 'mano';
+    return this.phase >= 2 ? base + '2' : base;
+  };
+
+  /** Animación, dirección y fotograma del sprite según el estado (día 31). */
+  Boss.prototype.getSpriteState = function () {
+    var anim = 'idle';
+    var dir = this.faceDir || 'down';
+    var frame = 0;
+    var S = DS.Sprites;
+    var ad = this.attackDir;
+    var attackDir = (ad && S) ? S.dirFromVector(ad.x, ad.y, this.faceDir || 'down') : (this.faceDir || 'down');
+    switch (this.state) {
+      case 'telegraph':
+        anim = 'windup'; dir = attackDir;
+        frame = this.attackT ? (Math.floor(this.attackT / 90) % 2) : 0;
+        break;
+      case 'active':
+        anim = 'strike'; dir = attackDir;
+        frame = this.attackT ? (Math.floor(this.attackT / 80) % 2) : 0;
+        break;
+      case 'stunned':
+        anim = 'stunned'; frame = 0;
+        break;
+      case 'dying':
+      case 'dead':
+        anim = 'dying'; frame = 0;
+        break;
+      default:
+        anim = this.moved ? 'run' : 'idle';
+        frame = S ? S.frameIndex('boss', anim, this.animMs) : 0;
+    }
+    return { anim: anim, dir: dir, frame: frame };
+  };
+
   Boss.prototype._dirAngle = function () {
     var d = this.attackDir;
     if (d.x > 0) return 0;
@@ -693,8 +753,13 @@
     var eye = flash ? '#ffffff' : (phase2 ? (col.phase2Eye || '#ff5a3c') : (col.eye || '#ffd75a'));
 
     // Día 20: dibujo propio por jefe (`shape` en datos); sin shape, la mano de siempre.
+    // Día 31: si el jefe tiene sprite animado (DS.Sprites, fase 1 y fase 2), se usa la hoja.
     var shape = this.cfg.shape || 'mano';
-    if (shape === 'patas') {
+    var sid = this.spriteId();
+    if (DS.Sprites && DS.Sprites.has('boss', sid)) {
+      var sst = this.getSpriteState();
+      DS.Sprites.draw(ctx, 'boss', sid, sst.anim, sst.dir, sst.frame, sx, sy + hh, { flash: flash });
+    } else if (shape === 'patas') {
       this._drawPatas(ctx, sx, sy, hw, hh, body, body2, horn, eye, phase2);
     } else if (shape === 'tormenta') {
       this._drawTormenta(ctx, sx, sy, hw, hh, body, body2, horn, eye, phase2);

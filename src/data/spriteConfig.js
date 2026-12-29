@@ -64,11 +64,13 @@
       }
     },
 
-    // Enemigos principales: fotograma y especificación. Los arquetipos nuevos del día 19
-    // (emboscador, controlador, apoyo), los jefes y el maniquí conservan su dibujo procedural.
+    // Enemigos: fotograma y especificación. Día 23: acechador, bruto y hostigador. Día 31: los
+    // arquetipos del día 19 (emboscador, controlador, apoyo) usan la misma tubería; las élites
+    // añaden la corona dorada (`eliteTop` = fila de la cabeza en reposo).
     enemies: {
       stalker: {
         frame: { w: 20, h: 22, anchorX: 10, anchorY: 21 },
+        eliteTop: 4,
         kind: 'imp',
         palette: {
           body: 'enemy.stalker.body', body2: 'enemy.stalker.body2', horn: 'enemy.stalker.horn',
@@ -77,6 +79,7 @@
       },
       brute: {
         frame: { w: 28, h: 30, anchorX: 14, anchorY: 29 },
+        eliteTop: 3,
         kind: 'brute',
         palette: {
           body: 'enemy.brute.body', body2: 'enemy.brute.body2', horn: 'enemy.brute.horn',
@@ -85,10 +88,95 @@
       },
       harrier: {
         frame: { w: 20, h: 22, anchorX: 10, anchorY: 21 },
+        eliteTop: 3,
         kind: 'harrier',
         palette: {
           body: 'enemy.harrier.body', body2: 'enemy.harrier.body2', horn: 'enemy.harrier.horn',
           eye: 'enemy.harrier.eye', mark: 'enemy.harrier.mark'
+        }
+      },
+      // --- Día 31: arquetipos nuevos con sprite animado ---
+      ambusher: {
+        frame: { w: 20, h: 22, anchorX: 10, anchorY: 21 },
+        eliteTop: 3,
+        kind: 'ambusher',
+        palette: {
+          body: 'enemy.ambusher.body', body2: 'enemy.ambusher.body2', horn: 'enemy.ambusher.horn',
+          eye: 'enemy.ambusher.eye'
+        }
+      },
+      controller: {
+        frame: { w: 22, h: 24, anchorX: 11, anchorY: 23 },
+        eliteTop: 2,
+        kind: 'controller',
+        palette: {
+          body: 'enemy.controller.body', body2: 'enemy.controller.body2', horn: 'enemy.controller.horn',
+          eye: 'enemy.controller.eye'
+        }
+      },
+      support: {
+        frame: { w: 22, h: 24, anchorX: 11, anchorY: 23 },
+        eliteTop: 2,
+        kind: 'support',
+        palette: {
+          body: 'enemy.support.body', body2: 'enemy.support.body2', horn: 'enemy.support.horn',
+          eye: 'enemy.support.eye'
+        }
+      }
+    },
+
+    // Coronas de las variantes élite (día 31): encima de la cabeza del sprite.
+    elite: { gold: 'vfx.gold', pale: 'vfx.fireHi' },
+
+    // Jefes (día 31): mano, patas y tormenta, cada uno en fase 1 y fase 2 (`*2`).
+    // Fotograma grande; los pies en (anchorX, anchorY) como el resto de sprites.
+    bosses: {
+      mano: {
+        frame: { w: 64, h: 64, anchorX: 32, anchorY: 62 },
+        kind: 'mano', phase2: false,
+        palette: { body: 'boss.mano.body', body2: 'boss.mano.body2', horn: 'boss.mano.horn', eye: 'boss.mano.eye' }
+      },
+      mano2: {
+        frame: { w: 64, h: 64, anchorX: 32, anchorY: 62 },
+        kind: 'mano', phase2: true,
+        palette: { body: 'boss.mano2.body', body2: 'boss.mano2.body2', horn: 'boss.mano2.horn', eye: 'boss.mano2.eye' }
+      },
+      patas: {
+        frame: { w: 68, h: 54, anchorX: 34, anchorY: 52 },
+        kind: 'patas', phase2: false,
+        palette: { body: 'boss.patas.body', body2: 'boss.patas.body2', horn: 'boss.patas.horn', eye: 'boss.patas.eye' }
+      },
+      patas2: {
+        frame: { w: 68, h: 54, anchorX: 34, anchorY: 52 },
+        kind: 'patas', phase2: true,
+        palette: { body: 'boss.patas2.body', body2: 'boss.patas2.body2', horn: 'boss.patas2.horn', eye: 'boss.patas2.eye' }
+      },
+      tormenta: {
+        frame: { w: 52, h: 66, anchorX: 26, anchorY: 64 },
+        kind: 'tormenta', phase2: false,
+        palette: { body: 'boss.tormenta.body', body2: 'boss.tormenta.body2', horn: 'boss.tormenta.horn', eye: 'boss.tormenta.eye' }
+      },
+      tormenta2: {
+        frame: { w: 52, h: 66, anchorX: 26, anchorY: 64 },
+        kind: 'tormenta', phase2: true,
+        palette: { body: 'boss.tormenta2.body', body2: 'boss.tormenta2.body2', horn: 'boss.tormenta2.horn', eye: 'boss.tormenta2.eye' }
+      }
+    },
+
+    // Maniquí de entrenamiento (día 31): reposo, aviso, golpe y aturdido.
+    dummyAnims: {
+      idle: { frames: 2, msPerFrame: 420, loop: true },
+      windup: { frames: 2, msPerFrame: 90, loop: true },
+      strike: { frames: 2, msPerFrame: 80, loop: false },
+      stunned: { frames: 1, msPerFrame: 300, loop: true }
+    },
+    dummies: {
+      dummy: {
+        frame: { w: 24, h: 28, anchorX: 12, anchorY: 27 },
+        kind: 'dummy',
+        palette: {
+          post: 'dummy.post', straw: 'dummy.straw', straw2: 'dummy.straw2', rope: 'dummy.rope',
+          head: 'dummy.head', target: 'dummy.target'
         }
       }
     },

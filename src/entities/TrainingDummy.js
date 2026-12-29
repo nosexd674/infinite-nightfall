@@ -276,22 +276,26 @@
       ctx.restore();
     }
 
-    // Poste
-    ctx.fillStyle = flash ? '#ffffff' : '#6b4a2e';
-    ctx.fillRect(sx - 2, sy - 2, 4, hh + 2);
-    // Cuerpo de paja
-    ctx.fillStyle = flash ? '#ffffff' : '#c9a25c';
-    ctx.fillRect(sx - hw, sy - 6, hw * 2, 10);
-    // Cuerdas
-    ctx.fillStyle = flash ? '#ffffff' : '#3a2a1c';
-    ctx.fillRect(sx - hw, sy - 3, hw * 2, 1);
-    ctx.fillRect(sx - hw, sy + 1, hw * 2, 1);
-    // Cabeza
-    ctx.fillStyle = flash ? '#ffffff' : '#d8c08a';
-    ctx.fillRect(sx - 5, sy - hh, 10, 6);
-    // Diana
-    ctx.fillStyle = flash ? '#ffffff' : '#b3384a';
-    ctx.fillRect(sx - 1, sy - 4, 2, 5);
+    // Día 31: sprite animado del maniquí (misma tubería que jugador y enemigos).
+    if (DS.Sprites && DS.Sprites.has('dummy', 'dummy')) {
+      var danim = telegraph ? 'windup' : (active ? 'strike' : (this.stunMsLeft > 0 ? 'stunned' : 'idle'));
+      var ddir = (telegraph || active) ? DS.Sprites.dirFromVector(this.attackDir.x, this.attackDir.y, 'down') : 'down';
+      var dframe = (telegraph || active) ? (Math.floor(this.attackT / 90) % 2) : DS.Sprites.frameIndex('dummy', danim, this.attackT || 0);
+      DS.Sprites.draw(ctx, 'dummy', 'dummy', danim, ddir, dframe, sx, sy + hh, { flash: flash });
+    } else {
+      // Reserva sin DS.Sprites: poste, saco de paja, cuerdas, cabeza y diana de rectángulos.
+      ctx.fillStyle = flash ? '#ffffff' : '#6b4a2e';
+      ctx.fillRect(sx - 2, sy - 2, 4, hh + 2);
+      ctx.fillStyle = flash ? '#ffffff' : '#c9a25c';
+      ctx.fillRect(sx - hw, sy - 6, hw * 2, 10);
+      ctx.fillStyle = flash ? '#ffffff' : '#3a2a1c';
+      ctx.fillRect(sx - hw, sy - 3, hw * 2, 1);
+      ctx.fillRect(sx - hw, sy + 1, hw * 2, 1);
+      ctx.fillStyle = flash ? '#ffffff' : '#d8c08a';
+      ctx.fillRect(sx - 5, sy - hh, 10, 6);
+      ctx.fillStyle = flash ? '#ffffff' : '#b3384a';
+      ctx.fillRect(sx - 1, sy - 4, 2, 5);
+    }
 
     // Marca de aturdimiento: estrellas amarillas girando sobre la cabeza.
     if (this.stunMsLeft > 0) {
