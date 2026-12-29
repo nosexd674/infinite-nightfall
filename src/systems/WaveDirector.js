@@ -53,6 +53,41 @@
     bossCycle: ['mano', 'patas', 'tormenta'],
     bossFromWave: 10,
     bossEvery: 10,
+    // Día 34 (BUG-10): parte tardía con variedad real. Desde `fromWave` las oleadas sin jefe
+    // dejan de saturarse (12 brutos + 4 roles) y rotan entre formaciones con arquetipos
+    // mezclados, una segunda acometida (`pulse`) y un modificador de arena propio (`event`).
+    // La dificultad efectiva es `power = amenaza + presión + rampa`, con tope `powerCap` (64).
+    // Las oleadas 1-19 no cambian: la formación solo se aplica desde la 20.
+    late: {
+      fromWave: 20,
+      powerBase: 60,
+      powerCap: 64,
+      rampWaves: 4,
+      rotation: ['asedio', 'guardia', 'estela'],
+      formations: {
+        asedio: {
+          name: 'Asedio',
+          enemies: ['brute', 'brute', 'brute', 'brute', 'brute', 'brute', 'ambusher', 'ambusher', 'ambusher', 'harrier', 'harrier', 'harrier', 'controller', 'controller', 'support', 'support'],
+          pressure: 12,
+          gapMul: 0.8,
+          event: 'vendaval'
+        },
+        guardia: {
+          name: 'Guardia',
+          enemies: ['brute', 'brute', 'brute', 'brute', 'brute', 'brute', 'brute', 'controller', 'controller', 'controller', 'support', 'support', 'support', 'ambusher', 'harrier', 'stalker'],
+          pressure: 9,
+          gapMul: 0.95,
+          event: 'ceniza'
+        },
+        estela: {
+          name: 'Estela',
+          enemies: ['brute', 'brute', 'brute', 'brute', 'brute', 'ambusher', 'ambusher', 'ambusher', 'ambusher', 'harrier', 'harrier', 'controller', 'controller', 'stalker', 'stalker', 'support'],
+          pressure: 17,
+          gapMul: 0.75,
+          event: 'marea'
+        }
+      }
+    },
     spawnGapMs: { first: 450, last: 280 },
     breakMs: { first: 1100, last: 900 },
     clearHeal: { first: 20, last: 30 },
@@ -134,6 +169,37 @@
     return v;
   };
 
+  /** Jefe de la oleada `n` (día 15/20) o null. Se calcula antes de la tropa para que la
+      formación tardía (día 34) sepa si la oleada es de jefe y no se aplique en ella. */
+  WaveDirector.prototype._bossFor = function (n) {
+    var cfg = this.cfg;
+    if (!(cfg.bossEvery > 0) || n < cfg.bossFromWave || ((n - cfg.bossFromWave) % cfg.bossEvery) !== 0) return null;
+    var order = (cfg.bossCycle && cfg.bossCycle.length) ? cfg.bossCycle : [cfg.bossId || 'mano'];
+    var k = Math.round((n - cfg.bossFromWave) / cfg.bossEvery);
+    return order[((k % order.length) + order.length) % order.length] || cfg.bossId || 'mano';
+  };
+
+  /** Formación tardía de la oleada `n` (día 34) o null. Rota por oleada desde `late.fromWave`;
+      las oleadas de jefe no llevan formación (sale el jefe y sus adds). */
+  WaveDirector.prototype.formationFor = function (n) {
+    var late = this.cfg.late;
+    if (!late || !(late.fromWave > 0) || n < late.fromWave) return null;
+    if (this._bossFor(n)) return null;
+    var rot = late.rotation || [];
+    if (!rot.length) return null;
+    var id = rot[((n - late.fromWave) % rot.length + rot.length) % rot.length];
+    var f = (late.formations || {})[id];
+    if (!f || !Array.isArray(f.enemies) || !f.enemies.length) return null;
+    return { id: id, name: f.name || id, enemies: f.enemies, pressure: f.pressure || 0, gapMul: f.gapMul || 1, event: f.event || null };
+  };
+
+  /** Rampa de presión tardía (0 en la oleada `fromWave`, sube 1 por oleada hasta `rampWaves`). */
+  WaveDirector.prototype._lateRamp = function (n) {
+    var late = this.cfg.late || {};
+    if (!(late.fromWave > 0) || n < late.fromWave) return 0;
+    return Math.min(late.rampWaves || 0, n - late.fromWave);
+  };
+
   /** Pesos de sorteo de cada tipo en la oleada `n` (interpolados por el avance de la sesión).
       Día 19: los arquetipos nuevos (newTypes) no pesan nada hasta su oleada de entrada; desde
       ella pesan `weight` en toda la parte sin techo. Las oleadas 1 a 10 no cambian. */
@@ -189,15 +255,24 @@
     return a;
   };
 
-  WaveDirector.prototype._buildWave = function (n, rng) {
+  WaveDirector.prototype._buildWave = function (n, rng, usedSeed) {
     var cfg = this.cfg;
     var t = this._progress(n);
     var maxMelee = this.maxMeleeFor(n);
+    var boss = this._bossFor(n);
+    var formation = this.formationFor(n);
     var list;
     var budget;
     if (n === 1 && Array.isArray(cfg.intro) && cfg.intro.length) {
       list = cfg.intro.slice();
       budget = list.reduce(function (s, type) { return s + (cfg.cost[type] || 0); }, 0);
+    } else if (formation) {
+      // Día 34: la oleada tardía usa la plantilla de la formación, barajada con su propio
+      // generador (semilla + ':late:' + oleada) para no alterar la secuencia de las oleadas
+      // anteriores ni la de las de jefe (misma semilla -> misma tropa, con o sin jefes).
+      var lateRng = makeRng(String(usedSeed) + ':late:' + n);
+      list = this._shuffle(formation.enemies, lateRng).slice(0, cfg.maxEnemies);
+      budget = this.budgetFor(n);
     } else {
       budget = this.budgetFor(n);
       var remaining = budget;
@@ -253,15 +328,29 @@
       threat += cfg.cost[ty] || 0;
       if (!(types[ty] && types[ty].ranged)) melee++;
     }
-    // Jefe de la oleada (día 15): marca la oleada-hito y cada bossEvery oleadas más, de modo
-    // que la partida sin techo no se queda en la monotonía de la saturación del día 14.
-    var boss = null;
-    if (cfg.bossEvery > 0 && n >= cfg.bossFromWave && ((n - cfg.bossFromWave) % cfg.bossEvery) === 0) {
-      // Día 20: el jefe de cada oleada-hito sale de `bossCycle` por orden (10 mano, 20 patas,
-      // 30 tormenta, 40 mano...); sin ciclo, el de siempre (`bossId`).
-      var order = (cfg.bossCycle && cfg.bossCycle.length) ? cfg.bossCycle : [cfg.bossId || 'mano'];
-      var k = Math.round((n - cfg.bossFromWave) / cfg.bossEvery);
-      boss = order[((k % order.length) + order.length) % order.length] || cfg.bossId || 'mano';
+    // Día 34: campos de la parte tardía. `power` es la dificultad efectiva: amenaza (coste de
+    // la tropa) + presión de la formación + rampa por oleada, con tope `late.powerCap`. En las
+    // oleadas 1-19 `power` = amenaza, así que la curva temprana no cambia.
+    var late = cfg.late || null;
+    var pressure = 0;
+    var power = threat;
+    var pulse = null;
+    var eventId = null;
+    var formationId = null;
+    var formationName = null;
+    if (late && late.fromWave > 0 && n >= late.fromWave) {
+      var cap = late.powerCap > 0 ? late.powerCap : 64;
+      if (formation) {
+        pressure = formation.pressure + this._lateRamp(n);
+        power = Math.min(cap, threat + pressure);
+        pulse = { at: Math.max(1, Math.ceil(list.length / 2)), gapMul: formation.gapMul };
+        eventId = formation.event;
+        formationId = formation.id;
+        formationName = formation.name;
+      } else {
+        pressure = this._lateRamp(n);
+        power = Math.min(cap, (late.powerBase || 60) + Math.min(late.rampWaves || 0, n - late.fromWave));
+      }
     }
     return {
       id: 'wave' + n,
@@ -277,7 +366,14 @@
       maxMelee: Math.min(maxMelee, melee),
       budget: budget,
       threat: threat,
-      totalHp: totalHp
+      totalHp: totalHp,
+      // Día 34: variedad tardía (null/0 en las oleadas 1-19 y en las de jefe sin formación).
+      power: power,
+      pressure: pressure,
+      formation: formationId,
+      formationName: formationName,
+      event: eventId,
+      pulse: pulse
     };
   };
 
@@ -392,8 +488,16 @@
     var total = Math.floor(Number(req));
     if (!isFinite(total) || total < 0) total = 0;
     for (var n = 1; n <= total; n++) {
-      var w = this._buildWave(n, rng);
-      this._ensureGrowth(w, out[out.length - 1]);
+      var w = this._buildWave(n, rng, usedSeed);
+      // Día 34: las oleadas con formación tardía ya traen su presión calculada; no se saturan
+      // a bruto como antes (eso borraría la variedad). El resto sigue con la regla de siempre.
+      if (!w.formation) {
+        this._ensureGrowth(w, out[out.length - 1]);
+        // Antes de la parte tardía la dificultad efectiva es la amenaza de la tropa final
+        // (tras el crecimiento); en las oleadas de jefe tardías manda la rampa de `late`.
+        var late = this.cfg.late;
+        if (!(late && late.fromWave > 0 && w.number >= late.fromWave)) w.power = w.threat;
+      }
       w.elites = this._pickElites(w.number, usedSeed, w, w.enemies);
       out.push(w);
     }
@@ -417,6 +521,9 @@
         elites: (w.elites || []).length,
         threat: w.threat,
         totalHp: w.totalHp,
+        power: w.power,
+        formation: w.formation || null,
+        event: w.event || null,
         maxMelee: w.maxMelee,
         spawnGapMs: w.spawnGapMs,
         breakMs: w.breakMs,

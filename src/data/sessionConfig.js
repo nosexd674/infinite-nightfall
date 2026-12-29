@@ -65,6 +65,43 @@
       bossCycle: ['mano', 'patas', 'tormenta'],
       bossFromWave: 10,
       bossEvery: 10,
+      // Día 34 (BUG-10): parte tardía con variedad real. Desde `fromWave` las oleadas sin jefe
+      // dejan de saturarse (12 brutos + 4 roles) y rotan entre tres formaciones con arquetipos
+      // mezclados, una segunda acometida (`pulse`: el ritmo de aparición se acelera a mitad de
+      // oleada con `gapMul`) y un modificador de arena propio (`event`, ver arenaConfig.js).
+      // La dificultad efectiva es `power = amenaza + presión + rampa`, con tope `powerCap` (64):
+      // sube de 58 (oleada 19) a 60 (jefe 20), 61, 62, 63 y 64 (desde la 24) y se queda en 64.
+      // Las oleadas 1-19 no cambian: la formación solo se aplica desde la 20.
+      late: {
+        fromWave: 20,
+        powerBase: 60,
+        powerCap: 64,
+        rampWaves: 4,
+        rotation: ['asedio', 'guardia', 'estela'],
+        formations: {
+          asedio: {
+            name: 'Asedio',
+            enemies: ['brute', 'brute', 'brute', 'brute', 'brute', 'brute', 'ambusher', 'ambusher', 'ambusher', 'harrier', 'harrier', 'harrier', 'controller', 'controller', 'support', 'support'],
+            pressure: 12,
+            gapMul: 0.8,
+            event: 'vendaval'
+          },
+          guardia: {
+            name: 'Guardia',
+            enemies: ['brute', 'brute', 'brute', 'brute', 'brute', 'brute', 'brute', 'controller', 'controller', 'controller', 'support', 'support', 'support', 'ambusher', 'harrier', 'stalker'],
+            pressure: 9,
+            gapMul: 0.95,
+            event: 'ceniza'
+          },
+          estela: {
+            name: 'Estela',
+            enemies: ['brute', 'brute', 'brute', 'brute', 'brute', 'ambusher', 'ambusher', 'ambusher', 'ambusher', 'harrier', 'harrier', 'controller', 'controller', 'stalker', 'stalker', 'support'],
+            pressure: 17,
+            gapMul: 0.75,
+            event: 'marea'
+          }
+        }
+      },
       // Pesos de sorteo de cada tipo al principio y al final de la sesión; se interpolan.
       weights: {
         start: { stalker: 6, harrier: 2, brute: 0 },

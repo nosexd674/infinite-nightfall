@@ -141,11 +141,14 @@
     };
   };
 
-  /** ¿Qué evento le toca a esta oleada? null si ninguna. */
+  /** ¿Qué evento le toca a esta oleada? null si ninguna. Día 34: las oleadas con formación
+      tardía traen su propio modificador (`wave.event`), que manda sobre el plan temprano. */
   RunScene.prototype.getEventForWave = function (number) {
-    if (!this.eventSchedule || !this.eventSchedule[number]) return null;
+    var wave = (this.waves && this.waves[number - 1]) || null;
+    var id = (wave && wave.event) || (this.eventSchedule && this.eventSchedule[number]) || null;
+    if (!id) return null;
     var cfg = DS.ARENA_CONFIG && DS.ARENA_CONFIG.events;
-    return (cfg && cfg.modifiers && cfg.modifiers[this.eventSchedule[number]]) || null;
+    return (cfg && cfg.modifiers && cfg.modifiers[id]) || null;
   };
 
   /** Activa (o limpia) el evento de la oleada que empieza, con su aviso de `warnMs`. */
@@ -435,9 +438,18 @@
     var isElite = !!(wave.elites && wave.elites.indexOf(index) !== -1);
     var enemy = new DS.Enemy({ type: type, x: pos.x, y: pos.y, level: wave.number, elite: isElite });
     this.enemies.push(enemy);
-    // Siguiente marca: cuando este haya aparecido más el margen de la oleada.
+    // Siguiente marca: cuando este haya aparecido más el margen de la oleada. Día 34: en las
+    // oleadas con `pulse` (formación tardía), desde la segunda acometida el hueco se multiplica
+    // por `gapMul` (el ritmo se acelera y se avisa una vez con el cartel).
     var markMs = (DS.ENEMY_CONFIG.shared && DS.ENEMY_CONFIG.shared.spawnMarkMs) || 0;
-    this.spawnTimer = markMs + (wave.spawnGapMs || 0);
+    var gap = wave.spawnGapMs || 0;
+    if (wave.pulse) {
+      if (index === wave.pulse.at) {
+        this.banner = { text: '¡SEGUNDA ACOMETIDA!', msLeft: 900, lifeMs: 900 };
+      }
+      if (this.spawnIndex > wave.pulse.at) gap = gap * (wave.pulse.gapMul || 1);
+    }
+    this.spawnTimer = markMs + Math.round(gap);
     return enemy;
   };
 

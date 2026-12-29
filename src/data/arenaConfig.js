@@ -97,6 +97,24 @@
           desc: 'El viento empuja a todos hacia la derecha.',
           // px/s de empuje constante en +x; la colisión de la arena (muros y columnas) lo frena.
           effects: { pushX: 28 }
+        },
+        // Día 34 (BUG-10): modificadores de la parte tardía (desde la oleada 20). No están en
+        // la rotación temprana: los aplica la formación de la oleada (`wave.event`). Mismos
+        // efectos justos que los de siempre: no tocan avisos, turno ni respiro.
+        ceniza: {
+          id: 'ceniza', name: 'Ceniza en el aire', short: 'CENIZA', color: '#c9b8a0',
+          desc: 'La vista de los demonios se recorta un 35 %; sus avisos no cambian.',
+          effects: { enemyViewMul: 0.65 }
+        },
+        marea: {
+          id: 'marea', name: 'Marea de sangre', short: 'MAREA', color: '#d98a9f',
+          desc: 'Los demonios se mueven un 10 % más rápido y ven un 20 % menos; sus avisos no cambian.',
+          effects: { enemySpeedMul: 1.1, enemyViewMul: 0.8 }
+        },
+        vendaval: {
+          id: 'vendaval', name: 'Vendaval', short: 'VENDAVAL', color: '#8fd0e8',
+          desc: 'El viento empuja a todos hacia la derecha con más fuerza.',
+          effects: { pushX: 40 }
         }
       }
     }

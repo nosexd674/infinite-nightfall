@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-29 (v1.20.0, día 32)
+Actualizado: 2026-12-29 (v1.22.0, día 34)
 
 ## Assets
 
@@ -168,6 +168,7 @@ audio externos (el audio se sintetiza con Web Audio), ni URLs de red.
 - **v1.18.0 (día 30):** **sin cambios de assets**. Día de entrega final y auditoría: solo cambian documentos (`docs/AUDITORIA_ENTREGA.md`, `docs/PLAN_POST_LANZAMIENTO.md`, `README.md`, `docs/README_PACKAGE.md`, `docs/PUBLICACION_PAGES.md`, `CONTEXTO.md`, `docs/CHECKPOINT.md`, `docs/CHANGELOG.md`, `docs/GDD.md`, `docs/DECISIONES.md`, `docs/PLAN_PRIMEROS_3_DIAS.md`), pruebas (`tests/entrega.test.js`, `tests/docs.test.js` y la versión 1.18.0 en las pruebas existentes), la versión en `src/data/config.js` y `package.json`, y el zip regenerado. No hay imágenes, fuentes, audio ni recursos nuevos; las capturas `docs/capturas/dia30-entrega-*.png` son pantallas del propio juego y no van en el paquete. `assets/` sigue vacía de recursos y el paquete no hace peticiones de red.
 
 - **v1.19.0 (día 31):** **arte definitivo con la misma tubería de sprites** (`src/systems/Sprites.js` + `src/data/spriteConfig.js` + paleta en `src/data/palette.js`, tabla en `docs/PALETA.md`). Sprites animados originales de los arquetipos nuevos **emboscador**, **controlador** y **apoyo** (6 animaciones × 4 direcciones), de los tres jefes **mano**, **patas** y **tormenta** en **fase 1 y fase 2** (`mano`/`mano2`, `patas`/`patas2`, `tormenta`/`tormenta2`; 6 animaciones × 4 direcciones, fotogramas 64×64, 68×54 y 52×66), del **maniquí** de entrenamiento (4 animaciones × 4 direcciones) y **corona dorada** de las variantes **élite** (`eliteRuns` por fotograma, `opts.elite`; también sobre los enemigos principales). `Enemy.draw`, `Boss.draw` (`spriteId` y `getSpriteState`) y `TrainingDummy.draw` usan la hoja con reserva de rectángulos si no hay `DS.Sprites`; todos los colores nuevos están en la paleta y los sprites nuevos no añaden archivos: `assets/` sigue sin imágenes ni audio y el paquete no hace peticiones de red. Las capturas `docs/capturas/dia31-arte-*.png` son pantallas del propio juego (Chrome de la nube; las de arquetipos y jefes son el canvas del juego con `DS.Sprites.draw`) y no van en el paquete. **NV:** Android físico, `file://`, sensación real de juego y escucha real del audio.
+- **v1.22.0 (día 34):** **sin cambios de assets** (dificultad percibida y variedad desde la oleada 20: formaciones tardías, segunda acometida y eventos de arena en datos y código; sin imágenes ni sonidos nuevos)
 - **v1.21.0 (día 33):** **sin cambios de assets** (accesibilidad: remapeo de teclas, tamaño táctil y lector de pantalla; sin imágenes ni sonidos nuevos)
 
 **v1.20.0 (día 32):** **sin cambios de assets**. Día de cierre de los S3 de QA: no hay sprites, paleta ni audio nuevos; las cartas de relleno (`venda_campo`, `balsamo_hierbas`) son datos en `src/data/progressionConfig.js` y textos del juego, sin recursos nuevos. `assets/` sigue sin imágenes ni audio.

@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.21.0 (día 33 — accesibilidad; 428 pruebas en verde).**
+**Versión: v1.22.0 (día 34 — dificultad percibida y variedad desde la oleada 20; 435 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -150,24 +150,29 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 La auditoría del proyecto está en `docs/AUDITORIA_ENTREGA.md` y el plan post-lanzamiento en
 `docs/PLAN_POST_LANZAMIENTO.md` (en el repositorio, no en este zip).
 
-## Novedades de la v1.21.0 (día 33 — accesibilidad)
+## Novedades de la v1.22.0 (día 34 — dificultad percibida y variedad desde la oleada 20)
 
-Sin cambios de combate, enemigos, oleadas ni balance: la sensación de partida es la misma.
+La parte tardía se siente distinta: desde la oleada 20 la tropa ya no se llena de brutos.
 
-- **Teclas:** botón **Teclas** en el menú para cambiar mover (arriba/abajo/izquierda/derecha) y
-  H1/H2/ULT. Avisa si la tecla ya está ocupada (ataque, esquiva, guardia, pausa, 1/2/3 de las
-  cartas u otra acción), **Esc** cancela y **Restablecer teclas** vuelve a WASD y U/I/O.
-- **Guardado v3 con migración:** guarda el remapeo (`controls`) y el tamaño táctil
-  (`ux.touchSize`); los guardados v0, v1 y v2 se migran solos sin perder récords ni ajustes.
-- **Táctil:** **Táctil: Pequeño / Normal / Grande** (0,85 / 1 / 1,2) escala joystick y botones;
-  con Grande todo cabe en pantalla sin tapar al personaje y las cartas quedan por encima.
-- **Contraste alto y lector de pantalla:** el contraste alto cubre los controles nuevos. Una
-  región `#sr-announcer` (`role=status`, `aria-live=polite`) anuncia solo oleada/ronda, vida baja,
-  jefe y fase, cartas y fin de partida; FPS, combo y objetivo no son regiones vivas.
-- **Pruebas:** `tests/acc.test.js` (9 nuevas) → **428 pruebas en verde**. Capturas
-  `docs/capturas/dia33-*.png` (en el repositorio, no en el zip). **NV:** lector real
-  (TalkBack/VoiceOver), Android físico, `file://`, HTTP/2 real, otros navegadores, sensación de
-  juego y escucha real.
+- **Formaciones tardías:** las oleadas sin jefe desde la 20 rotan tres formaciones (`asedio`,
+  `guardia`, `estela`) con 16 plazas de arquetipos mezclados (5-7 brutos), un evento de arena
+  propio y un ritmo propio. Las oleadas 1-19 no cambian; las de jefe (20, 30, 40...) no llevan
+  formación ni evento.
+- **Segunda acometida:** a mitad de la oleada tardía el ritmo de aparición se acelera (`gapMul`
+  0,75-0,95) y se avisa con «¡SEGUNDA ACOMETIDA!». Los avisos, el turno y el respiro no cambian.
+- **Eventos de arena tardíos:** `ceniza` (los demonios ven menos), `marea` (más rápidos y ven
+  menos) y `vendaval` (empuje más fuerte); solo aparecen en la parte tardía.
+- **Dificultad:** `power` (amenaza + presión + rampa) sube 58 → 60 → 61 → 62 → 63 → 64 y se queda
+  acotada en 64; el escalado de estadísticas sigue hasta el nivel 30 y se congela después.
+- **Pruebas:** `tests/late.test.js` (7 nuevas) → **435 pruebas en verde**. Capturas
+  `docs/capturas/dia34-oleada-*.png` (en el repositorio, no en el zip). **NV:** sesiones con
+  personas, Android físico, `file://`, HTTP/2 real, otros navegadores, sensación de juego y
+  escucha real.
+
+**Novedades de la v1.21.0 (día 33 — accesibilidad):** remapeo de teclas desde el menú (botón
+**Teclas**, aviso de tecla ocupada, **Restablecer teclas**), guardado v3 con migración (`controls` y
+`ux.touchSize`), tamaño táctil Pequeño/Normal/Grande, contraste alto revisado y anuncios del lector
+de pantalla solo en estados importantes (428 pruebas).
 
 **Novedades de la v1.20.0 (día 32 — S3 de QA):** oferta siempre de 3 cartas con relleno que cura
 (BUG-07), la música vuelve en el acto al quitar el silencio (BUG-08); BUG-05 cerrado en la v1.19.0,
@@ -183,6 +188,7 @@ y paquete de entrega (402 pruebas).
 
 ## Versiones anteriores (resumen)
 
+- **v1.22.0 (día 34):** dificultad percibida y variedad desde la oleada 20: formaciones tardías, segunda acometida, eventos de arena desde la 20 y dificultad `power` monótona y acotada (435 pruebas).
 - **v1.21.0 (día 33):** accesibilidad: remapeo de teclas desde el menú, guardado v3 con migración, tamaño táctil Pequeño/Normal/Grande, revisión del contraste alto y anuncios del lector de pantalla (428 pruebas).
 - **v1.20.0 (día 32):** cierre de los S3 de QA: oferta siempre de 3 cartas con relleno que cura (BUG-07), la música vuelve en el acto al quitar el silencio (BUG-08); BUG-05 cerrado en la v1.19.0 (419 pruebas).
 - **v1.19.0 (día 31):** arte definitivo: sprites animados de los arquetipos nuevos, de los tres jefes (fase 1 y fase 2), del maniquí y corona dorada de las élites (411 pruebas).
