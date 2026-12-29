@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.19.0 (día 31 — arte definitivo; 411 pruebas en verde).**
+**Versión: v1.20.0 (día 32 — S3 de QA; 419 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -129,28 +129,34 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 - **Abrir `index.html` en Android desde el gestor de archivos:** no está verificado; usa la URL
   publicada o un servidor local.
 
-## Novedades de la v1.19.0 (día 31 — arte definitivo)
+## Novedades de la v1.20.0 (día 32 — S3 de QA)
 
-Primer bloque del plan post-lanzamiento que se puede hacer sin un Android físico: **arte
-definitivo** con la misma tubería de sprites que el jugador y los enemigos principales. No cambian
-las mecánicas, los datos de juego, el balance ni el audio.
+Cierre de los S3 que quedaban de la QA por impacto para el jugador. Sin cambios de mecánicas de
+combate, de datos de enemigos u oleadas ni de balance medido.
 
-- **Arquetipos nuevos con sprite animado:** emboscador, controlador y apoyo (reposo, correr,
-  aviso, golpe, aturdido y muerte, en 4 direcciones).
-- **Jefes con sprite animado:** Demonio de la mano, Demonio de las patas y Demonio de la tormenta,
-  cada uno en **fase 1 y fase 2** (reposo, correr, aviso, golpe, aturdido y muerte, en 4
-  direcciones), con el aviso del ataque y el aura de fase 2 encima como siempre.
-- **Maniquí de entrenamiento** con sprite animado (reposo, aviso, golpe y aturdido) y **corona
-  dorada** para las variantes **élite** (también en acechador, bruto y hostigador).
-- Todos los colores nuevos están en la paleta del juego; no hay imágenes, fuentes ni audio
-  externos: `assets/` sigue vacía de recursos y el paquete no hace peticiones de red.
-- **Pruebas:** `tests/art2.test.js` (9 pruebas nuevas) + 402 anteriores → **411 pruebas en verde**.
-- **Comprobación en Chrome de la nube:** v1.19.0, 60/60 FPS, sin errores del juego; Entrenamiento
-  con el maniquí nuevo, Supervivencia real con teclas (8 impactos, 3 demonios) y partida con jefe
-  «Demonio de las patas», élite dorada, controlador y apoyo en pantalla. Capturas
-  `docs/capturas/dia31-arte-*.png` (en el repositorio, no en el zip).
+- **Cartas (BUG-07):** si al subir de nivel quedan 1 o 2 mejoras válidas, la oferta se completa
+  hasta **3 cartas distintas** con cartas de relleno repetibles que curan al elegirlas («Venda de
+  campo», +20 PV; «Bálsamo de hierbas», +30 PV). No se acumulan ni tocan los modificadores, y
+  solo salen cuando casi todo el catálogo está al máximo.
+- **Audio (BUG-08):** al quitar el «Silencio» (o subir la música de 0), la música vuelve en el
+  acto; antes podía tardar hasta un bucle (2,4 s) en volver.
+- **Arte (BUG-05):** cerrado en la v1.19.0 (jefes, maniquí, arquetipos nuevos y élites ya usan
+  hojas de sprites animadas).
+- **Combo (BUG-06):** no se toca; el combo informa y no multiplica daño (decisión de diseño
+  D-028). **Tropa desde la oleada 20 (BUG-10):** sigue abierto y pasa al plan post-lanzamiento
+  como «Variedad a partir de la oleada 20». **BUG-04** sigue abierto a propósito.
+- **Pruebas:** `tests/s3.test.js` (8 pruebas nuevas) + 411 anteriores → **419 pruebas en verde**.
+- **Comprobación en Chrome de la nube:** v1.20.0, 60/60 FPS, sin errores del juego; Supervivencia
+  real con teclas (7 impactos, 1 demonio), oferta de 3 cartas con relleno al forzar el final del
+  catálogo (elegir «Venda de campo» con el ratón: 30 → 50 PV) y la música que vuelve al momento
+  tras el silencio. Capturas `docs/capturas/dia32-s3-*.png` (en el repositorio, no en el zip).
 - **NV:** Android físico (tacto real), `file://` en un escritorio real, GitHub Pages con HTTP/2
-  real, otros navegadores, sensación real de juego y escucha real del audio.
+  real, otros navegadores, sensación real de juego y escucha real del audio (la vuelta de la
+  música se verifica por el grafo de audio y los temporizadores, no de oído).
+
+**Novedades de la v1.19.0 (día 31 — arte definitivo):** sprites animados de los arquetipos nuevos
+(emboscador, controlador y apoyo), de los tres jefes en fase 1 y fase 2, del maniquí y corona
+dorada de las élites, con la misma tubería que el jugador y los enemigos base (411 pruebas).
 
 **Novedades de la v1.18.0 (día 30 — entrega final):** entrega final y auditoría: checklist del GDD
 en `docs/AUDITORIA_ENTREGA.md`, plan post-lanzamiento en `docs/PLAN_POST_LANZAMIENTO.md` y paquete
@@ -162,6 +168,7 @@ paquete reescritos como guías, pasos para publicar en GitHub Pages, documentos 
 
 ## Versiones anteriores (resumen)
 
+- **v1.20.0 (día 32):** cierre de los S3 de QA: oferta siempre de 3 cartas con relleno que cura (BUG-07), la música vuelve en el acto al quitar el silencio (BUG-08); BUG-05 cerrado en la v1.19.0 (419 pruebas).
 - **v1.19.0 (día 31):** arte definitivo: sprites animados de los arquetipos nuevos, de los tres jefes (fase 1 y fase 2), del maniquí y corona dorada de las élites (411 pruebas).
 - **v1.18.0 (día 30):** entrega final y auditoría: checklist del GDD, plan post-lanzamiento y paquete de entrega (402 pruebas).
 - **v1.17.0 (día 29):** documentación final y publicación: README del jugador, guía de publicación y documentos coherentes (396 pruebas).

@@ -28,6 +28,29 @@
 
     cardsShown: 3, // cartas válidas y distintas que se ofrecen al subir de nivel
 
+    // Día 32 (QA BUG-07): cartas de relleno. Si al subir de nivel quedan 1 o 2 mejoras
+    // válidas, la oferta se completa hasta 3 con estas cartas repetibles (no son mejoras
+    // del catálogo: no se acumulan ni alteran los modificadores; su efecto es inmediato).
+    // `heal` = PV que recupera al elegirla (lo aplica RunScene.chooseCard).
+    fillers: [
+      {
+        id: 'venda_campo',
+        name: 'Venda de campo',
+        desc: 'Recupera 20 PV al elegirla. Sale cuando quedan pocas mejoras.',
+        maxLevel: 1,
+        repeatable: true,
+        heal: 20
+      },
+      {
+        id: 'balsamo_hierbas',
+        name: 'Bálsamo de hierbas',
+        desc: 'Recupera 30 PV al elegirla. Sale cuando quedan pocas mejoras.',
+        maxLevel: 1,
+        repeatable: true,
+        heal: 30
+      }
+    ],
+
     // Teclas para elegir carta (1, 2, 3; también del bloque numérico).
     cardKeys: [
       ['Digit1', 'Numpad1'],

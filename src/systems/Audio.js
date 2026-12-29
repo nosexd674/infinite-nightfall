@@ -44,6 +44,7 @@
     pendingMusic: null,  // pista pedida antes de desbloquear
     _nodes: [],          // osciladores/fuentes de música activos { node, stopAt }
     _timer: null,        // temporizador del siguiente bucle
+    _loopNotes: 0,       // notas programadas en el bucle en curso (día 32, BUG-08)
     _loopToken: 0,
     _noise: {},          // buffers de ruido por duración
     _rand: 1,            // generador determinista para el ruido (mismo sonido cada vez)
@@ -120,6 +121,16 @@
       return c.state === undefined || c.state === 'running';
     },
 
+    /** Cancela el temporizador del bucle y programa otro en el acto (día 32, BUG-08). */
+    _restartLoop: function () {
+      if (this._timer !== null && this._timer !== undefined) {
+        try { if (typeof root.clearTimeout === 'function') root.clearTimeout(this._timer); } catch (e) { /* nada */ }
+      }
+      this._timer = null;
+      this._loopToken++;
+      if (this.musicId) this._startLoop(this.musicId);
+    },
+
     _resumePending: function () {
       if (this.pendingMusic && !this._timer) {
         var id = this.pendingMusic;
@@ -150,10 +161,19 @@
         if (typeof input.sfx === 'number' && isFinite(input.sfx)) merged.sfx = input.sfx;
         if (input.muted !== undefined) merged.muted = !!input.muted;
       }
+      var wasSilent = !cur || cur.muted || !(cur.music > 0);
       this.settings = sanitize(merged);
       this._applyGains();
       // Si había música pendiente (p. ej. se desbloqueó en silencio) y ya se puede sonar, arranca.
       if (this.pendingMusic && this._canSound()) this._resumePending();
+      // Día 32 (QA BUG-08): al salir del silencio (o subir la música de 0), el bucle se programa
+      // en el acto si estaba parado o si el bucle en curso no llegó a programar notas. Antes
+      // había que esperar a que el temporizador del bucle se cumpliera (hasta 2,4 s).
+      var now = this.settings;
+      var silentNow = now.muted || !(now.music > 0);
+      if (wasSilent && !silentNow && this.musicId && !this.pendingMusic && this._canSound()) {
+        if (!this._timer || !(this._loopNotes > 0)) this._restartLoop();
+      }
       return this.getSettings();
     },
     getSettings: function () {
@@ -285,6 +305,7 @@
         try { if (typeof root.clearTimeout === 'function') root.clearTimeout(this._timer); } catch (e) { /* nada */ }
       }
       this._timer = null;
+      this._loopNotes = 0;
       this.pendingMusic = null;
       for (var i = 0; i < this._nodes.length; i++) {
         try { if (this._nodes[i].node && typeof this._nodes[i].node.stop === 'function') this._nodes[i].node.stop(); } catch (e) { /* ya parado */ }
@@ -307,6 +328,7 @@
       var s = this.settings || defaults();
       var tracks = music.tracks || [];
       var now = c.currentTime || 0;
+      var loopNotes = 0;
       // Poda de nodos ya terminados (no crece sin límite en partidas largas).
       var alive = [];
       for (var p = 0; p < this._nodes.length; p++) if (this._nodes[p].stopAt > now) alive.push(this._nodes[p]);
@@ -326,9 +348,11 @@
               gain: tr.gain || 0.1,
               delay: n * stepDur
             }, t0, bus, this._nodes);
+            loopNotes++;
           }
         }
       }
+      this._loopNotes = loopNotes;
       // Siguiente bucle: un poco antes del final para que no haya hueco.
       var delayMs = Math.max(50, Math.round((loopDur - 0.08) * 1000));
       if (typeof root.setTimeout === 'function') {
@@ -371,6 +395,7 @@
       this.settings = null;
       this.musicId = null;
       this.pendingMusic = null;
+      this._loopNotes = 0;
       this._nodes = [];
       this._noise = {};
       this._injected = null;

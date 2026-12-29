@@ -361,6 +361,8 @@
     this._prevOffering = false;
     // Único punto de aplicación de los efectos de las mejoras y del personaje.
     this._applyBuild();
+    // Día 32 (QA BUG-07): las cartas de relleno curan al elegirlas (no tocan los modificadores).
+    if (chosen.heal > 0 && !this.combat.isDead()) this.combat.heal(chosen.heal);
     if (this.progression.hasPending() && !this.progression.isOffering()) this.progression.beginOffer();
     this._notifyOffer();
     return true;

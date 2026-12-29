@@ -3,7 +3,7 @@
   'use strict';
   var DS = root.DS || (root.DS = {});
 
-  DS.VERSION = '1.19.0';
+  DS.VERSION = '1.20.0';
 
   DS.CONFIG = {
     logicalWidth: 384,

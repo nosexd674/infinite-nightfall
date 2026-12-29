@@ -102,9 +102,20 @@
       pool[i] = pool[j];
       pool[j] = tmp;
     }
-    var want = Math.min(cfg().cardsShown || 3, pool.length);
+    var want = cfg().cardsShown || 3;
     var offer = [];
-    for (var k = 0; k < want; k++) offer.push(pool[k]);
+    for (var k = 0; k < want && k < pool.length; k++) offer.push(pool[k]);
+    // Día 32 (QA BUG-07): si quedan 1 o 2 mejoras válidas, se completa la oferta con las
+    // cartas de relleno (repetibles) hasta tener siempre 3 cartas distintas.
+    if (offer.length < want) {
+      var fills = cfg().fillers || [];
+      for (var f = 0; f < fills.length && offer.length < want; f++) {
+        var fl = fills[f];
+        var dup = false;
+        for (var q = 0; q < offer.length; q++) if (offer[q].id === fl.id) dup = true;
+        if (!dup) offer.push(fl);
+      }
+    }
     this.offer = offer;
     this.offerIndex++;
     this.offersOpened++;
@@ -163,7 +174,7 @@
         id: u.id,
         name: u.name,
         desc: u.desc,
-        level: this.getStack(u.id) + 1,
+        level: u.repeatable ? 1 : this.getStack(u.id) + 1,
         maxLevel: u.maxLevel,
         synergy: names.length ? names.join(' · ') : null,
         synergies: ids
@@ -185,13 +196,15 @@
     var u = this.offer[index];
     var max = u.maxLevel > 0 ? u.maxLevel : 1;
     var luck = this.getModifiers().luckChance || 0;
-    var before = this.getStack(u.id);
+    // Las cartas de relleno (día 32, BUG-07) son repetibles: no se acumulan ni tienen suerte.
+    var repeatable = !!u.repeatable;
+    var before = repeatable ? 0 : this.getStack(u.id);
     var stack = before + 1;
     var bonus = 0;
-    if (luck > 0 && stack < max && this.rng() < luck) bonus = 1;
+    if (!repeatable && luck > 0 && stack < max && this.rng() < luck) bonus = 1;
     stack = Math.min(max, stack + bonus);
     if (bonus > 0) this.doubles++;
-    this.stacks[u.id] = stack;
+    if (!repeatable) this.stacks[u.id] = stack;
     this.picked.push({ id: u.id, name: u.name, level: stack });
     this.offer = null;
     this.pendingChoices = Math.max(0, this.pendingChoices - 1);
