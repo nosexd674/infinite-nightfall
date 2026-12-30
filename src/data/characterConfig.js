@@ -86,6 +86,26 @@
         h2: { id: 'guardia_trueno', name: 'Guardia del trueno', kind: 'counter', desc: 'Contraataque tras esquiva o parry', cooldownMs: 5500, startupMs: 60, activeMs: 150, recoveryMs: 300, damage: 30, windowMs: 450, reach: 42, width: 46, arc: 130, hitstop: 90, knockback: 200 },
         ult: { id: 'dios_trueno', name: 'Dios del Trueno', kind: 'dash_multi', desc: 'Embestidas doradas encadenadas', cooldownMs: 25000, startupMs: 100, activeMs: 560, recoveryMs: 480, damage: 24, hits: 6, advancePx: 74, reach: 40, width: 44, hitstop: 40, knockback: 90 }
       }
+    },
+    inosuke_bestia: {
+      id: 'inosuke_bestia', character: 'inosuke', short: 'Bestia indomable',
+      name: 'Inosuke · Bestia indomable',
+      desc: 'Estilo alternativo · hojas largas · más vida, alcance y daño; ataque más lento.',
+      maxHp: 130, stamina: 70, speed: 102, damageMul: 1.2,
+      lightChain: [
+        { id: 'light1', damage: 11, startup: 88, active: 82, recovery: 190, reach: 40, width: 46, arc: 120, hitstop: 55, knockback: 90 },
+        { id: 'light2', damage: 12, startup: 86, active: 84, recovery: 198, reach: 42, width: 48, arc: 130, hitstop: 58, knockback: 95 },
+        { id: 'light3', damage: 14, startup: 92, active: 90, recovery: 212, reach: 45, width: 52, arc: 140, hitstop: 64, knockback: 110 },
+        { id: 'light4', damage: 20, startup: 128, active: 100, recovery: 310, reach: 50, width: 60, arc: 175, hitstop: 92, knockback: 170 }
+      ],
+      heavyAttack: { id: 'heavy', damage: 38, startup: 310, active: 120, recovery: 480, reach: 58, width: 72, arc: 200, hitstop: 130, knockback: 300, moveFactor: 0.1 },
+      parry: { windowMs: 150, stunMs: 1000, failRecoveryMs: 340 },
+      sprite: 'inosuke_bestia',
+      skills: {
+        h1: { id: 'embestida_salvaje', name: 'Embestida salvaje', kind: 'dash_ram', desc: 'Embestida con aguante', cooldownMs: 5000, startupMs: 180, activeMs: 280, recoveryMs: 440, damage: 28, advancePx: 76, reach: 48, width: 54, hitstop: 95, knockback: 240, armor: true, postureDamage: 45 },
+        h2: { id: 'tajo_circular', name: 'Tajo circular', kind: 'area', desc: 'Giro de hojas alrededor', cooldownMs: 6500, startupMs: 150, activeMs: 260, recoveryMs: 380, damage: 19, hits: 2, radius: 64, hitstop: 50, knockback: 260, postureDamage: 40 },
+        ult: { id: 'furia_colmillos', name: 'Furia de colmillos', kind: 'spin', desc: 'Torbellino de dos hojas', cooldownMs: 25000, startupMs: 230, activeMs: 680, recoveryMs: 560, damage: 21, hits: 6, radius: 78, hitstop: 40, knockback: 140, postureDamage: 70 }
+      }
     }
   };
 
@@ -109,7 +129,7 @@
   DS.CHARACTER_CONFIG = {
     defaultId: 'tanjiro',
     order: ['tanjiro', 'zenitsu', 'inosuke'],
-    styleOrder: ['zenitsu_rayo'],
+    styleOrder: ['zenitsu_rayo', 'inosuke_bestia'],
     styles: STYLES,
     characters: {
       tanjiro: tanjiro,

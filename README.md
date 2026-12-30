@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.27.0 (día 39 — cuarta arma/estilo para Zenitsu: Dios del Trueno, selector en el menú y sinergia «Paso relámpago»; 478 pruebas en verde).**
+**Versión: v1.28.0 (día 40 — estilo alternativo Bestia indomable para Inosuke y selector en el menú; 484 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -90,21 +90,19 @@ personaje, arena y jefe.
   hacer parry) y Trueno y furia (ULT).
 - **Inosuke Hashibira:** agresivo (120 PV, daño ×1,15, 5 golpes con más alcance, pesado 32, algo
   más lento). Carga bestial (H1), Desgarro doble (H2) y Frenesí de colmillos (ULT).
+- **Inosuke · Bestia indomable:** estilo alternativo (130 PV, daño ×1,20, 4 golpes más lentos y
+  amplios, pesado 38, parry de 150 ms). Embestida salvaje (H1), Tajo circular (H2) y Furia de
+  colmillos (ULT). Se elige con «Base / Bestia indomable» bajo el personaje; sprite con hojas ámbar.
 
-Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT), muestra su nombre al
-lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
+Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra su nombre y enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 
 ## Guardado local
 
-- Se guarda en el **almacén local del navegador** (clave `infinite-nightfall.save`, versión 2):
-  récords por modo, modo/personaje/arena elegidos, desbloqueos, ajustes de audio (música, efectos,
-  silencio), accesibilidad (`ux.highContrast` y `ux.touchSize`) y remapeo de teclas (`controls`).
-  Formato **v3** (también guarda los récords de Desafío por personaje). Sin cuenta, backend ni envío de datos.
-- Se guarda al terminar una partida, al cambiar de modo/personaje/arena, al tocar audio o contraste y al salir.
-- Los guardados antiguos (v0, v1 y v2) se **migran** solos (conservan récords, selección, audio y contraste alto; añaden las teclas y el tamaño táctil por defecto). Si el guardado está corrupto, incompleto o
-  es de una versión más nueva, se recupera con valores por defecto y un **aviso discreto** en el
-  menú. Si el almacén está lleno o bloqueado (modo privado), se juega igual **sin guardar** y se
-  avisa una vez.
+- Se guarda en el **almacén local del navegador** (clave `infinite-nightfall.save`, formato **v3**):
+  récords por modo y de Desafío por personaje, selección (incluido estilo), desbloqueos, audio,
+  accesibilidad (`ux.highContrast`, `ux.touchSize`) y teclas (`controls`). Sin cuenta, backend ni envío de datos.
+- Se guarda al terminar una partida, al cambiar de modo/personaje/arena/estilo, al tocar audio o contraste y al salir.
+- Los guardados antiguos (v0, v1 y v2) se **migran** solos (conservan récords, selección, audio y contraste; añaden teclas y tamaño táctil). Si está corrupto o es de una versión más nueva, se recupera con valores por defecto y un **aviso discreto**; si el almacén está bloqueado (modo privado), se juega igual **sin guardar**.
 - **Borrar el progreso:** borra los datos del sitio en el navegador (o, en la consola,
   `localStorage.removeItem('infinite-nightfall.save')` y recarga).
 
@@ -112,7 +110,7 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 
 - **Audio original** con Web Audio (sin archivos). Se activa con el primer clic o toque; el menú muestra «Audio: toca la pantalla para activarlo.». En **Opciones de audio**: **Música** (60 %), **Efectos** (80 %) y **Silencio: sí/no**; se guardan.
 - **Contraste alto (opcional):** botón «Contraste alto: sí/no» en el menú; sube el contraste y se guarda en v3.
-- **Lector de pantalla:** `#sr-announcer` (`aria-live=polite`) anuncia solo oleada, vida baja, jefe, nivel y fin de partida. El lector real (TalkBack/VoiceOver) no se ha probado en la nube (NV).
+- **Lector de pantalla:** `#sr-announcer` (`aria-live=polite`) anuncia oleada, vida baja, jefe, nivel y fin de partida. El lector real (TalkBack/VoiceOver) es **NV**.
 - **Accesibilidad:** textos ≥ 9 px, foco visible, diálogos modales y HUD atenuado si tapa al personaje.
 
 ## Solución de problemas
@@ -124,22 +122,26 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 - **No se guardan los récords o los ajustes:** modo privado o almacén bloqueado; el menú lo avisa.
 - **El menú avisa de que el guardado se recuperó:** estaba corrupto o era de versión más nueva; se usaron valores por defecto.
 - **Una tecla de ataque no responde:** se descarta durante las cartas; elige la carta y vuelve a pulsar.
-- **La imagen se ve pequeña o descentrada:** el escalado es pixel-perfect; gira a horizontal en el móvil.
-- **Va lento:** cierra pestañas o actualiza el navegador; apunta a 60 FPS y baja a 30 sin romper la simulación.
+- **La imagen se ve pequeña:** el escalado es pixel-perfect; gira a horizontal en el móvil.
+- **Va lento:** cierra pestañas o actualiza el navegador; apunta a 60 FPS y baja a 30.
 - **Abrir `index.html` en Android desde el gestor de archivos:** no verificado; usa la URL publicada o un servidor local.
 
-Auditoría y plan están en `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio, fuera del zip).
+Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
+
+## Novedades de la v1.28.0 (día 40 — estilo alternativo Bestia indomable para Inosuke y selector en el menú)
+
+- **Inosuke · Bestia indomable:** estilo alternativo (`inosuke_bestia`): 130 PV, 70 de resistencia, 102 px/s, daño ×1,20, cadena 11/12/14/20, pesado 38, parry de 150 ms y habilidades «Embestida salvaje», «Tajo circular» y «Furia de colmillos»; selector «Base / Bestia indomable» y sprite con hojas ámbar.
+- **Guardado y curvas:** `selection.style` opcional en v3; récords y Desafío igual; 20 mejoras y 8 sinergias; oleadas, escalado y jefe 20 igual. 484 pruebas en verde.
 
 ## Novedades de la v1.27.0 (día 39 — cuarta arma/estilo para Zenitsu: Dios del Trueno, selector en el menú y sinergia «Paso relámpago»)
 
-- **Zenitsu · Dios del Trueno:** estilo alternativo (`zenitsu_rayo`) con 85 PV, 55 de resistencia, 142 px/s, cadena de 4 golpes (8/9/10/15), pesado 27, parry de 120 ms y habilidades «Corte dorado», «Guardia del trueno» y «Dios del Trueno». Se elige con «Base / Dios del Trueno» bajo el personaje; incluye sprite con hoja dorada.
-- **Guardado:** `selection.style` opcional en v3; récords y Desafío siguen igual.
-- **Sinergia «Paso relámpago»:** Viento en los talones + Ritmo cortante → +10 % de velocidad de ataque y -10 % de enfriamiento de esquiva. 20 mejoras y 8 sinergias. Sin cambios en oleadas, escalado ni jefe 20. 478 pruebas en verde.
+- **Zenitsu · Dios del Trueno:** estilo alternativo (`zenitsu_rayo`): 85 PV, 55 de resistencia, 142 px/s, cadena 8/9/10/15, pesado 27, parry de 120 ms y habilidades «Corte dorado», «Guardia del trueno» y «Dios del Trueno»; sprite con hoja dorada.
+- **Guardado y sinergia «Paso relámpago»:** `selection.style` opcional en v3; Viento en los talones + Ritmo cortante → +10 % velocidad de ataque y -10 % enfriamiento de esquiva. Sin cambios en oleadas, escalado ni jefe 20. 478 pruebas en verde.
 
 ## Novedades de la v1.26.0 (día 38 — modo Desafío con semilla fija, récords por personaje y sinergia «Parry maestro»)
 
-- **Modo Desafío:** semilla fija `infinite-nightfall-desafio`; mismas oleadas para todos, con récord propio por personaje (Tanjiro, Zenitsu e Inosuke) en el guardado v3.
-- **Sinergia «Parry maestro»:** Reflejo dorado + Contragolpe → +30 ms de parry y +25 % de daño del primer golpe tras un parry. 470 pruebas en verde.
+- **Modo Desafío:** semilla fija `infinite-nightfall-desafio`; mismas oleadas y récord por personaje (Tanjiro, Zenitsu e Inosuke) en v3.
+- **Sinergia «Parry maestro»:** Reflejo dorado + Contragolpe → +30 ms de parry y +25 % del primer golpe tras parry. 470 pruebas.
 
 ## Novedades de la v1.25.0 (día 37 — cierre de BUG-09 y BUG-11, rendimiento con perfil Medio en oleadas 21-30 y auditoría de file://)
 
@@ -148,20 +150,19 @@ Auditoría y plan están en `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAM
 
 ## Novedades de la v1.24.0 (día 36 — deuda de QA, balance del jefe 20 y la oleada 14, y lista para Android)
 
-- **Balance:** el jefe de las patas (oleada 20) tiene 320 PV base (877 en la oleada 20; antes 969), avisos más largos (760/820 ms y 600/640 ms), enfriamiento de fase 2 de 880 ms y menos presión de adds. La embestida sigue sin poderse bloquear. La curva de escalado es algo más suave desde la oleada 14.
-- **Android:** lista de comprobación paso a paso en `docs/PLAYTEST.md` (repositorio).
-- **Pruebas:** 454 en verde. Las sesiones con personas y el Android físico real siguen **NV**.
+- **Balance:** jefe de las patas (oleada 20) con 320 PV base (877 en la oleada 20), avisos de 760/820 y 600/640 ms, fase 2 más lenta y curva de escalado algo más suave desde la oleada 14.
+- **Android:** lista de comprobación en `docs/PLAYTEST.md` (repositorio). 454 pruebas en verde. Sesiones con personas y Android físico real: **NV**.
 
 ## Novedades de la v1.23.0 (día 35 — calidad visual y kit de pruebas)
 
-- **Calidad: Alta / Media** en el menú (guardada en `ux.quality`; compatible con guardados anteriores). **Media** quita sombras, estela, ondas y destello y deja el 30 % de partículas; no cambia la partida. Úsala en un Android medio si notas tirones.
-- **Bot de simulación y kit de pruebas con personas:** solo en el repositorio (`docs/PLAYTEST_BOT.md`, `docs/PLAYTEST.md`).
+- **Calidad: Alta / Media** en el menú (`ux.quality`). **Media** quita sombras, estela, ondas y destello y deja el 30 % de partículas; no cambia la partida.
+- **Bot y kit de pruebas con personas:** solo en el repositorio (`docs/PLAYTEST_BOT.md`, `docs/PLAYTEST.md`).
 
 ## Novedades de la v1.22.0 (día 34 — dificultad percibida y variedad desde la oleada 20)
 
 Desde la oleada 20 la tropa no se satura: formaciones tardías (`asedio`, `guardia`, `estela`), segunda acometida avisada y eventos de arena tardíos; `power` sube hasta 64 y se queda acotado.
 
-**Novedades de la v1.21.0 (día 33 — accesibilidad):** remapeo de teclas, guardado v3, tamaño táctil Pequeño/Normal/Grande, contraste alto y lector de pantalla (428 pruebas).
+**Novedades de la v1.21.0 (día 33 — accesibilidad):** remapeo de teclas, guardado v3, tamaño táctil Pequeño/Normal/Grande y lector de pantalla (428 pruebas).
 
 **Novedades de la v1.20.0 (día 32 — S3 de QA):** oferta de 3 cartas con relleno que cura y música al quitar el silencio (419 pruebas).
 
@@ -171,6 +172,7 @@ Desde la oleada 20 la tropa no se satura: formaciones tardías (`asedio`, `guard
 
 **Novedades de la v1.17.0 (día 29):** documentación final y publicación (396 pruebas).
 
+- **v1.28.0 (día 40):** estilo Bestia indomable para Inosuke y selector en el menú; 484 pruebas.
 - **v1.27.0 (día 39):** estilo Dios del Trueno para Zenitsu, selector en el menú, sinergia «Paso relámpago»; 478 pruebas.
 - **v1.26.0 (día 38):** modo Desafío con semilla fija y récord por personaje, sinergia «Parry maestro»; 470 pruebas.
 - **v1.25.0 (día 37):** cierre de BUG-09 y BUG-11, rendimiento con perfil Medio y auditoría de `file://`; 463 pruebas.

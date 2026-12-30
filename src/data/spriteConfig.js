@@ -66,6 +66,16 @@
         },
         mask: 'inosuke.mask', maskShade: 'inosuke.maskShade', snout: 'inosuke.snout', boots: 'inosuke.pants',
         torso: 'skin', dualBlades: true, height: 1
+      },
+      inosuke_bestia: {
+        frame: { w: 16, h: 20, anchorX: 8, anchorY: 19 },
+        palette: {
+          haori: 'inosuke.skin', haori2: 'inosuke.skin', hair: 'inosuke.mask', hair2: 'inosuke.maskShade',
+          skin: 'inosuke.skin', skin2: 'skinShade', belt: 'inosuke.pantsHi', pants: 'inosuke.pants',
+          eye: 'inosuke.snout', weapon: 'vfx.warningAmber', accent: 'inosuke.snout'
+        },
+        mask: 'inosuke.mask', maskShade: 'inosuke.maskShade', snout: 'inosuke.snout', boots: 'inosuke.pants',
+        torso: 'skin', dualBlades: true, height: 1
       }
     },
 

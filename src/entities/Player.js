@@ -233,7 +233,7 @@
       ctx.fillStyle = '#c97a2b';
       ctx.fillRect(sx - 4, top, 1, 3);
       ctx.fillRect(sx + 3, top, 1, 3);
-    } else if (id === 'inosuke') {
+    } else if (id === 'inosuke' || id === 'inosuke_bestia') {
       // Inosuke: torso desnudo, pantalón de piel oscuro, máscara de jabalí y dos espadas.
       ctx.fillStyle = '#e8b58c';
       ctx.fillRect(sx - 5, top + 4, 10, 5);
@@ -276,7 +276,7 @@
     }
 
     // Ojos según la orientación (Inosuke lleva máscara: ya tiene sus ojos).
-    if (id !== 'inosuke') {
+    if (id !== 'inosuke' && id !== 'inosuke_bestia') {
       ctx.fillStyle = '#1b1420';
       if (this.facing === 'down') {
         ctx.fillRect(sx - 2, top + 1, 1, 1);
