@@ -200,9 +200,11 @@
     var id = this.characterId || 'tanjiro';
     var shadowCol = (DS.Palette && DS.Palette.has('shadow')) ? DS.Palette.hex('shadow') : 'rgba(0, 0, 0, 0.35)';
 
-    // Sombra
-    ctx.fillStyle = shadowCol;
-    ctx.fillRect(sx - this.halfW, sy + this.halfH - 1, this.halfW * 2, 2);
+    // Sombra (día 35: el perfil de calidad media no la dibuja).
+    if (!DS.Quality || DS.Quality.get().shadows !== false) {
+      ctx.fillStyle = shadowCol;
+      ctx.fillRect(sx - this.halfW, sy + this.halfH - 1, this.halfW * 2, 2);
+    }
 
     if (DS.Sprites && DS.Sprites.has('player', id)) {
       var anim = this.anim || 'idle';

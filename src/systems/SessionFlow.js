@@ -12,7 +12,8 @@
    audioConfig.js) junto con la selección; el guardado local pasa a la versión 2.
    Día 28: guarda y persiste (`setUx`) los ajustes de accesibilidad (`ux`: contraste alto).
    Día 33: guardado v3: `ux` añade `touchSize` (tamaño de los controles táctiles) y `controls`
-   guarda el remapeo de teclas (`setControls`: mover y U/I/O). */
+   guarda el remapeo de teclas (`setControls`: mover y U/I/O).
+   Día 35: `ux` añade `quality` (perfil de calidad visual: 'high' | 'medium'). */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -37,7 +38,7 @@
     // Mezcla de audio (día 24): { music, sfx, muted }; se carga del guardado y se persiste.
     this.audio = (DS.Save && DS.Save.defaultAudio) ? DS.Save.defaultAudio() : { music: 0.6, sfx: 0.8, muted: false };
     // Accesibilidad (día 28; día 33): { highContrast, touchSize }; se carga del guardado y se persiste.
-    this.ux = (DS.Save && DS.Save.defaultUx) ? DS.Save.defaultUx() : { highContrast: false, touchSize: 'normal' };
+    this.ux = (DS.Save && DS.Save.defaultUx) ? DS.Save.defaultUx() : { highContrast: false, touchSize: 'normal', quality: 'high' };
     // Remapeo de teclas (día 33): { moveUp, moveDown, moveLeft, moveRight, skill1, skill2, ultimate }.
     this.controls = (DS.Save && DS.Save.defaultControls) ? DS.Save.defaultControls()
       : { moveUp: 'KeyW', moveDown: 'KeyS', moveLeft: 'KeyA', moveRight: 'KeyD', skill1: 'KeyU', skill2: 'KeyI', ultimate: 'KeyO' };
@@ -86,7 +87,7 @@
       selection: { mode: this.gameMode, character: this.character, arena: this.selection.arena },
       unlocks: DS.Save.allUnlocks ? DS.Save.allUnlocks() : undefined,
       audio: { music: this.audio.music, sfx: this.audio.sfx, muted: !!this.audio.muted },
-      ux: { highContrast: !!(this.ux && this.ux.highContrast), touchSize: (this.ux && this.ux.touchSize) || 'normal' },
+      ux: { highContrast: !!(this.ux && this.ux.highContrast), touchSize: (this.ux && this.ux.touchSize) || 'normal', quality: (this.ux && this.ux.quality) || 'high' },
       controls: {
         moveUp: this.controls.moveUp, moveDown: this.controls.moveDown, moveLeft: this.controls.moveLeft,
         moveRight: this.controls.moveRight, skill1: this.controls.skill1, skill2: this.controls.skill2, ultimate: this.controls.ultimate
@@ -155,20 +156,21 @@
     return { music: next.music, sfx: next.sfx, muted: !!next.muted };
   };
 
-  /** Recuerda y guarda los ajustes de accesibilidad (día 28; día 33 añade touchSize):
-      { highContrast, touchSize }. Sanea, persiste en el guardado local si cambia y devuelve
-      la copia aplicada. */
+  /** Recuerda y guarda los ajustes de accesibilidad (día 28; día 33 añade touchSize; día 35
+      añade quality): { highContrast, touchSize, quality }. Sanea, persiste en el guardado
+      local si cambia y devuelve la copia aplicada. */
   SessionFlow.prototype.setUx = function (settings) {
-    var prev = this.ux || { highContrast: false, touchSize: 'normal' };
+    var prev = this.ux || { highContrast: false, touchSize: 'normal', quality: 'high' };
     var raw = {
       highContrast: settings && settings.highContrast !== undefined ? !!settings.highContrast : prev.highContrast,
-      touchSize: settings && settings.touchSize !== undefined ? settings.touchSize : prev.touchSize
+      touchSize: settings && settings.touchSize !== undefined ? settings.touchSize : prev.touchSize,
+      quality: settings && settings.quality !== undefined ? settings.quality : prev.quality
     };
     var next = (DS.Save && DS.Save.sanitizeUx) ? DS.Save.sanitizeUx(raw) : raw;
-    var changed = next.highContrast !== prev.highContrast || next.touchSize !== prev.touchSize;
+    var changed = next.highContrast !== prev.highContrast || next.touchSize !== prev.touchSize || next.quality !== prev.quality;
     this.ux = next;
     if (changed) this.persist();
-    return { highContrast: next.highContrast, touchSize: next.touchSize };
+    return { highContrast: next.highContrast, touchSize: next.touchSize, quality: next.quality };
   };
 
   /** Recuerda y guarda el remapeo de teclas (día 33): { moveUp..ultimate }. Sanea (teclas

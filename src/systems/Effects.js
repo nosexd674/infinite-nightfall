@@ -9,6 +9,38 @@
     return (DS.Palette && DS.Palette.has(name)) ? DS.Palette.hex(name) : fallback;
   }
 
+  /* Calidad visual (día 35): perfil activo ('high' | 'medium'). Solo cambia el dibujo y
+     cuántos efectos se crean; nunca la lógica (daño, tiempos, colisiones). */
+  function qualityDefs() {
+    return (DS.QUALITY_CONFIG && DS.QUALITY_CONFIG.profiles) || {
+      high: { shadows: true, particles: 1, trail: true, waves: true, flash: true }
+    };
+  }
+  function qualityDefault() {
+    return (DS.QUALITY_CONFIG && DS.QUALITY_CONFIG.defaultId) || 'high';
+  }
+  var qualityId = qualityDefault();
+  var Quality = {
+    get id() { return qualityId; },
+    set: function (id) {
+      var defs = qualityDefs();
+      qualityId = (typeof id === 'string' && Object.prototype.hasOwnProperty.call(defs, id)) ? id : qualityDefault();
+      return qualityId;
+    },
+    get: function () {
+      var defs = qualityDefs();
+      return defs[qualityId] || defs[qualityDefault()] || defs.high;
+    },
+    reset: function () { qualityId = qualityDefault(); return qualityId; }
+  };
+  DS.Quality = Quality;
+
+  function scaledCount(n, q) {
+    var m = (q && typeof q.particles === 'number') ? q.particles : 1;
+    if (m <= 0) return 0;
+    return Math.max(1, Math.round(n * m));
+  }
+
   function Effects(config) {
     var cfg = config || (DS.COMBAT_CONFIG && DS.COMBAT_CONFIG.effects) || {};
     this.cfg = cfg;
@@ -76,7 +108,8 @@
   /** Chispas al impactar un golpe (salen hacia atrás y a los lados). */
   Effects.prototype.spawnHit = function (x, y, dirX, dirY, heavy) {
     var pc = this.cfg.particles || {};
-    var count = heavy ? (pc.hitCountHeavy || pc.hitCount || 5) : (pc.hitCount || 5);
+    var q = Quality.get();
+    var count = scaledCount(heavy ? (pc.hitCountHeavy || pc.hitCount || 5) : (pc.hitCount || 5), q);
     var life = pc.lifeMs || 380;
     var vMin = pc.speedMin || 35;
     var vMax = pc.speedMax || 120;
@@ -98,7 +131,8 @@
     var pc = this.cfg.particles || {};
     var cols = (palette && palette.length) ? palette
       : [pal('vfx.warningAmber', '#ffb454'), pal('vfx.deathRed', '#ff5a3e'), pal('vfx.deathPurple', '#8e2a5a'), pal('vfx.deathDark', '#3a1c3a')];
-    var count = pc.deathCount || 16;
+    var q = Quality.get();
+    var count = scaledCount(pc.deathCount || 16, q);
     var life = pc.lifeMs || 380;
     var vMin = (pc.speedMin || 35) * 0.8;
     var vMax = (pc.speedMax || 120) * 1.25;
@@ -107,8 +141,8 @@
       var sp = vMin + this._rand() * (vMax - vMin);
       this._particle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, life * (0.7 + this._rand() * 0.5), (pc.size || 2) + (i % 2), cols[i % cols.length]);
     }
-    // Día 23: anillo de muerte que se abre alrededor del cuerpo que cae.
-    this._wave('death', x, y, 0, 0);
+    // Día 23: anillo de muerte que se abre alrededor del cuerpo que cae (perfil medio: no).
+    if (q.waves !== false) this._wave('death', x, y, 0, 0);
   };
 
   Effects.prototype._wave = function (kind, x, y, angle, reach) {
@@ -138,11 +172,13 @@
 
   /** Destello del parry (día 23): anillo claro y chispas blancas/cian delante del jugador. */
   Effects.prototype.spawnParry = function (x, y) {
+    var q = Quality.get();
+    if (q.waves === false) return null;
     var pc = this.cfg.particles || {};
     var pcfg = this.cfg.parry || {};
     var life = pcfg.lifeMs || 280;
     var colors = [pal('vfx.spark', '#ffffff'), pal('vfx.parry', '#8ff0ff'), pal('vfx.trailLight', '#bfe9ff')];
-    var count = pcfg.sparks || 8;
+    var count = scaledCount(pcfg.sparks || 8, q);
     var slot = this._wave('parry', x, y, 0, 0);
     for (var i = 0; i < count; i++) {
       var a = (i / count) * Math.PI * 2 + this._rand() * 0.4;
@@ -154,14 +190,17 @@
 
   /** Onda de agua en arco (Respiración de Agua) delante del jugador. */
   Effects.prototype.spawnWaterWave = function (x, y, angle, reach) {
+    if (Quality.get().waves === false) return null;
     return this._wave('water', x, y, angle, reach || 0);
   };
 
   /** Estallido de fuego en círculo (ataque pesado) con chispas naranjas. */
   Effects.prototype.spawnFireBurst = function (x, y, angle, reach) {
+    var q = Quality.get();
+    if (q.waves === false) return null;
     var fc = this.cfg.fireBurst || {};
     var slot = this._wave('fire', x, y, angle, reach || 0);
-    var embers = fc.embers || 8;
+    var embers = scaledCount(fc.embers || 8, q);
     var pc = this.cfg.particles || {};
     for (var i = 0; i < embers; i++) {
       var a = this._rand() * Math.PI * 2;
@@ -173,6 +212,7 @@
 
   /** Añade un punto a la estela de la katana (se guardan los últimos `trail.max`). */
   Effects.prototype.addTrail = function (x, y, angle, reach, arcDeg, heavy) {
+    if (Quality.get().trail === false) return null;
     var tc = this.cfg.trail || {};
     var slot = this.trail[this._trailNext % this.trail.length];
     this._trailNext++;
@@ -237,6 +277,7 @@
   /** Dibuja estela, ondas y partículas. `origin` es el origen de la cámara. */
   Effects.prototype.draw = function (ctx, origin) {
     var cfg = this.cfg;
+    var q = Quality.get();
     var W = (DS.CONFIG && DS.CONFIG.logicalWidth) || 384;
     var H = (DS.CONFIG && DS.CONFIG.logicalHeight) || 216;
     var i, e, sx, sy;
@@ -245,7 +286,7 @@
     // 1) Estela de la katana: arcos que se desvanecen y giran un poco (barrido).
     var tc = cfg.trail || {};
     var tcols = tc.colors || [pal('vfx.trailLight', '#bfe9ff'), pal('vfx.trailHeavy', '#ffd9b0')];
-    for (i = 0; i < this.trail.length; i++) {
+    for (i = 0; i < this.trail.length && q.trail !== false; i++) {
       e = this.trail[i];
       if (!e.active) continue;
       sx = Math.round(e.x) - origin.x;
@@ -270,7 +311,7 @@
     ctx.globalAlpha = 1;
 
     // 2) Ondas: agua (arco que se expande) o fuego (anillo).
-    for (i = 0; i < this.waves.length; i++) {
+    for (i = 0; i < this.waves.length && q.waves !== false; i++) {
       e = this.waves[i];
       if (!e.active) continue;
       sx = Math.round(e.x) - origin.x;

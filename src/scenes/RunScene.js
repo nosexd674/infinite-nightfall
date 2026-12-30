@@ -1162,8 +1162,9 @@
       ctx.restore();
     }
 
-    // Destello claro al derrotar a un enemigo.
-    if (this.flashMs > 0) {
+    // Destello claro al derrotar a un enemigo (día 35: el perfil de calidad media no lo dibuja;
+    // el contador de tiempo sigue igual para no cambiar la lógica).
+    if (this.flashMs > 0 && (!DS.Quality || DS.Quality.get().flash !== false)) {
       var fx = DS.COMBAT_CONFIG.effects || {};
       ctx.save();
       ctx.globalAlpha = Math.min(1, this.flashMs / (fx.flashMs || 90)) * 0.32;

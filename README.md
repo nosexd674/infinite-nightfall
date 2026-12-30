@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.22.0 (día 34 — dificultad percibida y variedad desde la oleada 20; 435 pruebas en verde).**
+**Versión: v1.23.0 (día 35 — calidad visual, bot de simulación y kit de pruebas con personas; 446 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -21,6 +21,8 @@ historial git.
   `python3 -m http.server 3000` y entra desde el teléfono a `http://IP-DE-TU-PC:3000/`.
 - **Abrir `index.html` en Android desde el gestor de archivos:** no está verificado; usa la URL
   publicada o un servidor local.
+
+**Opciones del menú:** además de modo, personaje y arena, el menú tiene **Calidad** (Alta / Media), **Táctil** (Pequeño / Normal / Grande), **Contraste alto** y **Teclas**.
 
 **Flujo:** menú (modo, personaje y arena) → **Iniciar partida** → introducción → **Comenzar** →
 oleadas con aviso previo → al subir de nivel elige **una de tres cartas** con **1/2/3**, con el
@@ -150,6 +152,11 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 La auditoría del proyecto está en `docs/AUDITORIA_ENTREGA.md` y el plan post-lanzamiento en
 `docs/PLAN_POST_LANZAMIENTO.md` (en el repositorio, no en este zip).
 
+## Novedades de la v1.23.0 (día 35 — calidad visual y kit de pruebas)
+
+- **Calidad: Alta / Media** en el menú (guardada en `ux.quality`; compatible con guardados anteriores). **Media** quita sombras, estela, ondas y destello y deja el 30 % de partículas; no cambia la partida. Úsala en un Android medio si notas tirones.
+- **Bot de simulación y kit de pruebas con personas:** solo en el repositorio (`docs/PLAYTEST_BOT.md`, `docs/PLAYTEST.md`).
+
 ## Novedades de la v1.22.0 (día 34 — dificultad percibida y variedad desde la oleada 20)
 
 La parte tardía se siente distinta: desde la oleada 20 la tropa ya no se llena de brutos.
@@ -188,6 +195,7 @@ y paquete de entrega (402 pruebas).
 
 ## Versiones anteriores (resumen)
 
+- **v1.23.0 (día 35):** calidad visual Alta/Media, bot de simulación y kit de pruebas con personas (446 pruebas).
 - **v1.22.0 (día 34):** dificultad percibida y variedad desde la oleada 20: formaciones tardías, segunda acometida, eventos de arena desde la 20 y dificultad `power` monótona y acotada (435 pruebas).
 - **v1.21.0 (día 33):** accesibilidad: remapeo de teclas desde el menú, guardado v3 con migración, tamaño táctil Pequeño/Normal/Grande, revisión del contraste alto y anuncios del lector de pantalla (428 pruebas).
 - **v1.20.0 (día 32):** cierre de los S3 de QA: oferta siempre de 3 cartas con relleno que cura (BUG-07), la música vuelve en el acto al quitar el silencio (BUG-08); BUG-05 cerrado en la v1.19.0 (419 pruebas).

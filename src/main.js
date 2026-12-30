@@ -212,12 +212,15 @@
       var sizes = (DS.TOUCH_CONFIG && DS.TOUCH_CONFIG.sizes) || { small: 0.85, normal: 1, large: 1.2 };
       var scale = sizes[ts] || 1;
       if (touch && touch.setScale) touch.setScale(scale);
+      // Calidad visual (día 35): aplica el perfil antes de dibujar la siguiente escena.
+      var q = (flow.ux && flow.ux.quality) || 'high';
+      if (DS.Quality && DS.Quality.set) DS.Quality.set(q);
       if (DS.Screens.setUx) DS.Screens.setUx(flow.ux);
       return hc;
     }
     /** Cambio de accesibilidad (contraste alto o tamaño táctil) desde el menú: aplica y guarda. */
     function onUxChange(change) {
-      var next = flow.setUx ? flow.setUx(change || {}) : { highContrast: !!(flow.ux && flow.ux.highContrast), touchSize: (flow.ux && flow.ux.touchSize) || 'normal' };
+      var next = flow.setUx ? flow.setUx(change || {}) : { highContrast: !!(flow.ux && flow.ux.highContrast), touchSize: (flow.ux && flow.ux.touchSize) || 'normal', quality: (flow.ux && flow.ux.quality) || 'high' };
       applyUxUi();
       audioPlay('select');
       return next;

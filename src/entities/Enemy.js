@@ -793,9 +793,11 @@
       ctx.globalAlpha = Math.max(0, 1 - dyingK);
     }
 
-    // Sombra
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-    ctx.fillRect(sx - hw, sy + hh - 1, hw * 2, 2);
+    // Sombra (día 35: el perfil de calidad media no la dibuja).
+    if (!DS.Quality || DS.Quality.get().shadows !== false) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.fillRect(sx - hw, sy + hh - 1, hw * 2, 2);
+    }
 
     var flash = this.blinkMsLeft > 0;
     var telegraph = this.state === 'telegraph';

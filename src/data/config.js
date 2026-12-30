@@ -3,7 +3,24 @@
   'use strict';
   var DS = root.DS || (root.DS = {});
 
-  DS.VERSION = '1.22.0';
+  DS.VERSION = '1.23.0';
+
+  /* Perfil de calidad visual (día 35). Solo afecta al dibujo: sombras, partículas, estela,
+     ondas de efecto y destello de muerte. La lógica de la partida no lee estos valores.
+     'high' es el perfil de siempre; 'medium' baja la carga visual para Android medio. */
+  DS.QUALITY_CONFIG = {
+    defaultId: 'high',
+    order: ['high', 'medium'],
+    labels: { high: 'Alta', medium: 'Media' },
+    notes: {
+      high: 'Todos los efectos: sombras, partículas, estela, ondas y destello.',
+      medium: 'Menos carga visual: sin sombras, 30 % de partículas, sin estela, sin ondas de efecto y sin destello. La partida no cambia.'
+    },
+    profiles: {
+      high: { shadows: true, particles: 1, trail: true, waves: true, flash: true },
+      medium: { shadows: false, particles: 0.3, trail: false, waves: false, flash: false }
+    }
+  };
 
   DS.CONFIG = {
     logicalWidth: 384,

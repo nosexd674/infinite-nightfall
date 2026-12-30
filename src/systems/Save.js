@@ -7,6 +7,8 @@
    Día 33: versión 3 del formato: añade `controls` (remapeo de mover y U/I/O) y amplía `ux` con
    `touchSize` (tamaño de los controles táctiles). La migración v2 → v3 conserva récords,
    selección, desbloqueos, audio y ux, y añade `controls` por defecto.
+   Día 35: `ux` añade `quality` (perfil de calidad visual: 'high' | 'medium') sin subir la versión
+   del formato: un guardado v3 anterior sin `quality` sigue siendo válido y se completa con 'high'.
 
    Principios:
    - Nunca lanza: todo (acceso a localStorage, JSON.parse, escritura, cuota llena, almacenamiento
@@ -64,13 +66,19 @@
   /** Ajustes de accesibilidad por defecto (día 28; día 33 añade el tamaño táctil): contraste
       alto apagado y controles táctiles de tamaño normal. */
   function defaultUx() {
-    return { highContrast: false, touchSize: 'normal' };
+    return { highContrast: false, touchSize: 'normal', quality: 'high' };
   }
 
   /** Tamaños táctiles válidos (día 33): claves de DS.TOUCH_CONFIG.sizes. */
   function validTouchSize(v) {
     var sizes = (DS.TOUCH_CONFIG && DS.TOUCH_CONFIG.sizes) || { small: 0.85, normal: 1, large: 1.2 };
     return typeof v === 'string' && hasOwn(sizes, v);
+  }
+
+  /** Perfiles de calidad visual válidos (día 35): claves de DS.QUALITY_CONFIG.profiles. */
+  function validQuality(v) {
+    var defs = (DS.QUALITY_CONFIG && DS.QUALITY_CONFIG.profiles) || { high: 1, medium: 1 };
+    return typeof v === 'string' && hasOwn(defs, v);
   }
 
   /** Remapeo de teclas por defecto (día 33): mover + habilidades U/I/O. */
@@ -172,13 +180,15 @@
     return bad;
   }
 
-  /** Sanea los ajustes de accesibilidad (día 28 y día 33): contraste alto booleano y tamaño
-      táctil conocido ('small' | 'normal' | 'large'); lo inválido cae al valor por defecto. */
+  /** Sanea los ajustes de accesibilidad (día 28, día 33 y día 35): contraste alto booleano,
+      tamaño táctil conocido ('small' | 'normal' | 'large') y calidad visual conocida
+      ('high' | 'medium'); lo inválido cae al valor por defecto. */
   function sanitizeUx(ux) {
     var out = defaultUx();
     if (!isObj(ux)) return out;
     if (hasOwn(ux, 'highContrast')) out.highContrast = ux.highContrast === true;
     if (hasOwn(ux, 'touchSize') && validTouchSize(ux.touchSize)) out.touchSize = ux.touchSize;
+    if (hasOwn(ux, 'quality') && validQuality(ux.quality)) out.quality = ux.quality;
     return out;
   }
 
@@ -189,6 +199,7 @@
     var bad = 0;
     if (hasOwn(ux, 'highContrast') && typeof ux.highContrast !== 'boolean') bad++;
     if (hasOwn(ux, 'touchSize') && !validTouchSize(ux.touchSize)) bad++;
+    if (hasOwn(ux, 'quality') && !validQuality(ux.quality)) bad++;
     return bad;
   }
 

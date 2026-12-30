@@ -733,9 +733,11 @@
       }
     }
 
-    // Sombra
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-    ctx.fillRect(sx - hw, sy + hh - 3, hw * 2, 3);
+    // Sombra (día 35: el perfil de calidad media no la dibuja).
+    if (!DS.Quality || DS.Quality.get().shadows !== false) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+      ctx.fillRect(sx - hw, sy + hh - 3, hw * 2, 3);
+    }
 
     // Aura de la fase 2: marco rojo palpitante alrededor del cuerpo.
     if (phase2 && !this.state.stunned) {

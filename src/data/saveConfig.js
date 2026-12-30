@@ -12,6 +12,8 @@
        }
    - `ux` es opcional y se añadió en el día 28 sin subir la versión: un guardado v2 anterior sin `ux`
      se carga como 'ok' (sin aviso) y se completa con { highContrast: false } al sanear.
+   - Día 35: `ux.quality` ('high' | 'medium', perfil de calidad visual) se añadió también sin subir
+     la versión: un guardado v3 sin `quality` se carga como 'ok' y se completa con 'high'.
    - La versión 1 es la v2 sin `audio` (día 22): al migrar se conservan récords, selección y
      desbloqueos y se añade el audio por defecto (DS.AUDIO_CONFIG.defaults). La versión 2 es la
      actual; una versión mayor se trata como futura (no se interpreta).

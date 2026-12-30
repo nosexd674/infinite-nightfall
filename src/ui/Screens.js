@@ -69,6 +69,8 @@
         uxContrast: doc.getElementById('ux-contrast'),
         touchSize: doc.getElementById('touch-size'),
         touchSizeStatus: doc.getElementById('touch-size-status'),
+        qualitySelect: doc.getElementById('quality-select'),
+        qualityStatus: doc.getElementById('quality-status'),
         btnKeys: doc.getElementById('btn-keys'),
         keysPanel: doc.getElementById('keys-panel'),
         keysList: doc.getElementById('keys-list'),
@@ -153,6 +155,14 @@
         if (!t || t === els.touchSize || !t.getAttribute) return;
         if (event && event.preventDefault) event.preventDefault();
         if (typeof handlers.onUxChange === 'function') handlers.onUxChange({ touchSize: t.getAttribute('data-touch-size') });
+      });
+      // Calidad visual (día 35): Alta / Media (Android medio).
+      if (els.qualitySelect) els.qualitySelect.addEventListener('click', function (event) {
+        var t = event && event.target;
+        while (t && t !== els.qualitySelect && !(t.getAttribute && t.getAttribute('data-quality'))) t = t.parentNode;
+        if (!t || t === els.qualitySelect || !t.getAttribute) return;
+        if (event && event.preventDefault) event.preventDefault();
+        if (typeof handlers.onUxChange === 'function') handlers.onUxChange({ quality: t.getAttribute('data-quality') });
       });
       // Audio (día 24): volumen de música y de efectos por separado, y silencio.
       function audioChange(change) {
@@ -420,7 +430,7 @@
     /** Sincroniza el botón de contraste alto del menú (día 28). */
     setUx: function (settings) {
       if (!this.els || !settings) return;
-      var a = this._ux || (this._ux = { contrast: null, touchSize: null });
+      var a = this._ux || (this._ux = { contrast: null, touchSize: null, quality: null });
       var hc = !!settings.highContrast;
       if (hc !== a.contrast) {
         if (this.els.uxContrast) {
@@ -447,6 +457,26 @@
           this.els.touchSizeStatus.textContent = 'Tamaño táctil: ' + (labels[ts] || ts) + '. Ajusta el joystick y los botones sin tapar la acción ni las cartas.';
         }
         a.touchSize = ts;
+      }
+      // Día 35: perfil de calidad visual (Alta / Media).
+      var qdefs = (DS.QUALITY_CONFIG && DS.QUALITY_CONFIG.profiles) || { high: 1, medium: 1 };
+      var q = settings.quality;
+      if (typeof q !== 'string' || !Object.prototype.hasOwnProperty.call(qdefs, q)) q = 'high';
+      if (q !== a.quality) {
+        if (this.els.qualitySelect && this.els.qualitySelect.querySelectorAll) {
+          var qbtns = this.els.qualitySelect.querySelectorAll('button[data-quality]');
+          for (var j = 0; j < qbtns.length; j++) {
+            var qon = qbtns[j].getAttribute('data-quality') === q;
+            qbtns[j].classList.toggle('is-selected', qon);
+            qbtns[j].setAttribute('aria-checked', String(qon));
+          }
+        }
+        if (this.els.qualityStatus) {
+          var qlabels = (DS.QUALITY_CONFIG && DS.QUALITY_CONFIG.labels) || { high: 'Alta', medium: 'Media' };
+          var qnotes = (DS.QUALITY_CONFIG && DS.QUALITY_CONFIG.notes) || {};
+          this.els.qualityStatus.textContent = 'Calidad visual: ' + (qlabels[q] || q) + '. ' + (qnotes[q] || '');
+        }
+        a.quality = q;
       }
     },
 

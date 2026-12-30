@@ -497,8 +497,10 @@
       var ob = obs[i];
       var ox = Math.round(ob.x), oy = Math.round(ob.y);
       var ow = Math.round(ob.w), oh = Math.round(ob.h);
-      c.fillStyle = 'rgba(0, 0, 0, 0.28)';
-      c.fillRect(ox + 3, oy + oh - 5, ow, 5);
+      if (!DS.Quality || DS.Quality.get().shadows !== false) {
+        c.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        c.fillRect(ox + 3, oy + oh - 5, ow, 5);
+      }
       c.fillStyle = pil.face || '#2f2647';
       c.fillRect(ox, oy + 6, ow, oh - 6);
       c.fillStyle = pil.top || '#4a3d66';
@@ -583,8 +585,10 @@
       var ob = obs[i];
       var ox2 = Math.round(ob.x - origin.x), oy2 = Math.round(ob.y - origin.y);
       var ow = Math.round(ob.w), oh = Math.round(ob.h);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-      ctx.fillRect(ox2 + 3, oy2 + oh - 5, ow, 5);
+      if (!DS.Quality || DS.Quality.get().shadows !== false) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        ctx.fillRect(ox2 + 3, oy2 + oh - 5, ow, 5);
+      }
       ctx.fillStyle = pil.face || '#2f2647';
       ctx.fillRect(ox2, oy2 + 6, ow, oh - 6);
       ctx.fillStyle = pil.top || '#4a3d66';
