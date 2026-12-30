@@ -1,32 +1,12 @@
-/* Datos de los modos de juego P0 (día 21): «Supervivencia infinita» y «Arcade».
-   Se carga después de sessionConfig.js (necesita DS.SESSION_CONFIG.waveDirector). Nada de DOM,
-   azar ni reloj: solo datos y consultas.
-
-   - survival (Supervivencia infinita): el modo de siempre. Sin techo: la oleada 10 es un hito y
-     la partida sigue (jefes en 10, 20, 30… del ciclo). `waveDirector: null` -> usa tal cual la
-     configuración de sesión, así que sus oleadas son exactamente las de siempre.
-   - arcade (Arcade): noche corta con final. 5 rondas con los mismos datos base y la misma
-     semilla que la supervivencia, pero con la curva (pesos de sorteo y tiempos de descanso y
-     aparición) comprimida para llegar a su punto final en la ronda 5; rondas 1-3 con los
-     mismos demonios que las oleadas 1-3 de la supervivencia. La ronda 5 es el jefe final: el
-     Demonio de la mano (`waveDirector` del modo: waves 5, bossFromWave 5, bossEvery 1000,
-     bossCycle ['mano']). Al superar la ronda 5 la partida termina con victoria; si caes antes,
-     termina con derrota.
-
-   Cada modo declara su récord en `record` (lógica en DS.ModeRecords): `key` es la marca
-   principal y `order` ('desc' = más es mejor; 'asc' = menos es mejor) y `ties` los desempates
-   en orden. `completed` vale 1 si la partida terminó en victoria y 0 si no.
-     - Supervivencia: oleada alcanzada, luego más XP, luego menos tiempo.
-     - Arcade: ganar (completed), luego ronda alcanzada, luego menos tiempo y luego más XP
-       (entre victorias la ronda siempre es 5, así que decide el tiempo; entre derrotas decide
-       la ronda y, a igual ronda, el tiempo). */
+/* Datos de los modos de juego: Supervivencia infinita, Arcade y Desafío (día 38, semilla fija
+   'infinite-nightfall-desafio' y récord por personaje). Ver docs/BALANCE.md y docs/DECISIONES.md. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
 
   DS.MODE_CONFIG = {
     defaultId: 'survival',
-    order: ['survival', 'arcade'],
+    order: ['survival', 'arcade', 'challenge'],
     modes: {
       survival: {
         id: 'survival',
@@ -43,6 +23,25 @@
         record: {
           key: 'waveReached', order: 'desc',
           ties: [{ key: 'xpEarned', order: 'desc' }, { key: 'timeMs', order: 'asc' }]
+        }
+      },
+      challenge: {
+        id: 'challenge',
+        name: 'Desafío',
+        short: 'Desafío',
+        desc: 'Misma partida para todos: semilla fija «infinite-nightfall-desafio». Sin techo, como Supervivencia, con récord propio por personaje.',
+        kind: 'endless',
+        labelUnit: 'Oleada',
+        waves: 10,
+        milestoneWave: 10,
+        endless: true,
+        finalBoss: null,
+        seed: 'infinite-nightfall-desafio',
+        waveDirector: null,  // misma curva que la sesión; directorConfig solo cambia la semilla
+        record: {
+          key: 'waveReached', order: 'desc',
+          ties: [{ key: 'xpEarned', order: 'desc' }, { key: 'timeMs', order: 'asc' }],
+          perCharacter: true
         }
       },
       arcade: {
@@ -88,11 +87,14 @@
     directorConfig: function (id) {
       var mode = this.resolve(id);
       var baseCfg = DS.SESSION_CONFIG.waveDirector || {};
-      if (!mode.waveDirector) return baseCfg;
+      if (!mode.waveDirector && !mode.seed) return baseCfg;
       var out = {};
       var k;
       for (k in baseCfg) if (Object.prototype.hasOwnProperty.call(baseCfg, k)) out[k] = baseCfg[k];
-      for (k in mode.waveDirector) if (Object.prototype.hasOwnProperty.call(mode.waveDirector, k)) out[k] = mode.waveDirector[k];
+      if (mode.waveDirector) {
+        for (k in mode.waveDirector) if (Object.prototype.hasOwnProperty.call(mode.waveDirector, k)) out[k] = mode.waveDirector[k];
+      }
+      if (mode.seed) out.seed = mode.seed;
       return out;
     }
   };

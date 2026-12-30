@@ -257,6 +257,13 @@
         desc: 'Tajo amplio + Filo largo: +10 % de área y +10 % de alcance de los ataques ligeros.',
         requires: [{ id: 'tajo_amplio', level: 1 }, { id: 'filo_largo', level: 1 }],
         effects: [{ stat: 'areaMul', mul: 1.1 }, { stat: 'lightReachMul', mul: 1.1 }]
+      },
+      {
+        id: 'parry_maestro',
+        name: 'Parry maestro',
+        desc: 'Reflejo dorado + Contragolpe: +30 ms de ventana de parry y +25 % de daño del primer golpe tras un parry.',
+        requires: [{ id: 'reflejo_dorado', level: 1 }, { id: 'contragolpe', level: 1 }],
+        effects: [{ stat: 'parryWindowAdd', add: 30 }, { stat: 'parryCounterMul', add: 0.25 }]
       }
     ]
   };

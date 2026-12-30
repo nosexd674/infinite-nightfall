@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.25.0 (día 37 — cierre de BUG-09 y BUG-11, rendimiento con perfil Medio en oleadas 21-30 y auditoría de file://; 463 pruebas en verde).**
+**Versión: v1.26.0 (día 38 — modo Desafío con semilla fija y récords por personaje, y sinergia «Parry maestro»; 470 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -72,6 +72,8 @@ permite Continuar, Reiniciar partida o Volver al menú y recuerda las teclas.
 - **Arcade:** 5 rondas con la misma semilla y curva comprimida, con el **Demonio de la mano** como
   jefe final en la ronda 5. Si superas la ronda 5 sale «¡NOCHE SUPERADA!». Récord: ganar, luego
   ronda alcanzada, luego menos tiempo y más XP.
+- **Desafío:** misma partida para todos con la semilla fija `infinite-nightfall-desafio` y la curva
+  de Supervivencia; récord **por personaje** (oleada, más XP, menos tiempo).
 - **Entrenamiento (maniquí):** arena del Patio sin riesgo, sin nivel ni cartas; se sale por la
   pausa → Volver al menú.
 
@@ -97,9 +99,8 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 - Se guarda en el **almacén local del navegador** (clave `infinite-nightfall.save`, versión 2):
   récords por modo, modo/personaje/arena elegidos, desbloqueos, ajustes de audio (música, efectos,
   silencio), accesibilidad (`ux.highContrast` y `ux.touchSize`) y remapeo de teclas (`controls`).
-  Formato **v3**. Sin cuenta, backend ni envío de datos.
-- Se guarda al terminar una partida, al cambiar de modo/personaje/arena, al tocar audio o
-  contraste y al salir de la página.
+  Formato **v3** (también guarda los récords de Desafío por personaje). Sin cuenta, backend ni envío de datos.
+- Se guarda al terminar una partida, al cambiar de modo/personaje/arena, al tocar audio o contraste y al salir.
 - Los guardados antiguos (v0, v1 y v2) se **migran** solos (conservan récords, selección, audio y contraste alto; añaden las teclas y el tamaño táctil por defecto). Si el guardado está corrupto, incompleto o
   es de una versión más nueva, se recupera con valores por defecto y un **aviso discreto** en el
   menú. Si el almacén está lleno o bloqueado (modo privado), se juega igual **sin guardar** y se
@@ -149,8 +150,12 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 - **Abrir `index.html` en Android desde el gestor de archivos:** no está verificado; usa la URL
   publicada o un servidor local.
 
-La auditoría del proyecto está en `docs/AUDITORIA_ENTREGA.md` y el plan post-lanzamiento en
-`docs/PLAN_POST_LANZAMIENTO.md` (en el repositorio, no en este zip).
+Auditoría y plan están en `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio, fuera del zip).
+
+## Novedades de la v1.26.0 (día 38 — modo Desafío con semilla fija, récords por personaje y sinergia «Parry maestro»)
+
+- **Modo Desafío:** semilla fija `infinite-nightfall-desafio`; mismas oleadas para todos, con récord propio por personaje (Tanjiro, Zenitsu e Inosuke) en el guardado v3.
+- **Sinergia «Parry maestro»:** Reflejo dorado + Contragolpe → +30 ms de parry y +25 % de daño del primer golpe tras un parry. 470 pruebas en verde.
 
 ## Novedades de la v1.25.0 (día 37 — cierre de BUG-09 y BUG-11, rendimiento con perfil Medio en oleadas 21-30 y auditoría de file://)
 
@@ -172,24 +177,18 @@ La auditoría del proyecto está en `docs/AUDITORIA_ENTREGA.md` y el plan post-l
 
 Desde la oleada 20 la tropa no se satura: formaciones tardías (`asedio`, `guardia`, `estela`), segunda acometida avisada y eventos de arena tardíos; `power` sube hasta 64 y se queda acotado.
 
-**Novedades de la v1.21.0 (día 33 — accesibilidad):** remapeo de teclas desde el menú (botón
-**Teclas**, aviso de tecla ocupada, **Restablecer teclas**), guardado v3 con migración (`controls` y
-`ux.touchSize`), tamaño táctil Pequeño/Normal/Grande, contraste alto revisado y anuncios del lector
-de pantalla solo en estados importantes (428 pruebas).
+**Novedades de la v1.21.0 (día 33 — accesibilidad):** remapeo de teclas, guardado v3, tamaño táctil Pequeño/Normal/Grande, contraste alto y lector de pantalla (428 pruebas).
 
-**Novedades de la v1.20.0 (día 32 — S3 de QA):** oferta siempre de 3 cartas con relleno que cura
-(BUG-07), la música vuelve en el acto al quitar el silencio (BUG-08); BUG-05 cerrado en la v1.19.0,
-BUG-06 por diseño y BUG-10 al plan (419 pruebas).
+**Novedades de la v1.20.0 (día 32 — S3 de QA):** oferta de 3 cartas con relleno que cura y música al quitar el silencio (419 pruebas).
 
-**Novedades de la v1.19.0 (día 31 — arte definitivo):** sprites animados de los arquetipos
-nuevos, los tres jefes (fase 1 y 2), el maniquí y la corona élite (411 pruebas).
+**Novedades de la v1.19.0 (día 31 — arte definitivo):** sprites de arquetipos, jefes, maniquí y élite (411 pruebas).
 
-**Novedades de la v1.18.0 (día 30 — entrega final):** auditoría de entrega, plan post-lanzamiento
-y paquete de entrega (402 pruebas).
+**Novedades de la v1.18.0 (día 30 — entrega final):** auditoría, plan y paquete de entrega (402 pruebas).
 
 **Novedades de la v1.17.0 (día 29):** documentación final y publicación (396 pruebas).
 
-- **v1.25.0 (día 37):** cierre de BUG-09 y BUG-11, rendimiento con perfil Medio en oleadas 21-30 (52-60 llamadas, 60 FPS en Chrome de la nube) y auditoría de `file://`; 463 pruebas.
+- **v1.26.0 (día 38):** modo Desafío con semilla fija y récord por personaje, sinergia «Parry maestro»; 470 pruebas.
+- **v1.25.0 (día 37):** cierre de BUG-09 y BUG-11, rendimiento con perfil Medio y auditoría de `file://`; 463 pruebas.
 
 ## Versiones anteriores (resumen)
 

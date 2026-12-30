@@ -1,18 +1,6 @@
-/* Récords de modo (día 21): lógica pura, sin DOM, sin reloj y sin almacenamiento.
-   El almacén es un objeto `{ [modeId]: entrada }`; la sesión lo guarda en SessionFlow.records y,
-   desde el día 22, lo persiste en el almacén del navegador a través de DS.Save (Save.js).
-   Día 22: `checkEntry(modeId, entrada)` valida y sanea una entrada leída del guardado y
-   `cleanStore(raw)` deja solo las entradas válidas (descarta las inválidas o viejas incompletas:
-   nunca se comparan con una partida nueva ni pueden superarla).
-
-   Entrada (lo que se guarda de la mejor partida de un modo):
-     { mode, outcome, completed, waveReached, wavesTotal, timeMs, xpEarned, level, kills,
-       character: {id,name}|null, arena: {id,name}|null, boss: {id,name,defeated,phasesReached}|null }
-   Reglas (en DS.MODE_CONFIG.modes[id].record, ver modeConfig.js):
-     - Supervivencia infinita: mayor `waveReached`; empate -> mayor `xpEarned`; empate -> menor `timeMs`.
-     - Arcade: `completed` (1 si se ganó, 0 si no); empate -> mayor `waveReached`; empate ->
-       menor `timeMs`; empate -> mayor `xpEarned`.
-   Una partida solo sustituye al récord si es estrictamente mejor; un empate no lo cambia. */
+/* Récords de modo (día 21; día 38 añade Desafío por personaje). Lógica pura, sin DOM, sin reloj
+   ni almacenamiento. El almacén es `{ [clave]: entrada }`: `survival`, `arcade` y, en Desafío,
+   `challenge:<personaje>`. Ver modo y reglas en DS.MODE_CONFIG y docs/BALANCE.md. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -34,7 +22,24 @@
     return { id: modeId, kind: 'endless', labelUnit: 'Oleada', waves: 10, record: { key: 'waveReached', order: 'desc', ties: [] } };
   }
 
-  /** Valor de una métrica del récord (`completed`, `waveReached`, `timeMs`, `xpEarned`). */
+  function perCharacter(mode) { return !!(mode && mode.record && mode.record.perCharacter); }
+
+  function characterOrder() {
+    if (DS.CHARACTER_CONFIG && DS.CHARACTER_CONFIG.order) return DS.CHARACTER_CONFIG.order.slice();
+    if (DS.Characters && DS.Characters.list) {
+      var list = DS.Characters.list(), out = [];
+      for (var i = 0; i < list.length; i++) out.push(list[i].id);
+      return out;
+    }
+    return [];
+  }
+
+  function keyFor(modeId, characterId) {
+    var mode = modeOf(modeId);
+    if (perCharacter(mode)) return characterId ? modeId + ':' + characterId : null;
+    return modeId;
+  }
+
   function metric(entry, key) {
     if (!entry) return 0;
     if (key === 'completed') return entry.completed ? 1 : 0;
@@ -46,7 +51,6 @@
     return 0;
   }
 
-  /** Entrada de récord a partir del resultado de una partida (sin NaN: lo no finito cae a 0). */
   function entryFrom(result) {
     var r = result || {};
     var st = r.stats || {};
@@ -81,7 +85,6 @@
     return 'desc';
   }
 
-  /** ¿Es `candidate` estrictamente mejor que `existing` para el modo? */
   function isBetter(mode, candidate, existing) {
     if (!existing) return true;
     var rec = (mode && mode.record) || {};
@@ -98,21 +101,28 @@
     return false;
   }
 
-  /** Presenta una partida al almacén del modo. Devuelve
-      { modeId, record (el que queda guardado), previous (el de antes o null), newRecord }. */
   function submit(store, result) {
     if (!store || typeof store !== 'object') return null;
     var id = modeIdOf(result);
     var mode = modeOf(id);
     var cand = entryFrom(result);
-    var prev = Object.prototype.hasOwnProperty.call(store, id) ? store[id] : null;
+    var key = id;
+    if (perCharacter(mode)) {
+      var cid = (cand.character && knownCharacter(cand.character.id)) ? cand.character.id : null;
+      if (!cid) return { modeId: id, recordKey: null, record: null, previous: null, newRecord: false };
+      key = id + ':' + cid;
+      cand.character = knownCharacter(cid);
+    }
+    var prev = Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null;
     var better = isBetter(mode, cand, prev);
-    if (better) store[id] = cand;
-    return { modeId: id, record: store[id], previous: prev, newRecord: better };
+    if (better) store[key] = cand;
+    return { modeId: id, recordKey: key, record: store[key], previous: prev, newRecord: better };
   }
 
-  function get(store, modeId) {
-    return (store && store[modeId]) ? store[modeId] : null;
+  function get(store, modeId, characterId) {
+    var key = keyFor(modeId, characterId);
+    if (!key) return null;
+    return (store && store[key]) ? store[key] : null;
   }
 
   function pad2(n) {
@@ -120,7 +130,6 @@
     return n < 10 ? '0' + n : String(n);
   }
 
-  /** Texto corto del récord para el resultado y el menú. */
   function summary(modeId, record) {
     if (!record) return '';
     var mode = modeOf(modeId);
@@ -158,11 +167,16 @@
       si es inválida (no es un objeto, modo desconocido o que no coincide, outcome imposible,
       números que no son números finitos, ronda fuera de rango, campos obligatorios ausentes).
       Una entrada inválida NUNCA se compara con una partida nueva: se descarta. */
-  function checkEntry(modeId, entry) {
+  function checkEntry(modeId, entry, expectedCharacter) {
     if (!DS.ModeConfig || !DS.ModeConfig.has(modeId)) return null;
     var mode = DS.ModeConfig.get(modeId);
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
     if (entry.mode !== undefined && entry.mode !== modeId) return null;
+    if (perCharacter(mode)) {
+      if (!expectedCharacter) return null;
+      var cEntry = (entry.character && typeof entry.character === 'object') ? knownCharacter(entry.character.id) : null;
+      if (!cEntry || cEntry.id !== expectedCharacter) return null;
+    }
     var outcome = entry.outcome;
     if (outcome !== 'victory' && outcome !== 'defeat') return null;
     if (entry.completed !== undefined && (typeof entry.completed !== 'boolean' || entry.completed !== (outcome === 'victory'))) return null;
@@ -205,21 +219,34 @@
   function cleanStore(raw) {
     var store = {}, dropped = 0;
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { store: store, dropped: 0 };
-    var order = [];
+    var specs = [], known = {};
     if (DS.ModeConfig && DS.ModeConfig.list) {
       var modes = DS.ModeConfig.list();
-      for (var mi = 0; mi < modes.length; mi++) order.push(modes[mi].id);
+      for (var mi = 0; mi < modes.length; mi++) {
+        var md = modes[mi];
+        if (perCharacter(md)) {
+          var chars = characterOrder();
+          for (var ci = 0; ci < chars.length; ci++) {
+            var ck = md.id + ':' + chars[ci];
+            specs.push({ key: ck, modeId: md.id, character: chars[ci] });
+            known[ck] = true;
+          }
+        } else {
+          specs.push({ key: md.id, modeId: md.id, character: null });
+          known[md.id] = true;
+        }
+      }
     }
     var i, k;
-    for (i = 0; i < order.length; i++) {
-      var id = order[i];
-      if (!Object.prototype.hasOwnProperty.call(raw, id)) continue;
-      var e = checkEntry(id, raw[id]);
-      if (e) store[id] = e; else dropped++;
+    for (i = 0; i < specs.length; i++) {
+      var sp = specs[i];
+      if (!Object.prototype.hasOwnProperty.call(raw, sp.key)) continue;
+      var e = checkEntry(sp.modeId, raw[sp.key], sp.character);
+      if (e) store[sp.key] = e; else dropped++;
     }
     for (k in raw) {
       if (!Object.prototype.hasOwnProperty.call(raw, k)) continue;
-      if (order.indexOf(k) === -1) dropped++;
+      if (!known[k]) dropped++;
     }
     return { store: store, dropped: dropped };
   }
@@ -230,6 +257,7 @@
     isBetter: isBetter,
     submit: submit,
     get: get,
+    keyFor: keyFor,
     summary: summary,
     checkEntry: checkEntry,
     cleanStore: cleanStore

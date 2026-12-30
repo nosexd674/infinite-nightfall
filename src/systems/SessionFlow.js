@@ -223,6 +223,7 @@
         result.newRecord = rec.newRecord;
         result.previousRecord = rec.previous;
         result.modeId = rec.modeId;
+        result.recordKey = rec.recordKey;
       }
     }
     this.persist();

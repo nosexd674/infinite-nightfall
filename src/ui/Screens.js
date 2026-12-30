@@ -295,15 +295,29 @@
     },
 
     /** Récords guardados en el menú (día 22): «Récords: Supervivencia: oleada 7 · … · Arcade:
-        completado en 03:12» o el texto de que aún no hay marca. */
+        completado en 03:12» o el texto de que aún no hay marca. Día 38: en un modo con récord por
+        personaje (Desafío) se muestra una marca por personaje con el que exista. */
     setRecords: function (records) {
       if (!this.els || !this.els.menuRecords) return;
       var parts = [];
       if (DS.ModeRecords && DS.ModeConfig && DS.ModeConfig.list) {
         var modes = DS.ModeConfig.list();
         for (var i = 0; i < modes.length; i++) {
-          var rec = DS.ModeRecords.get(records, modes[i].id);
-          if (rec) parts.push((modes[i].short || modes[i].name) + ': ' + DS.ModeRecords.summary(modes[i].id, rec));
+          var md = modes[i];
+          var label = md.short || md.name;
+          if (md.record && md.record.perCharacter) {
+            var chars = (DS.CHARACTER_CONFIG && DS.CHARACTER_CONFIG.order) || [];
+            for (var ci = 0; ci < chars.length; ci++) {
+              var cid = chars[ci];
+              var crec = DS.ModeRecords.get(records, md.id, cid);
+              if (!crec) continue;
+              var ch = DS.Characters && DS.Characters.get ? DS.Characters.get(cid) : null;
+              parts.push(label + ' ' + ((ch && ch.short) || cid) + ': ' + DS.ModeRecords.summary(md.id, crec));
+            }
+          } else {
+            var rec = DS.ModeRecords.get(records, md.id);
+            if (rec) parts.push(label + ': ' + DS.ModeRecords.summary(md.id, rec));
+          }
         }
       }
       this.els.menuRecords.textContent = parts.length

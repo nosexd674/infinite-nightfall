@@ -3,7 +3,7 @@
   'use strict';
   var DS = root.DS || (root.DS = {});
 
-  DS.VERSION = '1.25.0';
+  DS.VERSION = '1.26.0';
 
   /* Perfil de calidad visual (día 35). Solo afecta al dibujo: sombras, partículas, estela,
      ondas de efecto y destello de muerte. La lógica de la partida no lee estos valores.
