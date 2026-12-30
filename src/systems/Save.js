@@ -130,12 +130,16 @@
   }
 
   /** Sanea la selección (ajustes): ids desconocidos caen a los valores por defecto. */
+  function validStyle(characterId, styleId) {
+    return !!(DS.Characters && DS.Characters.styleFor && DS.Characters.styleFor(characterId, styleId));
+  }
   function sanitizeSelection(sel) {
     var out = { mode: defaultMode(), character: defaultCharacter(), arena: defaultArena() };
     if (!isObj(sel)) return out;
     if (validMode(sel.mode)) out.mode = sel.mode;
     if (validCharacter(sel.character)) out.character = sel.character;
     if (validArena(sel.arena)) out.arena = sel.arena;
+    if (typeof sel.style === 'string' && validStyle(out.character, sel.style)) out.style = sel.style;
     return out;
   }
 
@@ -146,6 +150,7 @@
     if (sel.mode !== undefined && !validMode(sel.mode)) bad++;
     if (sel.character !== undefined && !validCharacter(sel.character)) bad++;
     if (sel.arena !== undefined && !validArena(sel.arena)) bad++;
+    if (sel.style !== undefined && !validStyle(sel.character, sel.style)) bad++;
     return bad;
   }
 

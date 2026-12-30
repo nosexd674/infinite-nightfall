@@ -1,7 +1,5 @@
-/* Datos de los sprites del día 23: tamaño de fotograma, animaciones esenciales y especificaciones
-   de cada sprite (colores de la paleta `src/data/palette.js`, complexión y accesorio).
-   Los sprites son arte original generado por código en `src/systems/Sprites.js` (no hay PNG ni
-   recursos externos): estos datos solo describen qué se dibuja y cómo se anima. */
+
+
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -9,28 +7,25 @@
   DS.SPRITE_CONFIG = {
     dirs: ['down', 'left', 'right', 'up'],
 
-    // Animaciones del jugador: fotogramas, ms por fotograma y si hace bucle al terminar.
     playerAnims: {
       idle: { frames: 2, msPerFrame: 380, loop: true },
       run: { frames: 4, msPerFrame: 95, loop: true },
-      attack: { frames: 3, msPerFrame: 90, loop: false },   // 0 aviso, 1 golpe, 2 recuperación
+      attack: { frames: 3, msPerFrame: 90, loop: false },   
       dodge: { frames: 2, msPerFrame: 90, loop: true },
       guard: { frames: 2, msPerFrame: 180, loop: true },
       parry: { frames: 2, msPerFrame: 70, loop: true },
       hurt: { frames: 1, msPerFrame: 220, loop: false }
     },
 
-    // Animaciones de enemigos principales (acechador, bruto y hostigador).
     enemyAnims: {
       idle: { frames: 2, msPerFrame: 420, loop: true },
       run: { frames: 4, msPerFrame: 110, loop: true },
-      windup: { frames: 2, msPerFrame: 90, loop: true },   // aviso del ataque
-      strike: { frames: 2, msPerFrame: 80, loop: false },  // golpe o disparo
-      stunned: { frames: 1, msPerFrame: 300, loop: true }, // aturdido por parry
-      dying: { frames: 1, msPerFrame: 300, loop: false }   // desaparición (el alfa lo pone Enemy)
+      windup: { frames: 2, msPerFrame: 90, loop: true },   
+      strike: { frames: 2, msPerFrame: 80, loop: false },  
+      stunned: { frames: 1, msPerFrame: 300, loop: true }, 
+      dying: { frames: 1, msPerFrame: 300, loop: false }   
     },
 
-    // Jugador: fotograma 16x20, pies en (8, 19).
     playerFrame: { w: 16, h: 20, anchorX: 8, anchorY: 19 },
     players: {
       tanjiro: {
@@ -52,6 +47,16 @@
         },
         triangles: true, hairSpikes: true, torso: 'haori', height: 0
       },
+      
+      zenitsu_trueno: {
+        frame: { w: 16, h: 20, anchorX: 8, anchorY: 19 },
+        palette: {
+          haori: 'zenitsu.haori', haori2: 'zenitsu.triangle', hair: 'zenitsu.hair', hair2: 'zenitsu.hairShade',
+          skin: 'skin', skin2: 'skinShade', belt: 'zenitsu.belt', eye: 'eye', weapon: 'vfx.gold',
+          accent: 'zenitsu.triangle'
+        },
+        triangles: true, hairSpikes: true, torso: 'haori', height: 0
+      },
       inosuke: {
         frame: { w: 16, h: 20, anchorX: 8, anchorY: 19 },
         palette: {
@@ -64,9 +69,8 @@
       }
     },
 
-    // Enemigos: fotograma y especificación. Día 23: acechador, bruto y hostigador. Día 31: los
-    // arquetipos del día 19 (emboscador, controlador, apoyo) usan la misma tubería; las élites
-    // añaden la corona dorada (`eliteTop` = fila de la cabeza en reposo).
+    
+    
     enemies: {
       stalker: {
         frame: { w: 20, h: 22, anchorX: 10, anchorY: 21 },
@@ -95,7 +99,7 @@
           eye: 'enemy.harrier.eye', mark: 'enemy.harrier.mark'
         }
       },
-      // --- Día 31: arquetipos nuevos con sprite animado ---
+      
       ambusher: {
         frame: { w: 20, h: 22, anchorX: 10, anchorY: 21 },
         eliteTop: 3,
@@ -125,11 +129,9 @@
       }
     },
 
-    // Coronas de las variantes élite (día 31): encima de la cabeza del sprite.
     elite: { gold: 'vfx.gold', pale: 'vfx.fireHi' },
 
-    // Jefes (día 31): mano, patas y tormenta, cada uno en fase 1 y fase 2 (`*2`).
-    // Fotograma grande; los pies en (anchorX, anchorY) como el resto de sprites.
+    
     bosses: {
       mano: {
         frame: { w: 64, h: 64, anchorX: 32, anchorY: 62 },
@@ -163,7 +165,6 @@
       }
     },
 
-    // Maniquí de entrenamiento (día 31): reposo, aviso, golpe y aturdido.
     dummyAnims: {
       idle: { frames: 2, msPerFrame: 420, loop: true },
       windup: { frames: 2, msPerFrame: 90, loop: true },
@@ -181,13 +182,10 @@
       }
     },
 
-    // Mapeo de la fase del ataque del jugador (CombatSystem.getPhase) a fotograma de 'attack'.
     attackPhaseFrame: { startup: 0, active: 1, recovery: 2 },
 
-    // Duración del gesto de daño del jugador (ms) tras perder vida.
     hurtMs: 240,
 
-    // Color blanco del destello al recibir daño (golpe/parpadeo).
     flash: '#ffffff'
   };
 })(typeof window !== 'undefined' ? window : globalThis);

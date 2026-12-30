@@ -1,8 +1,5 @@
-/* Personajes jugables (día 16): Tanjiro (referencia, valores actuales sin cambios), Zenitsu e
-   Inosuke. Datos declarativos: estadísticas, cadena ligera propia, pesado, esquiva, guardia/parry
-   y las habilidades H1/H2/ULT (los efectos de H1/H2/ULT llegan el día 17; aquí quedan sus datos).
-   Tanjiro se construye copiando los valores de DS.COMBAT_CONFIG y DS.CONFIG.player para que la
-   referencia no cambie aunque se retoquen los datos base. Decisiones D-071 a D-073. */
+
+
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -13,9 +10,8 @@
   var DEF = CC.defense || {};
   var PL = (DS.CONFIG && DS.CONFIG.player) || {};
 
-  // Habilidades manuales (día 17). `kind` describe el efecto (ver CombatSystem.requestSkill);
-  // `hitstop` y `knockback` se añadieron al programar los efectos (D-076). `armor` y
-  // `postureDamage` quedan como datos reservados: no hay medidor de postura todavía (D-077).
+  
+  
   var SKILLS = {
     tanjiro: {
       h1: {
@@ -70,6 +66,29 @@
     }
   };
 
+  var STYLES = {
+    zenitsu_rayo: {
+      id: 'zenitsu_rayo', character: 'zenitsu', short: 'Dios del Trueno',
+      name: 'Zenitsu · Dios del Trueno',
+      desc: 'Estilo alternativo · Trueno dorado · más daño y alcance, parry más corto.',
+      maxHp: 85, stamina: 55, speed: 142, damageMul: 1,
+      lightChain: [
+        { id: 'light1', damage: 8, startup: 48, active: 58, recovery: 115, reach: 34, width: 36, arc: 105, hitstop: 40, knockback: 65 },
+        { id: 'light2', damage: 9, startup: 45, active: 58, recovery: 120, reach: 36, width: 38, arc: 115, hitstop: 42, knockback: 70 },
+        { id: 'light3', damage: 10, startup: 48, active: 62, recovery: 130, reach: 38, width: 40, arc: 125, hitstop: 48, knockback: 80 },
+        { id: 'light4', damage: 15, startup: 68, active: 78, recovery: 190, reach: 44, width: 46, arc: 150, hitstop: 70, knockback: 130 }
+      ],
+      heavyAttack: { id: 'heavy', damage: 27, startup: 210, active: 90, recovery: 330, reach: 50, width: 56, arc: 170, hitstop: 95, knockback: 230, moveFactor: 0.25 },
+      parry: { windowMs: 120, stunMs: 1100, failRecoveryMs: 260 },
+      sprite: 'zenitsu_trueno',
+      skills: {
+        h1: { id: 'corte_oro', name: 'Corte dorado', kind: 'dash_line', desc: 'Avance relámpago dorado', cooldownMs: 4500, startupMs: 80, activeMs: 200, recoveryMs: 260, damage: 24, advancePx: 74, reach: 38, width: 40, hitstop: 80, knockback: 170 },
+        h2: { id: 'guardia_trueno', name: 'Guardia del trueno', kind: 'counter', desc: 'Contraataque tras esquiva o parry', cooldownMs: 5500, startupMs: 60, activeMs: 150, recoveryMs: 300, damage: 30, windowMs: 450, reach: 42, width: 46, arc: 130, hitstop: 90, knockback: 200 },
+        ult: { id: 'dios_trueno', name: 'Dios del Trueno', kind: 'dash_multi', desc: 'Embestidas doradas encadenadas', cooldownMs: 25000, startupMs: 100, activeMs: 560, recoveryMs: 480, damage: 24, hits: 6, advancePx: 74, reach: 40, width: 44, hitstop: 40, knockback: 90 }
+      }
+    }
+  };
+
   var tanjiro = {
     id: 'tanjiro',
     name: 'Tanjiro Kamado',
@@ -90,12 +109,13 @@
   DS.CHARACTER_CONFIG = {
     defaultId: 'tanjiro',
     order: ['tanjiro', 'zenitsu', 'inosuke'],
+    styleOrder: ['zenitsu_rayo'],
+    styles: STYLES,
     characters: {
       tanjiro: tanjiro,
 
-      // Zenitsu (D-071): velocidad explosiva (150 px/s), cadena de 4 golpes muy rápida, menos
-      // vida (80) y algo menos de daño por golpe (×0,9); ventana de parry corta (130 ms) pero
-      // recompensada (aturde 1050 ms) y esquiva más larga y con menos enfriamiento.
+      
+      
       zenitsu: {
         id: 'zenitsu',
         name: 'Zenitsu Agatsuma',
@@ -118,8 +138,7 @@
         skills: SKILLS.zenitsu
       },
 
-      // Inosuke (D-071): agresivo y resistente (120 PV), cadena de 5 golpes con más daño (×1,15),
-      // alcance y ancho; algo más lento (108 px/s), esquiva más corta y enfriamiento mayor.
+      
       inosuke: {
         id: 'inosuke',
         name: 'Inosuke Hashibira',

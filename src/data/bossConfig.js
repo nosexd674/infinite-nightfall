@@ -1,46 +1,29 @@
-/* Datos de los jefes: «Demonio de la mano» (día 15), «Demonio de las patas» y «Demonio de la
-   tormenta» (día 20).
-   Todos los tiempos van en milisegundos; distancias y velocidades en píxeles de mundo.
-   La vida, el daño, la velocidad y la XP base se escalan por el nivel de la partida con
-   DS.LevelScaling (las mismas curvas que los demonios); alcances y avisos NO se escalan para
-   que el jefe siga siendo legible. Nada de leer entradas: los patrones solo usan posiciones,
-   estados y tiempos.
 
-   Estructura: el objeto raíz ES el jefe «mano» (id, name, attacks, phases, adds, colors) y
-   además lleva un jefe por id en sus propiedades `patas` y `tormenta` (DS.Boss los busca con
-   `configFor(id)`). Cada ataque puede declarar `kind`:
-     - (sin kind) / 'rect': rectángulo cardinal delante del jefe (barrido, agarre, onda).
-     - 'cross': dos rectángulos perpendiculares (la pinza de las patas): se esquiva en diagonal.
-     - 'line': carril largo + embestida del jefe a lo largo de él (no bloqueable).
-     - 'orb': orbes a distancia desde el jefe (el abanico y la velocidad salen de la fase).
-     - 'nova': cuadrado centrado en el jefe (onda de choque alrededor).
-   `hudWarning` es el texto del HUD durante el aviso (si falta: el nombre en mayúsculas; el
-   agarre de la mano conserva su texto de siempre). */
+
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
 
   DS.BOSS_CONFIG = {
-    // Jefe de la oleada-hito 10 (y de cada oleada múltiplo de 10: 10, 20, 30... ver
-    // SESSION_CONFIG.waveDirector.bossEvery). El director marca la oleada con `boss: 'mano'`.
+
     id: 'mano',
     name: 'Demonio de la mano',
-    maxHp: 300,          // vida base en el nivel 1 (se multiplica por la curva de vida)
-    halfW: 18,           // media anchura de la caja de golpeo (36 x 40 px)
+    maxHp: 300,          
+    halfW: 18,           
     halfH: 20,
-    speed: 26,           // px/s al perseguir (lento: el jugador puede leer y rodearlo)
-    xp: 140,             // XP base (se multiplica por la curva de XP; nivel 10 -> 227)
-    attackRange: 64,     // distancia (centro a centro) a la que inicia un aviso
-    firstDelayMs: 900,   // espera tras aparecer (fin de la marca) antes del primer aviso
-    transitionMs: 800,   // pausa sin atacar al cambiar de fase (transición justa)
-    stunCapMs: 1600,     // tope de aturdimiento por parry (el parry da 900 ms base)
-    stunRecoverMs: 450,  // enfriamiento mínimo al salir de un aturdimiento
-    deathMs: 600,        // animación de muerte antes de desaparecer
-    knockbackScale: 0,   // no lo empuja el retroceso del jugador (es un jefe)
+    speed: 26,           
+    xp: 140,             
+    attackRange: 64,     
+    firstDelayMs: 900,   
+    transitionMs: 800,   
+    stunCapMs: 1600,     
+    stunRecoverMs: 450,  
+    deathMs: 600,        
+    knockbackScale: 0,   
     hitFlashMs: 110,
-    // Ataques base (fase 1). Cada fase puede sobrescribir alcance, anchura y aviso.
+    
     attacks: {
-      // Barrido amplio: se esquiva (i-frames o salir del arco) o se bloquea; el parry lo rechaza.
+      
       sweep: {
         id: 'manoSweep',
         name: 'Barrido',
@@ -51,8 +34,7 @@
         hitstop: 90,
         unblockable: false
       },
-      // Agarre telegrafiado: NO se puede bloquear (daño completo aunque mantengas guardia);
-      // se esquiva con i-frames o saliendo del carril y el parry lo rechaza (aturde al jefe).
+
       grab: {
         id: 'manoGrab',
         name: 'Agarre',
@@ -64,8 +46,7 @@
         unblockable: true
       }
     },
-    // Dos fases: al bajar del 50 % de vida entra la fase 2 (patrón más rápido y amplio, y
-    // acechadores menores). El cambio de fase cancela cualquier aviso o golpe en curso.
+
     phases: {
       secondAtHpPct: 0.5,
       data: {
@@ -83,8 +64,7 @@
         }
       }
     },
-    // Adds menores (solo en la fase 2): acechadores, con tope de vivos y de totales, que
-    // respetan el turno de ataque del coordinador (mientras el jefe avisa o golpea, esperan).
+
     adds: {
       type: 'stalker',
       fromPhase: 2,
@@ -93,7 +73,7 @@
       maxAlive: 2,
       maxTotal: 4
     },
-    // Colores provisionales (sin arte definitivo): fase 1 violácea; fase 2 roja y con ojo vivo.
+    
     colors: {
       body: '#3b1b3f',
       body2: '#6d2f5e',
@@ -111,15 +91,13 @@
       palette: ['#ffd27a', '#ff5a3e', '#8e2a5a', '#2a1020']
     },
 
-    // --- Día 20 · Jefe 2: «Demonio de las patas» (oleada 20 y luego cada 3 jefes) -----------
-    // Arácnido rápido y de cuerpo a cuerpo: pinza en cruz (se esquiva en diagonal, se bloquea
-    // o se para con parry) y embestida por un carril (no bloqueable: se esquiva con la esquiva
-    // o saliendo del carril; el parry la rechaza y lo aturde). En la fase 2 pide emboscadores.
+    
+
     patas: {
       id: 'patas',
       name: 'Demonio de las patas',
       shape: 'patas',
-      maxHp: 320, // día 36: 340 -> 320 (-5,9 %); con el escalado nuevo, nivel 20: 969 -> 877 PV
+      maxHp: 320, 
       halfW: 22,
       halfH: 18,
       speed: 38,
@@ -203,11 +181,9 @@
       }
     },
 
-    // --- Día 20 · Jefe 3: «Demonio de la tormenta» (oleada 30 y luego cada 3 jefes) ---------
-    // Espíritu a distancia: lanza orbes apuntados (se esquivan saliendo del carril, se bloquean
-    // o se paran con parry, que lo aturde) y, si te acercas, una onda de choque a su alrededor
-    // (bloqueable; se esquiva con la esquiva o saliendo del radio). En la fase 2 dispara un
-    // abanico de tres orbes y la onda es mayor; no pide adds.
+    
+
+    
     tormenta: {
       id: 'tormenta',
       name: 'Demonio de la tormenta',

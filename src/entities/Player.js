@@ -197,7 +197,7 @@
   Player.prototype.draw = function (ctx, origin) {
     var sx = Math.round(this.x) - origin.x;
     var sy = Math.round(this.y) - origin.y;
-    var id = this.characterId || 'tanjiro';
+    var id = this.styleId || this.characterId || 'tanjiro';
     var shadowCol = (DS.Palette && DS.Palette.has('shadow')) ? DS.Palette.hex('shadow') : 'rgba(0, 0, 0, 0.35)';
 
     // Sombra (día 35: el perfil de calidad media no la dibuja).
@@ -216,7 +216,7 @@
     var bob = this.moving && Math.floor(this.walkPhase) % 2 === 1 ? 1 : 0;
     var top = sy - this.halfH - bob;
 
-    if (id === 'zenitsu') {
+    if (id === 'zenitsu' || id === 'zenitsu_trueno') {
       // Zenitsu: haori amarillo anaranjado con triángulos blancos, pelo amarillo con puntas.
       ctx.fillStyle = '#e8a33d';
       ctx.fillRect(sx - 5, top + 4, 10, 8);

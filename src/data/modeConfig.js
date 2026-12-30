@@ -1,5 +1,5 @@
-/* Datos de los modos de juego: Supervivencia infinita, Arcade y Desafío (día 38, semilla fija
-   'infinite-nightfall-desafio' y récord por personaje). Ver docs/BALANCE.md y docs/DECISIONES.md. */
+
+
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -15,11 +15,11 @@
         desc: 'Sin techo: aguanta todo lo que puedas. La oleada 10 es un hito y después siguen los jefes en la 20, 30… Récord de la sesión: la oleada más alta alcanzada.',
         kind: 'endless',
         labelUnit: 'Oleada',
-        waves: 10,           // hito de la sesión; el director sigue generando más allá
+        waves: 10,           
         milestoneWave: 10,
         endless: true,
         finalBoss: null,
-        waveDirector: null,  // usa DS.SESSION_CONFIG.waveDirector tal cual
+        waveDirector: null,  
         record: {
           key: 'waveReached', order: 'desc',
           ties: [{ key: 'xpEarned', order: 'desc' }, { key: 'timeMs', order: 'asc' }]
@@ -37,7 +37,7 @@
         endless: true,
         finalBoss: null,
         seed: 'infinite-nightfall-desafio',
-        waveDirector: null,  // misma curva que la sesión; directorConfig solo cambia la semilla
+        waveDirector: null,  
         record: {
           key: 'waveReached', order: 'desc',
           ties: [{ key: 'xpEarned', order: 'desc' }, { key: 'timeMs', order: 'asc' }],
@@ -66,7 +66,7 @@
 
   var ModeConfig = {
     defaultId: function () { return DS.MODE_CONFIG.defaultId; },
-    /** Lista de modos en el orden del menú (objetos completos). */
+
     list: function () {
       var out = [];
       for (var i = 0; i < DS.MODE_CONFIG.order.length; i++) {
@@ -77,13 +77,11 @@
     },
     has: function (id) { return !!(id && DS.MODE_CONFIG.modes[id]); },
     get: function (id) { return this.has(id) ? DS.MODE_CONFIG.modes[id] : null; },
-    /** Modo por id; un id desconocido o ausente cae al modo por defecto (supervivencia). */
+
     resolve: function (id) {
       return this.get(id) || DS.MODE_CONFIG.modes[DS.MODE_CONFIG.defaultId];
     },
-    /** Configuración del director para el modo: la de sesión tal cual en supervivencia; en
-        arcade, una copia de la de sesión con los cambios del modo (5 rondas, jefe en la 5).
-        Misma semilla -> mismas oleadas. */
+
     directorConfig: function (id) {
       var mode = this.resolve(id);
       var baseCfg = DS.SESSION_CONFIG.waveDirector || {};

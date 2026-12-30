@@ -1,13 +1,10 @@
-/* Datos declarativos del juego: resolución lógica, bucle, cámara, jugador y controles. */
+
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
 
-  DS.VERSION = '1.26.0';
+  DS.VERSION = '1.27.0';
 
-  /* Perfil de calidad visual (día 35). Solo afecta al dibujo: sombras, partículas, estela,
-     ondas de efecto y destello de muerte. La lógica de la partida no lee estos valores.
-     'high' es el perfil de siempre; 'medium' baja la carga visual para Android medio. */
   DS.QUALITY_CONFIG = {
     defaultId: 'high',
     order: ['high', 'medium'],
@@ -33,19 +30,18 @@
       height: 432,
       tile: 24,
       wall: 12,
-      // Obstáculos de datos (día 11): bloques o columnas { x, y, w, h } en píxeles de mundo que
-      // bloquean la línea de visión (y, más adelante, el paso). La arena de hoy no tiene ninguno.
+
       obstacles: []
     },
     camera: {
       smoothing: 10
     },
     player: {
-      halfW: 5,      // hitbox 10x12, coherente con el sprite provisional
+      halfW: 5,      
       halfH: 6,
-      maxSpeed: 120, // px/s
-      accel: 1100,   // px/s²
-      decel: 1500    // px/s² al soltar el movimiento
+      maxSpeed: 120, 
+      accel: 1100,   
+      decel: 1500    
     },
     keymap: {
       moveUp: ['KeyW', 'ArrowUp'],
@@ -66,9 +62,6 @@
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* Remapeo de teclas (día 33): acciones que se pueden cambiar desde el menú («Teclas») y valores
-   por defecto. El resto de acciones (ataques, esquiva, guardia, interactuar, pausa, depuración y
-   las teclas 1/2/3 de las cartas) son fijas y no se pueden ocupar con otro remapeo. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});

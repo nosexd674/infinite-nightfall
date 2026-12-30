@@ -54,6 +54,7 @@
         resultCharacter: doc.getElementById('result-character'),
         resultArena: doc.getElementById('result-arena'),
         characterSelect: doc.getElementById('character-select'),
+        styleSelect: doc.getElementById('style-select'),
         arenaSelect: doc.getElementById('arena-select'),
         arenaDesc: doc.getElementById('arena-desc'),
         modeSelect: doc.getElementById('mode-select'),
@@ -191,6 +192,16 @@
           if (!t || t === els.characterSelect) return;
           event.preventDefault();
           if (typeof handlers.onSelectCharacter === 'function') handlers.onSelectCharacter(t.getAttribute('data-character'));
+        });
+      }
+      // Selector de estilo alternativo (día 39): botones dentro del menú actual.
+      if (els.styleSelect) {
+        els.styleSelect.addEventListener('click', function (event) {
+          var t = event.target;
+          while (t && t !== els.styleSelect && !(t.getAttribute && t.getAttribute('data-style') !== null && t.getAttribute && t.getAttribute('data-style') !== undefined)) t = t.parentNode;
+          if (!t || t === els.styleSelect) return;
+          event.preventDefault();
+          if (typeof handlers.onSelectStyle === 'function') handlers.onSelectStyle(t.getAttribute('data-style') || '');
         });
       }
       // Selector de arena (día 18): un botón por arena, con delegación de clic.
@@ -398,10 +409,14 @@
 
     /** Muestra el personaje elegido en el menú: botón activo, nombre, descripción, cifras y
         vista previa dibujada con el propio Player (día 16). */
-    setCharacter: function (ch) {
+    setCharacter: function (ch, styleId) {
       if (!this.els || !ch) return;
       this._character = ch.id;
+      this._style = styleId || '';
+      var doc = root.document;
       var els = this.els;
+      var view = (DS.Characters && DS.Characters.build) ? DS.Characters.build(ch.id, this._style) : ch;
+      if (!view) view = ch;
       if (els.characterSelect) {
         var btns = els.characterSelect.querySelectorAll ? els.characterSelect.querySelectorAll('button[data-character]') : [];
         for (var i = 0; i < btns.length; i++) {
@@ -410,12 +425,31 @@
           btns[i].setAttribute('aria-checked', String(on));
         }
       }
-      if (els.characterName) els.characterName.textContent = ch.name;
-      if (els.characterDesc) els.characterDesc.textContent = ch.desc;
+      if (els.styleSelect) {
+        while (els.styleSelect.firstChild) els.styleSelect.removeChild(els.styleSelect.firstChild);
+        var styles = (DS.Characters && DS.Characters.stylesFor) ? DS.Characters.stylesFor(ch.id) : [];
+        els.styleSelect.hidden = !styles.length;
+        if (styles.length) {
+          var opts = [{ id: '', short: 'Base' }].concat(styles);
+          for (var si = 0; si < opts.length; si++) {
+            var sbtn = doc.createElement('button');
+            sbtn.type = 'button';
+            sbtn.className = 'mode-btn style-btn';
+            if (sbtn.classList) sbtn.classList.toggle('is-selected', (opts[si].id || '') === this._style);
+            sbtn.setAttribute('data-style', opts[si].id || '');
+            sbtn.setAttribute('role', 'radio');
+            sbtn.setAttribute('aria-checked', String((opts[si].id || '') === this._style));
+            sbtn.textContent = opts[si].short || opts[si].name;
+            els.styleSelect.appendChild(sbtn);
+          }
+        }
+      }
+      if (els.characterName) els.characterName.textContent = view.name;
+      if (els.characterDesc) els.characterDesc.textContent = view.desc;
       if (els.characterStats) {
-        var dmg = Math.round((ch.damageMul || 1) * 100);
-        els.characterStats.textContent = 'PV ' + ch.maxHp + ' · Vel ' + ch.speed + ' · Daño ×' +
-          (dmg / 100).toFixed(2).replace('.', ',') + ' · Cadena ' + (ch.lightChain ? ch.lightChain.length : 0) + ' golpes';
+        var dmg = Math.round((view.damageMul || 1) * 100);
+        els.characterStats.textContent = 'PV ' + view.maxHp + ' · Vel ' + view.speed + ' · Daño ×' +
+          (dmg / 100).toFixed(2).replace('.', ',') + ' · Cadena ' + (view.lightChain ? view.lightChain.length : 0) + ' golpes';
       }
       // Vista previa: el mismo dibujo del jugador sobre un lienzo pequeño.
       if (els.characterPreview && els.characterPreview.getContext && DS.Player) {
@@ -427,10 +461,18 @@
             var preview = new DS.Player({ character: ch.id });
             preview.reset(cv.width / 2, cv.height / 2 + 4);
             preview.characterId = ch.id;
+            preview.styleId = view.sprite || '';
             preview.draw(c2, { x: 0, y: 0 });
           }
         } catch (e) { /* la vista previa es decorativa: sin contexto no falla */ }
       }
+    },
+
+    /** Cambia el estilo alternativo mostrado sin cambiar de personaje (día 39). */
+    setStyle: function (styleId) {
+      if (!this.els || !this._character) return;
+      var ch = DS.Characters && DS.Characters.get ? DS.Characters.get(this._character) : null;
+      if (ch) this.setCharacter(ch, styleId || '');
     },
 
     /** Enfoca un elemento sin lanzar si no puede (pruebas, navegadores sin focus). Día 28. */

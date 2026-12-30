@@ -1,57 +1,53 @@
-/* Datos de enemigos (días 7 y 10; día 19: emboscador, controlador, apoyo y variantes élite).
-   Todos los tiempos van en milisegundos; distancias y velocidades en píxeles de mundo.
-   Día 19: seis arquetipos con roles distintos (acechador, bruto y hostigador de los días 7-10
-   + emboscador, controlador y apoyo) y variantes élite declaradas en `elites`. */
+
+
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
 
   DS.ENEMY_CONFIG = {
-    // Valores comunes a todos los enemigos.
+    
     shared: {
-      spawnMarkMs: 800,    // marca visible en el suelo antes de aparecer (entrada ordenada)
-      hitFlashMs: 110,     // parpadeo blanco al recibir daño
-      knockFriction: 800,  // frenado del retroceso (px/s²)
-      deathMs: 380,        // animación de muerte antes de desaparecer
-      separationRange: 20, // los enemigos se empujan si están más cerca que esto
-      separationForce: 90, // px/s de empuje entre enemigos
-      hpBarWidth: 18,      // barra de vida sobre la cabeza
+      spawnMarkMs: 800,    
+      hitFlashMs: 110,     
+      knockFriction: 800,  
+      deathMs: 380,        
+      separationRange: 20, 
+      separationForce: 90, 
+      hpBarWidth: 18,      
       hpBarHeight: 2,
-      stunSpinMs: 110,     // velocidad del giro de las estrellas de aturdimiento
-      // Percepción y memoria (día 11). Cada tipo añade su `visionRange`, `hearRange`,
-      // `reactionMs` y `searchMs`.
-      memoryArriveRadius: 10, // px: se da por llegado a la última posición conocida
-      searchRadius: 30,       // px: radio del pequeño registro alrededor de la última posición vista
-      searchStepMs: 650       // ms entre puntos del registro de búsqueda
+      stunSpinMs: 110,     
+
+      memoryArriveRadius: 10, 
+      searchRadius: 30,       
+      searchStepMs: 650       
     },
 
-    // Tipos de enemigo: acechador (cuerpo a cuerpo rápido), bruto (lento y duro) y hostigador
-    // (a media distancia, dispara dardos telegrafiados).
+    
     types: {
-      // Demonio acechador: rápido, frágil, golpe corto.
+      
       stalker: {
         id: 'stalker',
         name: 'Demonio acechador',
         maxHp: 50,
         halfW: 7,
         halfH: 9,
-        speed: 48,          // px/s al perseguir
-        attackTrigger: 34,  // distancia a la que inicia el aviso
-        telegraphMs: 620,   // aviso antes de golpear (entre 250 y 900 ms)
+        speed: 48,          
+        attackTrigger: 34,  
+        telegraphMs: 620,   
         activeMs: 90,
         recoveryMs: 640,
         cooldownMs: 1500,
-        firstDelayMs: 450,  // espera antes de su primer ataque tras aparecer
+        firstDelayMs: 450,  
         reach: 34,
         width: 30,
         damage: 12,
-        knockback: 150,     // px/s que empuja al jugador si acierta
-        hitstop: 60,        // ms de congelación al aciertar
-        knockbackScale: 1,  // cuánto le afecta el retroceso recibido
-        visionRange: 190,   // px: distancia a la que ve al jugador (además hace falta línea de visión)
-        hearRange: 36,      // px: lo oye aunque no lo vea (a quemarropa)
-        reactionMs: 130,    // ms de reacción antes de responder a lo que ve
-        searchMs: 2400,     // ms buscando alrededor de la última posición vista antes de volver a su zona
+        knockback: 150,     
+        hitstop: 60,        
+        knockbackScale: 1,  
+        visionRange: 190,   
+        hearRange: 36,      
+        reactionMs: 130,    
+        searchMs: 2400,     
         body: '#5a2e48',
         body2: '#7c3f60',
         horn: '#2a1424',
@@ -59,7 +55,7 @@
         mark: '#d1344a',
         palette: ['#ffb454', '#ff5a3e', '#8e2a5a', '#3a1c3a']
       },
-      // Demonio bruto: lento, resistente, golpe amplio y más daño.
+      
       brute: {
         id: 'brute',
         name: 'Demonio bruto',
@@ -81,7 +77,7 @@
         knockbackScale: 0.45,
         visionRange: 170,
         hearRange: 32,
-        reactionMs: 240,    // el bruto tarda más en reaccionar
+        reactionMs: 240,    
         searchMs: 2600,
         body: '#4a3a6e',
         body2: '#6b57a0',
@@ -90,35 +86,34 @@
         mark: '#ff8a3c',
         palette: ['#ffd27a', '#ff7a3c', '#6b57a0', '#2a2040']
       },
-      // Demonio hostigador: frágil, se queda a media distancia y hostiga con dardos rápidos.
-      // Aviso corto (380 ms) y disparo en línea cardinal; el dardo se puede esquivar, bloquear
-      // o parar con parry (que lo aturde). Si el jugador se acerca, retrocede; acorralado, sigue
-      // disparando. No lee las entradas del jugador: solo mira dónde está.
+
+      
+      
       harrier: {
         id: 'harrier',
         name: 'Demonio hostigador',
         maxHp: 36,
         halfW: 6,
         halfH: 8,
-        speed: 44,             // px/s al acercarse si el jugador está lejos
-        retreatSpeed: 52,      // px/s al retroceder si el jugador se acerca
-        keepMin: 92,           // si el jugador está más cerca que esto, retrocede
-        attackTrigger: 150,    // distancia máxima a la que dispara
-        telegraphMs: 380,      // aviso antes de disparar (entre 250 y 900 ms)
+        speed: 44,             
+        retreatSpeed: 52,      
+        keepMin: 92,           
+        attackTrigger: 150,    
+        telegraphMs: 380,      
         activeMs: 70,
         recoveryMs: 320,
-        cooldownMs: 950,       // ritmo rápido: un dardo cada ~1,7 s
+        cooldownMs: 950,       
         firstDelayMs: 600,
-        reach: 190,            // alcance del dardo (y fondo de la línea de tiro)
+        reach: 190,            
         width: 24,
         damage: 9,
         knockback: 90,
         hitstop: 40,
-        knockbackScale: 1.1,   // más liviano: el retroceso lo mueve más
+        knockbackScale: 1.1,   
         ranged: true,
-        shotSpeed: 210,        // px/s del dardo
-        shotRange: 190,        // px que recorre antes de apagarse
-        shotRadius: 4,         // medio lado del dardo para el choque
+        shotSpeed: 210,        
+        shotRange: 190,        
+        shotRadius: 4,         
         visionRange: 205,
         hearRange: 36,
         reactionMs: 180,
@@ -130,10 +125,9 @@
         mark: '#3fb8ff',
         palette: ['#bff6ff', '#4ac8ff', '#3c6c86', '#14222c']
       },
-      // --- Día 19: tres arquetipos nuevos -------------------------------------------------
-      // Demonio emboscador: rápido y frágil, acecha. Mientras no ve al jugador corre hacia la
-      // última posición conocida a `sprintMul` × su velocidad; cuando lo descubre reacciona muy
-      // rápido (90 ms) y avisa en 450 ms (entre 250 y 900). Cuerpo a cuerpo, ocupa plaza.
+
+      
+      
       ambusher: {
         id: 'ambusher',
         name: 'Demonio emboscador',
@@ -141,8 +135,8 @@
         maxHp: 40,
         halfW: 6,
         halfH: 8,
-        speed: 60,             // px/s al perseguir
-        sprintMul: 1.45,       // × al acechar (ir a la última posición conocida sin ver al jugador)
+        speed: 60,             
+        sprintMul: 1.45,       
         attackTrigger: 30,
         telegraphMs: 450,
         activeMs: 70,
@@ -155,9 +149,9 @@
         knockback: 120,
         hitstop: 45,
         knockbackScale: 1.15,
-        visionRange: 150,      // vista corta: se acerca mucho antes de descubrirte
+        visionRange: 150,      
         hearRange: 34,
-        reactionMs: 90,        // reacciona muy rápido al descubrirte (sorpresa)
+        reactionMs: 90,        
         searchMs: 2200,
         body: '#2f3d2b',
         body2: '#41573a',
@@ -166,10 +160,9 @@
         mark: '#9be36a',
         palette: ['#d8ff9a', '#8fd85a', '#41573a', '#16200f']
       },
-      // Demonio controlador: a media distancia, lanza una onda ralentizante (violeta) lenta y
-      // legible. El impacto aplicar `slow` (movimiento ×0,7 durante 2200 ms) con daño bajo
-      // (5). Contrajuuego: la esquiva (i-frames) la anula, la guardia la bloquea (sin efecto) y
-      // el parry la rechaza y aturde al controlador. Nunca toca esquiva, guardia ni parry.
+
+      
+      
       controller: {
         id: 'controller',
         name: 'Demonio controlador',
@@ -210,11 +203,9 @@
         mark: '#b06cff',
         palette: ['#e6c1ff', '#b06cff', '#6d3f8a', '#24102f']
       },
-      // Demonio de apoyo: no ataca al jugador; se queda a distancia y canaliza una cura sobre el
-      // aliado más herido que tenga a `supportRange` (aviso de 700 ms con haz visible y «+»;
-      // al terminar, cura `healAmount`). Respeta el turno del coordinador (solo canaliza cuando
-      // se le concede y hay un aliado herido; si no, espera y se posiciona). No cura al jefe ni
-      // a otros demonios de apoyo, y no lee las entradas del jugador.
+
+      
+
       support: {
         id: 'support',
         name: 'Demonio de apoyo',
@@ -233,14 +224,14 @@
         firstDelayMs: 800,
         reach: 170,
         width: 24,
-        damage: 0,             // no hace daño al jugador
+        damage: 0,             
         knockback: 0,
         hitstop: 0,
         knockbackScale: 1.1,
         ranged: true,
         support: true,
         supportRange: 170,
-        healAmount: 14,        // vida que cura al terminar el aviso (escala con el nivel y la élite)
+        healAmount: 14,        
         visionRange: 195,
         hearRange: 34,
         reactionMs: 200,
@@ -254,14 +245,11 @@
       }
     },
 
-    // Variantes élite (día 19): se marcan en los datos de la oleada (`wave.elites`, índices de
-    // `wave.enemies`) y las aplica DS.LevelScaling/Enemy. Una élite tiene más vida, daño y XP
-    // (y cura más si es de apoyo), se dibuja con aura dorada y se anuncia en el objetivo con el
-    // sufijo «· ÉLITE». No cambia el número de demonios (tope 16) ni la coordinación: es el
-    // mismo arquetipo con un multiplicador. Cada 5 oleadas desde la 5 (GDD): oleadas 5, 15,
-    // 25...; las oleadas de jefe no llevan élites. El índice 0 nunca es élite (la primera
-    // aparición de una oleada es siempre normal). A partir de `lateFromWave` puede haber
-    // `perWaveLate`. El multiplicador no toca avisos, alcance ni tiempos.
+    
+
+    
+
+    
     elites: {
       enabled: true,
       fromWave: 5,

@@ -1,37 +1,32 @@
-/* Datos de progresión (días 8-9): curva de XP, XP por tipo de demonio, 20 mejoras (cartas) y
-   sinergias entre mejoras. Todos los números viven aquí; el sistema
-   (src/systems/Progression.js) solo los aplica. */
+
+
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
 
   DS.PROGRESSION_CONFIG = {
-    // Curva de XP: lo que cuesta pasar del nivel L al L+1 es
-    //   round(base * growth^(L-1))
-    // El nivel 2 llega rápido (base 30) y cada nivel cuesta un 32 % más; no hay tope duro:
-    // la curva sigue creciendo indefinidamente.
+
+    
+    
     xp: {
       base: 30,
       growth: 1.32
     },
 
-    // XP que da cada demonio al ser derrotado (antes de multiplicar por mejoras de XP).
     enemyXp: {
       stalker: 14,
       brute: 26,
       harrier: 10,
-      // Día 19: arquetipos nuevos (XP base en el nivel 1; el escalado y la élite van encima).
+      
       ambusher: 16,
       controller: 18,
       support: 12
     },
 
-    cardsShown: 3, // cartas válidas y distintas que se ofrecen al subir de nivel
+    cardsShown: 3, 
 
-    // Día 32 (QA BUG-07): cartas de relleno. Si al subir de nivel quedan 1 o 2 mejoras
-    // válidas, la oferta se completa hasta 3 con estas cartas repetibles (no son mejoras
-    // del catálogo: no se acumulan ni alteran los modificadores; su efecto es inmediato).
-    // `heal` = PV que recupera al elegirla (lo aplica RunScene.chooseCard).
+    
+
     fillers: [
       {
         id: 'venda_campo',
@@ -51,20 +46,17 @@
       }
     ],
 
-    // Teclas para elegir carta (1, 2, 3; también del bloque numérico).
     cardKeys: [
       ['Digit1', 'Numpad1'],
       ['Digit2', 'Numpad2'],
       ['Digit3', 'Numpad3']
     ],
 
-    // Mejoras: cada una tiene id, nombre, descripción corta con su número, nivel máximo y su
-    // efecto (effect para uno solo, effects para varios).
-    // effect.stat es el nombre del valor en los modificadores que calcula Progression.getModifiers():
-    //   mul -> multiplica (por nivel acumulado); add -> suma (por nivel acumulado).
-    // Todos los efectos (mejoras y sinergias) se aplican en un solo lugar: Progression.applyTo().
+    
+
+    
     upgrades: [
-      // --- Catálogo del día 8 ---
+      
       {
         id: 'filo_afilado',
         name: 'Filo afilado',
@@ -122,7 +114,6 @@
         effect: { stat: 'waveHeal', add: 10 }
       },
 
-      // --- Catálogo nuevo del día 9 (12 mejoras más, 20 en total) ---
       {
         id: 'tajo_amplio',
         name: 'Tajo amplio',
@@ -212,9 +203,8 @@
       }
     ],
 
-    // Sinergias (día 9): si se tienen todas las mejoras de `requires` (al menos su nivel), se
-    // suman sus `effects` a los modificadores. Se calculan en Progression.getModifiers(), junto
-    // con las mejoras, y se muestran en la carta que las activa y en el resultado.
+    
+    
     synergies: [
       {
         id: 'corte_danzante',
@@ -257,6 +247,13 @@
         desc: 'Tajo amplio + Filo largo: +10 % de área y +10 % de alcance de los ataques ligeros.',
         requires: [{ id: 'tajo_amplio', level: 1 }, { id: 'filo_largo', level: 1 }],
         effects: [{ stat: 'areaMul', mul: 1.1 }, { stat: 'lightReachMul', mul: 1.1 }]
+      },
+      {
+        id: 'paso_relampago',
+        name: 'Paso relámpago',
+        desc: 'Viento en los talones + Ritmo cortante: +10 % de velocidad de ataque y -10 % de enfriamiento de esquiva.',
+        requires: [{ id: 'viento_ligero', level: 1 }, { id: 'ritmo_cortante', level: 1 }],
+        effects: [{ stat: 'attackSpeed', mul: 1.1 }, { stat: 'dodgeCooldownMul', mul: 0.9 }]
       },
       {
         id: 'parry_maestro',

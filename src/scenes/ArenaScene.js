@@ -18,6 +18,7 @@
     this.characterId = (DS.Characters && DS.Characters.resolve)
       ? DS.Characters.resolve(deps.character)
       : ((DS.CHARACTER_CONFIG && DS.CHARACTER_CONFIG.defaultId) || 'tanjiro');
+    this.styleId = '';
     this.debugHitboxes = false;
     this.time = 0;
     // Día 23: VFX (parry, muerte, impactos) y sincronía de animación del jugador.
@@ -31,6 +32,12 @@
 
   ArenaScene.prototype.setCharacter = function (id) {
     if (DS.Characters && DS.Characters.resolve) this.characterId = DS.Characters.resolve(id);
+    if (this.styleId && !(DS.Characters && DS.Characters.styleFor && DS.Characters.styleFor(this.characterId, this.styleId))) this.styleId = '';
+  };
+
+  ArenaScene.prototype.setStyle = function (id) {
+    this.styleId = (id && DS.Characters && DS.Characters.styleFor && DS.Characters.styleFor(this.characterId, id)) ? id : '';
+    return this.styleId;
   };
 
   ArenaScene.prototype.enter = function () {
@@ -40,7 +47,7 @@
     this.player.reset(a.width / 2, a.height / 2);
     this.dummy.reset();
     this.combat.reset();
-    if (DS.Characters) DS.Characters.applyTo(this.combat, this.player, this.characterId);
+    if (DS.Characters) DS.Characters.applyTo(this.combat, this.player, this.characterId, null, this.styleId);
     this.camera.setWorldSize(a.width, a.height);
     this.camera.snapTo(this.player.x, this.player.y);
     if (this.effects) this.effects.reset();

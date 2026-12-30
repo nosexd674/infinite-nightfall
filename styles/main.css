@@ -76,6 +76,7 @@ html, body {
 }
 
 .screen[hidden], .hud[hidden], .controls-panel[hidden] { display: none; }
+.mode-select[hidden] { display: none; }
 
 .screen-dim { background: rgba(5, 4, 10, 0.72); }
 

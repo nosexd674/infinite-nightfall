@@ -56,6 +56,7 @@
     this.characterId = (DS.Characters && DS.Characters.resolve)
       ? DS.Characters.resolve(deps.character)
       : ((DS.CHARACTER_CONFIG && DS.CHARACTER_CONFIG.defaultId) || 'tanjiro');
+    this.styleId = '';
     this.debugHitboxes = false;
     this.time = 0;
     // Día 27: listas y objetos de trabajo reutilizados en cada `update` (menos basura por fotograma).
@@ -69,7 +70,14 @@
   /** Elige el personaje de la próxima partida (id de DS.CHARACTER_CONFIG). */
   RunScene.prototype.setCharacter = function (id) {
     if (DS.Characters && DS.Characters.resolve) this.characterId = DS.Characters.resolve(id);
+    if (this.styleId && !(DS.Characters && DS.Characters.styleFor && DS.Characters.styleFor(this.characterId, this.styleId))) this.styleId = '';
     return this.getCharacter();
+  };
+
+  /** Elige el estilo alternativo del personaje actual ('' = base; desconocido = base). */
+  RunScene.prototype.setStyle = function (id) {
+    this.styleId = (id && DS.Characters && DS.Characters.styleFor && DS.Characters.styleFor(this.characterId, id)) ? id : '';
+    return this.styleId;
   };
 
   /** Personaje configurado (datos completos) o null. */
@@ -326,7 +334,7 @@
 
   /** Único punto de aplicación de la build: personaje + mejoras/sinergias encima. */
   RunScene.prototype._applyBuild = function () {
-    if (DS.Characters) DS.Characters.applyTo(this.combat, this.player, this.characterId, this.progression);
+    if (DS.Characters) DS.Characters.applyTo(this.combat, this.player, this.characterId, this.progression, this.styleId);
     else this.progression.applyTo(this.combat, this.player);
   };
 

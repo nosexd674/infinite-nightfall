@@ -43,6 +43,8 @@
     // Personaje elegido en el menú (día 16): se recuerda en memoria; partida y entrenamiento
     // lo usan. Tanjiro es el de por defecto.
     var selectedCharacter = (DS.CHARACTER_CONFIG && DS.CHARACTER_CONFIG.defaultId) || 'tanjiro';
+    // Estilo alternativo elegido (día 39): '' = estilo base del personaje.
+    var selectedStyle = '';
     // Arena elegida en el menú (día 18): se recuerda en memoria; el entrenamiento usa el patio.
     var selectedArena = (DS.Arena && DS.Arena.defaultId) ? DS.Arena.defaultId() : 'patio';
     // Modo de juego elegido en el menú (día 21): se recuerda en memoria; la partida, el reintento
@@ -84,8 +86,10 @@
         // El personaje elegido en el menú (SessionFlow lo recuerda) se pasa a la escena.
         if (flow.character) selectedCharacter = flow.character;
         if (flow.gameMode) selectedMode = flow.gameMode;
+        selectedStyle = flow.style || '';
         runScene.setMode(selectedMode);
         runScene.setCharacter(selectedCharacter);
+        runScene.setStyle(selectedStyle);
         runScene.setArena(selectedArena);
         // Si venimos del resultado (reintentar), la escena 'run' ya está activa: se reinicia a mano.
         if (scenes.currentName === 'run') runScene.enter();
@@ -294,6 +298,7 @@
       loop.setPaused(false);
       input.clear();
       arenaScene.setCharacter(selectedCharacter); // el entrenamiento usa el personaje elegido
+      arenaScene.setStyle(selectedStyle);
       scenes.change('arena');
       audioMusic('run');
       DS.Screens.showArena();
@@ -469,7 +474,14 @@
         if (!DS.Characters || !DS.Characters.has(id)) return;
         selectedCharacter = id;
         flow.setCharacter(id);
-        DS.Screens.setCharacter(DS.Characters.get(id));
+        selectedStyle = flow.style || '';
+        DS.Screens.setCharacter(DS.Characters.get(id), selectedStyle);
+        audioPlay('select');
+      },
+      onSelectStyle: function (id) {
+        flow.setStyle(id || '');
+        selectedStyle = flow.style || '';
+        DS.Screens.setStyle(selectedStyle);
         audioPlay('select');
       },
       onSelectArena: function (id) {
@@ -509,10 +521,12 @@
       if (DS.Arena && DS.Arena.has(flow.selection.arena)) selectedArena = flow.selection.arena;
     }
     // Se aplican los valores cargados (si no cambian, set* no reescribe el guardado).
+    selectedStyle = flow.style || '';
     flow.setCharacter(selectedCharacter);
+    flow.setStyle(selectedStyle);
     flow.setGameMode(selectedMode);
     flow.setArena(selectedArena);
-    if (DS.Characters && DS.Screens.setCharacter) DS.Screens.setCharacter(DS.Characters.get(selectedCharacter));
+    if (DS.Characters && DS.Screens.setCharacter) DS.Screens.setCharacter(DS.Characters.get(selectedCharacter), selectedStyle);
     if (DS.Arena && DS.Screens.setArena) DS.Screens.setArena(DS.Arena.get(selectedArena));
     if (DS.ModeConfig && DS.Screens.setMode) DS.Screens.setMode(DS.ModeConfig.resolve(selectedMode));
     if (DS.Screens.setRecords) DS.Screens.setRecords(flow.records);

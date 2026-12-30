@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.26.0 (día 38 — modo Desafío con semilla fija y récords por personaje, y sinergia «Parry maestro»; 470 pruebas en verde).**
+**Versión: v1.27.0 (día 39 — cuarta arma/estilo para Zenitsu: Dios del Trueno, selector en el menú y sinergia «Paso relámpago»; 478 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -110,47 +110,31 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 
 ## Audio y contraste alto
 
-- **Audio original** sintetizado con Web Audio (sin archivos de sonido). El navegador exige un
-  gesto: el audio se activa con el primer clic o toque (por ejemplo, **Iniciar partida**). El menú
-  muestra «Audio: toca la pantalla para activarlo.».
-- En **Opciones de audio** (menú): deslizadores de **Música** (60 % por defecto) y **Efectos**
-  (80 %), y botón **Silencio: sí/no**. Se guardan.
-- **Contraste alto (opcional):** botón «Contraste alto: sí/no» en el menú, con texto de ayuda.
-  Sube el contraste de colores, bordes y foco (también en los botones de teclas, el tamaño táctil
-  y los controles táctiles) y se guarda en el guardado v3.
-- **Lector de pantalla:** una región discreta (`#sr-announcer`, `role=status`, `aria-live=polite`)
-  anuncia **solo estados importantes**: oleada o ronda nueva, vida baja (al cruzar el 25 %, una vez
-  y se rearma al recuperarse), aparición de jefe y cambio de fase, subida de nivel con cartas y
-  fin de la partida (derrota o victoria). Los textos que cambian cada fotograma (FPS, combo, reloj,
-  objetivo) no son regiones vivas: no hay ruido de fondo.
-- **Accesibilidad:** ningún texto baja de 9 px; el foco es visible; la intro, la pausa, las cartas
-  y el resultado son diálogos modales con foco automático; la pausa recuerda las teclas; el HUD se
-  atenúa si el personaje queda debajo y el panel del jefe se oculta en pantallas estrechas.
-  El lector de pantalla real (TalkBack/VoiceOver) no se ha podido probar en la nube (NV).
+- **Audio original** con Web Audio (sin archivos). Se activa con el primer clic o toque; el menú muestra «Audio: toca la pantalla para activarlo.». En **Opciones de audio**: **Música** (60 %), **Efectos** (80 %) y **Silencio: sí/no**; se guardan.
+- **Contraste alto (opcional):** botón «Contraste alto: sí/no» en el menú; sube el contraste y se guarda en v3.
+- **Lector de pantalla:** `#sr-announcer` (`aria-live=polite`) anuncia solo oleada, vida baja, jefe, nivel y fin de partida. El lector real (TalkBack/VoiceOver) no se ha probado en la nube (NV).
+- **Accesibilidad:** textos ≥ 9 px, foco visible, diálogos modales y HUD atenuado si tapa al personaje.
 
 ## Solución de problemas
 
 - **No se oye nada:** el audio necesita un gesto (pulsa **Iniciar partida** o toca la pantalla);
   revisa **Silencio**, los deslizadores y el volumen multimedia del móvil.
-- **No aparecen los controles táctiles:** solo salen en pantallas táctiles y dentro de la partida
-  o el entrenamiento. Si te parecen pequeños o grandes, cambia **Táctil: Pequeño / Normal / Grande**
-  en el menú.
-- **Una tecla remapeada no responde:** en el menú, **Teclas** → **Restablecer teclas**; o pulsa
-  **Esc** durante la captura para cancelar.
-- **No se guardan los récords o los ajustes:** modo privado/incógnito o almacén bloqueado; se
-  juega en memoria y el menú lo avisa.
-- **El menú avisa de que el guardado se recuperó:** estaba corrupto o era de una versión más
-  nueva; se usaron valores por defecto.
-- **Una tecla de ataque no responde:** si se pulsó durante la oferta de cartas se descarta a
-  propósito; elige la carta y vuelve a pulsar.
-- **La imagen se ve pequeña o descentrada:** el escalado es pixel-perfect; por debajo de 384 px de
-  ancho el ajuste no es entero (a propósito). En el móvil, gira a horizontal.
-- **Va lento:** cierra otras pestañas o usa un navegador actualizado; el juego apunta a 60 FPS y
-  se degrada a 30 FPS sin romper la simulación.
-- **Abrir `index.html` en Android desde el gestor de archivos:** no está verificado; usa la URL
-  publicada o un servidor local.
+- **No aparecen los controles táctiles:** solo salen en pantallas táctiles y dentro de la partida o el entrenamiento; usa **Táctil: Pequeño / Normal / Grande**.
+- **Una tecla remapeada no responde:** **Teclas** → **Restablecer teclas**; **Esc** cancela.
+- **No se guardan los récords o los ajustes:** modo privado o almacén bloqueado; el menú lo avisa.
+- **El menú avisa de que el guardado se recuperó:** estaba corrupto o era de versión más nueva; se usaron valores por defecto.
+- **Una tecla de ataque no responde:** se descarta durante las cartas; elige la carta y vuelve a pulsar.
+- **La imagen se ve pequeña o descentrada:** el escalado es pixel-perfect; gira a horizontal en el móvil.
+- **Va lento:** cierra pestañas o actualiza el navegador; apunta a 60 FPS y baja a 30 sin romper la simulación.
+- **Abrir `index.html` en Android desde el gestor de archivos:** no verificado; usa la URL publicada o un servidor local.
 
 Auditoría y plan están en `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio, fuera del zip).
+
+## Novedades de la v1.27.0 (día 39 — cuarta arma/estilo para Zenitsu: Dios del Trueno, selector en el menú y sinergia «Paso relámpago»)
+
+- **Zenitsu · Dios del Trueno:** estilo alternativo (`zenitsu_rayo`) con 85 PV, 55 de resistencia, 142 px/s, cadena de 4 golpes (8/9/10/15), pesado 27, parry de 120 ms y habilidades «Corte dorado», «Guardia del trueno» y «Dios del Trueno». Se elige con «Base / Dios del Trueno» bajo el personaje; incluye sprite con hoja dorada.
+- **Guardado:** `selection.style` opcional en v3; récords y Desafío siguen igual.
+- **Sinergia «Paso relámpago»:** Viento en los talones + Ritmo cortante → +10 % de velocidad de ataque y -10 % de enfriamiento de esquiva. 20 mejoras y 8 sinergias. Sin cambios en oleadas, escalado ni jefe 20. 478 pruebas en verde.
 
 ## Novedades de la v1.26.0 (día 38 — modo Desafío con semilla fija, récords por personaje y sinergia «Parry maestro»)
 
@@ -187,6 +171,7 @@ Desde la oleada 20 la tropa no se satura: formaciones tardías (`asedio`, `guard
 
 **Novedades de la v1.17.0 (día 29):** documentación final y publicación (396 pruebas).
 
+- **v1.27.0 (día 39):** estilo Dios del Trueno para Zenitsu, selector en el menú, sinergia «Paso relámpago»; 478 pruebas.
 - **v1.26.0 (día 38):** modo Desafío con semilla fija y récord por personaje, sinergia «Parry maestro»; 470 pruebas.
 - **v1.25.0 (día 37):** cierre de BUG-09 y BUG-11, rendimiento con perfil Medio y auditoría de `file://`; 463 pruebas.
 

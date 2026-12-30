@@ -24,6 +24,7 @@
     this.result = null;   // último resultado { outcome, stats, ... }
     this.runCount = 0;    // cuántas partidas se han iniciado en esta sesión de la app
     this.character = 'tanjiro'; // personaje elegido en el menú (id de DS.CHARACTER_CONFIG, día 16)
+    this.style = ''; // estilo alternativo opcional (id de DS.CHARACTER_CONFIG.styles, día 39)
     // Modo de juego (día 21): 'survival' (sin techo) o 'arcade' (5 rondas con jefe final).
     this.gameMode = (DS.ModeConfig && DS.ModeConfig.defaultId) ? DS.ModeConfig.defaultId() : 'survival';
     // Récords por modo (día 21): { [modeId]: entrada } (ver DS.ModeRecords). Desde el día 22 se
@@ -62,6 +63,10 @@
       if (DS.ModeConfig && DS.ModeConfig.has && DS.ModeConfig.has(st.selection.mode)) this.gameMode = st.selection.mode;
       if (st.selection.character) this.character = st.selection.character;
       if (st.selection.arena) this.selection.arena = st.selection.arena;
+      if (st.selection.style && DS.Characters && DS.Characters.styleFor && DS.Characters.styleFor(this.character, st.selection.style)) {
+        this.style = st.selection.style;
+        this.selection.style = st.selection.style;
+      }
     }
     if (st.audio) this.audio = (DS.Save && DS.Save.sanitizeAudio) ? DS.Save.sanitizeAudio(st.audio) : st.audio;
     if (st.ux) this.ux = (DS.Save && DS.Save.sanitizeUx) ? DS.Save.sanitizeUx(st.ux) : st.ux;
@@ -84,7 +89,7 @@
     var state = {
       version: (DS.SAVE_CONFIG && DS.SAVE_CONFIG.version) || 1,
       records: this.records,
-      selection: { mode: this.gameMode, character: this.character, arena: this.selection.arena },
+      selection: (function (sel, style) { if (style) sel.style = style; return sel; })({ mode: this.gameMode, character: this.character, arena: this.selection.arena }, this.style),
       unlocks: DS.Save.allUnlocks ? DS.Save.allUnlocks() : undefined,
       audio: { music: this.audio.music, sfx: this.audio.sfx, muted: !!this.audio.muted },
       ux: { highContrast: !!(this.ux && this.ux.highContrast), touchSize: (this.ux && this.ux.touchSize) || 'normal', quality: (this.ux && this.ux.quality) || 'high' },
@@ -125,9 +130,25 @@
       var changed = this.character !== id;
       this.character = id;
       this.selection.character = id;
+      if (this.style && !(DS.Characters && DS.Characters.styleFor && DS.Characters.styleFor(id, this.style))) {
+        this.style = '';
+        delete this.selection.style;
+        changed = true;
+      }
       if (changed) this.persist();
     }
     return this.character;
+  };
+
+  /** Recuerda el estilo alternativo del personaje actual ('' o desconocido = estilo base). */
+  SessionFlow.prototype.setStyle = function (id) {
+    var valid = (id && DS.Characters && DS.Characters.styleFor && DS.Characters.styleFor(this.character, id)) ? id : '';
+    if (valid !== this.style) {
+      this.style = valid;
+      if (valid) this.selection.style = valid; else delete this.selection.style;
+      this.persist();
+    }
+    return this.style;
   };
 
   /** Recuerda la arena elegida (ajustes, día 22) y la guarda. Un id desconocido no cambia nada. */

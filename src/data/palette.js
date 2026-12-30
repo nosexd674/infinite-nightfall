@@ -1,7 +1,5 @@
-/* Paleta unificada del juego (día 23): nombres, valores y qué usa cada color.
-   Arte original y procedural: no hay imágenes ni recursos externos. Toda la paleta vive aquí;
-   `DS.Palette.hex(nombre)` devuelve el valor y `DS.Palette.list()` la lista para pruebas y docs
-   (`docs/PALETA.md`). */
+
+
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -9,7 +7,7 @@
   DS.PALETTE = {
     name: 'Noche de la Mariposa',
     colors: {
-      // --- Escenario (suelo, muros, noche) ---
+      
       'ink': { hex: '#0b0a12', use: 'contorno oscuro, texto con sombra, fondo de barras' },
       'night': { hex: '#07060c', use: 'fondo exterior de la arena' },
       'floorA': { hex: '#1b1828', use: 'baldosa clara del suelo' },
@@ -20,7 +18,6 @@
       'shadow': { hex: 'rgba(0, 0, 0, 0.35)', use: 'sombra bajo el jugador, enemigos y maniquí' },
       'shadowSoft': { hex: 'rgba(0, 0, 0, 0.28)', use: 'sombra de pilares y obstáculos' },
 
-      // --- Jugador: tonos compartidos ---
       'skin': { hex: '#f0c8a0', use: 'piel de Tanjiro y Zenitsu' },
       'skinShade': { hex: '#d9a87e', use: 'sombra de la piel (cuello, manos)' },
       'eye': { hex: '#1b1420', use: 'ojos de Tanjiro y Zenitsu' },
@@ -29,7 +26,6 @@
       'hilt': { hex: '#1e2a3a', use: 'empuñadura de la katana' },
       'hiltGold': { hex: '#ffd75a', use: 'tsuba (guarda) dorada de la katana' },
 
-      // --- Tanjiro: haori verde a cuadros, pelo castaño rojizo ---
       'tanjiro.haori': { hex: '#2f7a5f', use: 'haori verde de Tanjiro (base)' },
       'tanjiro.haoriLight': { hex: '#3d9a78', use: 'cuadros claros del haori de Tanjiro' },
       'tanjiro.hair': { hex: '#3a1c1c', use: 'pelo castaño rojizo de Tanjiro' },
@@ -37,14 +33,12 @@
       'tanjiro.scar': { hex: '#c85a3c', use: 'marca de la frente de Tanjiro' },
       'tanjiro.earring': { hex: '#f3ead9', use: 'pendiente hanafuda de Tanjiro' },
 
-      // --- Zenitsu: haori amarillo con triángulos, pelo amarillo ---
       'zenitsu.haori': { hex: '#e8a33d', use: 'haori amarillo anaranjado de Zenitsu' },
       'zenitsu.triangle': { hex: '#f7e6c4', use: 'triángulos crema del haori de Zenitsu' },
       'zenitsu.hair': { hex: '#f2c14e', use: 'pelo amarillo de Zenitsu' },
       'zenitsu.hairShade': { hex: '#c97a2b', use: 'puntas y sombra del pelo de Zenitsu' },
       'zenitsu.belt': { hex: '#8e5a1f', use: 'cinturón de Zenitsu' },
 
-      // --- Inosuke: torso desnudo, pantalón de piel, máscara de jabalí ---
       'inosuke.skin': { hex: '#e8b58c', use: 'torso y brazos de Inosuke' },
       'inosuke.pants': { hex: '#2e3350', use: 'pantalón de piel de Inosuke' },
       'inosuke.pantsHi': { hex: '#4a5178', use: 'brillo del pantalón de Inosuke' },
@@ -53,7 +47,6 @@
       'inosuke.snout': { hex: '#e8b0a0', use: 'hocico de la máscara de Inosuke' },
       'inosuke.blade': { hex: '#aab4c8', use: 'las dos espadas de Inosuke' },
 
-      // --- Enemigos principales ---
       'enemy.stalker.body': { hex: '#5a2e48', use: 'cuerpo del acechador' },
       'enemy.stalker.body2': { hex: '#7c3f60', use: 'hombros y lomo del acechador' },
       'enemy.stalker.horn': { hex: '#2a1424', use: 'cuernos y garras del acechador' },
@@ -70,7 +63,6 @@
       'enemy.harrier.eye': { hex: '#8ff0ff', use: 'ojo, punto de mira y dardo del hostigador' },
       'enemy.harrier.mark': { hex: '#3fb8ff', use: 'marca de aparición y línea de tiro del hostigador' },
 
-      // --- Enemigos nuevos del día 19 con sprite del día 31 ---
       'enemy.ambusher.body': { hex: '#2f3d2b', use: 'capa y cuerpo del emboscador' },
       'enemy.ambusher.body2': { hex: '#41573a', use: 'capucha y hombros del emboscador' },
       'enemy.ambusher.horn': { hex: '#141c12', use: 'hojas cortas y sombra del emboscador' },
@@ -84,7 +76,6 @@
       'enemy.support.horn': { hex: '#15252b', use: 'talismán del demonio de apoyo' },
       'enemy.support.eye': { hex: '#b8ffd9', use: 'ojos y luz del demonio de apoyo' },
 
-      // --- Jefes (fase 1 y fase 2), sprites del día 31 ---
       'boss.mano.body': { hex: '#3b1b3f', use: 'palma del Demonio de la mano (fase 1)' },
       'boss.mano.body2': { hex: '#6d2f5e', use: 'muñeca y nudillos de la mano (fase 1)' },
       'boss.mano.horn': { hex: '#1a0c1e', use: 'garras, cuernos y pupila de la mano (fase 1)' },
@@ -110,7 +101,6 @@
       'boss.tormenta2.horn': { hex: '#281028', use: 'capucha y jirones en fase 2' },
       'boss.tormenta2.eye': { hex: '#ff7ad9', use: 'ojos y chispas de la tormenta en fase 2' },
 
-      // --- Maniquí de entrenamiento (sprite del día 31) ---
       'dummy.post': { hex: '#6b4a2e', use: 'poste y base del maniquí' },
       'dummy.straw': { hex: '#c9a25c', use: 'cuerpo de paja del maniquí' },
       'dummy.straw2': { hex: '#a8834a', use: 'sombras y brazos de paja del maniquí' },
@@ -118,7 +108,6 @@
       'dummy.head': { hex: '#d8c08a', use: 'cabeza del maniquí' },
       'dummy.target': { hex: '#b3384a', use: 'diana y marcas del maniquí' },
 
-      // --- VFX (prioritarios del día 23) ---
       'vfx.trailLight': { hex: '#bfe9ff', use: 'estela de la katana (ataque ligero)' },
       'vfx.trailHeavy': { hex: '#ffd9b0', use: 'estela de la katana (ataque pesado)' },
       'vfx.waterHi': { hex: '#e8fbff', use: 'onda de agua, borde claro' },
@@ -138,7 +127,6 @@
       'vfx.deathDark': { hex: '#3a1c3a', use: 'partículas de muerte, oscuro' },
       'vfx.slash': { hex: '#f3ead9', use: 'texto de avisos («¡PARRY!») y bordes claros' },
 
-      // --- Interfaz en Canvas ---
       'hud.hpBg': { hex: 'rgba(11, 10, 18, 0.85)', use: 'fondo de la barra de vida enemiga' },
       'hud.hpHigh': { hex: '#ff8a3c', use: 'barra de vida enemiga (> 40 %)' },
       'hud.hpLow': { hex: '#ff4a5e', use: 'barra de vida enemiga (≤ 40 %)' }
@@ -165,7 +153,7 @@
       }
       return out;
     },
-    /** Lista de valores hex de un prefijo (p. ej. 'vfx.') para comprobar que un color es de paleta. */
+
     values: function () {
       var out = {};
       var cols = (DS.PALETTE && DS.PALETTE.colors) || {};

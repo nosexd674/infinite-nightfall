@@ -47,6 +47,38 @@
       return ch ? ch.id : Characters.defaultId();
     },
 
+    /** Estilos alternativos de un personaje, en orden de configuración. */
+    stylesFor: function (id) {
+      var c = cfg(), list = c.styles || {}, order = c.styleOrder || [], out = [];
+      for (var i = 0; i < order.length; i++) {
+        var st = list[order[i]];
+        if (st && st.character === id) out.push(st);
+      }
+      return out;
+    },
+
+    /** Estilo `styleId` si existe y pertenece al personaje `id`; si no, null. */
+    styleFor: function (id, styleId) {
+      var list = cfg().styles || {};
+      var st = styleId && Object.prototype.hasOwnProperty.call(list, styleId) ? list[styleId] : null;
+      return (st && st.character === id) ? st : null;
+    },
+
+    /** Personaje con el estilo alternativo aplicado (copia; no modifica los datos base). */
+    build: function (id, styleId) {
+      var base = Characters.get(id);
+      if (!base) return null;
+      var st = Characters.styleFor(base.id, styleId);
+      if (!st) return base;
+      var out = {}, k;
+      for (k in base) if (Object.prototype.hasOwnProperty.call(base, k)) out[k] = base[k];
+      for (k in st) if (Object.prototype.hasOwnProperty.call(st, k)) out[k] = st[k];
+      out.baseId = base.id;
+      out.id = base.id;
+      out.styleId = st.id;
+      return out;
+    },
+
     /**
      * Aplica el personaje `id` a la partida:
      * - combat.setCharacter(personaje): configuración de combate y cadena del personaje.
@@ -55,11 +87,15 @@
      *   (vida, resistencia, velocidad y daño base del personaje).
      * Devuelve el personaje aplicado (o null si no hay datos).
      */
-    applyTo: function (combat, player, id, progression) {
-      var ch = Characters.get(id);
+    applyTo: function (combat, player, id, progression, styleId) {
+      var ch = Characters.build(id, styleId);
+      var st = ch ? Characters.styleFor(ch.id, styleId) : null;
       if (!ch) return null;
       if (combat && typeof combat.setCharacter === 'function') combat.setCharacter(ch);
-      if (player) player.characterId = ch.id;
+      if (player) {
+        player.characterId = ch.id;
+        player.styleId = st ? (st.sprite || st.id) : '';
+      }
       var base = { maxHp: ch.maxHp, maxStamina: ch.stamina, moveSpeed: ch.speed, damageMul: ch.damageMul };
       if (progression && typeof progression.applyTo === 'function') {
         progression.applyTo(combat, player, base);
