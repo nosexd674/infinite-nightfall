@@ -27,9 +27,11 @@
     step: 0.01,            // los multiplicadores se redondean a tramos de 0,01
     curve: {
       // Multiplicador de vida máxima (y por tanto de la vida total de la oleada).
-      hp: { lin: 0.05, quad: 0.0025, max: 4.8 },
+      // Día 36: quad 0.0025 -> 0.0022 (curva algo más suave desde la oleada 14; ver D-160).
+      hp: { lin: 0.05, quad: 0.0022, max: 4.8 },
       // Multiplicador de daño de los golpes y dardos.
-      damage: { lin: 0.025, quad: 0.0006, max: 2.2 },
+      // Día 36: quad 0.0006 -> 0.00045 (golpes algo menos duros desde la oleada 14; ver D-160).
+      damage: { lin: 0.025, quad: 0.00045, max: 2.2 },
       // Multiplicador de velocidad de movimiento (persecución, retroceso y dardos).
       speed: { lin: 0.006, quad: 0, max: 1.2 },
       // Multiplicador de XP que da cada demonio derrotado (recompensa de los enemigos).

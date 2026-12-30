@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.23.0 (día 35 — calidad visual, bot de simulación y kit de pruebas con personas; 446 pruebas en verde).**
+**Versión: v1.24.0 (día 36 — deuda de QA, balance del jefe 20 y la oleada 14, y lista para Android; 454 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -152,6 +152,12 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 La auditoría del proyecto está en `docs/AUDITORIA_ENTREGA.md` y el plan post-lanzamiento en
 `docs/PLAN_POST_LANZAMIENTO.md` (en el repositorio, no en este zip).
 
+## Novedades de la v1.24.0 (día 36 — deuda de QA, balance del jefe 20 y la oleada 14, y lista para Android)
+
+- **Balance:** el jefe de las patas (oleada 20) tiene 320 PV base (877 en la oleada 20; antes 969), avisos más largos (760/820 ms y 600/640 ms), enfriamiento de fase 2 de 880 ms y menos presión de adds. La embestida sigue sin poderse bloquear. La curva de escalado es algo más suave desde la oleada 14.
+- **Android:** lista de comprobación paso a paso en `docs/PLAYTEST.md` (repositorio).
+- **Pruebas:** 454 en verde. Las sesiones con personas y el Android físico real siguen **NV**.
+
 ## Novedades de la v1.23.0 (día 35 — calidad visual y kit de pruebas)
 
 - **Calidad: Alta / Media** en el menú (guardada en `ux.quality`; compatible con guardados anteriores). **Media** quita sombras, estela, ondas y destello y deja el 30 % de partículas; no cambia la partida. Úsala en un Android medio si notas tirones.
@@ -159,22 +165,7 @@ La auditoría del proyecto está en `docs/AUDITORIA_ENTREGA.md` y el plan post-l
 
 ## Novedades de la v1.22.0 (día 34 — dificultad percibida y variedad desde la oleada 20)
 
-La parte tardía se siente distinta: desde la oleada 20 la tropa ya no se llena de brutos.
-
-- **Formaciones tardías:** las oleadas sin jefe desde la 20 rotan tres formaciones (`asedio`,
-  `guardia`, `estela`) con 16 plazas de arquetipos mezclados (5-7 brutos), un evento de arena
-  propio y un ritmo propio. Las oleadas 1-19 no cambian; las de jefe (20, 30, 40...) no llevan
-  formación ni evento.
-- **Segunda acometida:** a mitad de la oleada tardía el ritmo de aparición se acelera (`gapMul`
-  0,75-0,95) y se avisa con «¡SEGUNDA ACOMETIDA!». Los avisos, el turno y el respiro no cambian.
-- **Eventos de arena tardíos:** `ceniza` (los demonios ven menos), `marea` (más rápidos y ven
-  menos) y `vendaval` (empuje más fuerte); solo aparecen en la parte tardía.
-- **Dificultad:** `power` (amenaza + presión + rampa) sube 58 → 60 → 61 → 62 → 63 → 64 y se queda
-  acotada en 64; el escalado de estadísticas sigue hasta el nivel 30 y se congela después.
-- **Pruebas:** `tests/late.test.js` (7 nuevas) → **435 pruebas en verde**. Capturas
-  `docs/capturas/dia34-oleada-*.png` (en el repositorio, no en el zip). **NV:** sesiones con
-  personas, Android físico, `file://`, HTTP/2 real, otros navegadores, sensación de juego y
-  escucha real.
+Desde la oleada 20 la tropa no se satura: formaciones tardías (`asedio`, `guardia`, `estela`), segunda acometida avisada y eventos de arena tardíos; `power` sube hasta 64 y se queda acotado.
 
 **Novedades de la v1.21.0 (día 33 — accesibilidad):** remapeo de teclas desde el menú (botón
 **Teclas**, aviso de tecla ocupada, **Restablecer teclas**), guardado v3 con migración (`controls` y
@@ -195,6 +186,7 @@ y paquete de entrega (402 pruebas).
 
 ## Versiones anteriores (resumen)
 
+- **v1.24.0 (día 36):** jefe de las patas más justo (877 PV en la oleada 20), curva de escalado más suave, QA revisada y lista para Android físico; 454 pruebas.
 - **v1.23.0 (día 35):** calidad visual Alta/Media, bot de simulación y kit de pruebas con personas (446 pruebas).
 - **v1.22.0 (día 34):** dificultad percibida y variedad desde la oleada 20: formaciones tardías, segunda acometida, eventos de arena desde la 20 y dificultad `power` monótona y acotada (435 pruebas).
 - **v1.21.0 (día 33):** accesibilidad: remapeo de teclas desde el menú, guardado v3 con migración, tamaño táctil Pequeño/Normal/Grande, revisión del contraste alto y anuncios del lector de pantalla (428 pruebas).

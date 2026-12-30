@@ -119,7 +119,7 @@
       id: 'patas',
       name: 'Demonio de las patas',
       shape: 'patas',
-      maxHp: 340,
+      maxHp: 320, // día 36: 340 -> 320 (-5,9 %); con el escalado nuevo, nivel 20: 969 -> 877 PV
       halfW: 22,
       halfH: 18,
       speed: 38,
@@ -166,22 +166,22 @@
           1: {
             cooldownMs: 1150,
             sequence: ['pinza', 'embestida'],
-            pinza: { reach: 84, width: 20, telegraphMs: 720 },
-            embestida: { reach: 130, width: 26, telegraphMs: 780, dashSpeed: 470 }
+            pinza: { reach: 84, width: 20, telegraphMs: 760 },
+            embestida: { reach: 130, width: 26, telegraphMs: 820, dashSpeed: 470 }
           },
           2: {
-            cooldownMs: 860,
+            cooldownMs: 880,
             sequence: ['pinza', 'embestida', 'pinza'],
-            pinza: { reach: 96, width: 22, telegraphMs: 560 },
-            embestida: { reach: 180, width: 30, telegraphMs: 600, dashSpeed: 560 }
+            pinza: { reach: 96, width: 22, telegraphMs: 600 },
+            embestida: { reach: 180, width: 30, telegraphMs: 640, dashSpeed: 560 }
           }
         }
       },
       adds: {
         type: 'ambusher',
         fromPhase: 2,
-        firstDelayMs: 1700,
-        everyMs: 8500,
+        firstDelayMs: 2200,
+        everyMs: 9500,
         maxAlive: 2,
         maxTotal: 3
       },
