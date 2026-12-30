@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.24.0 (día 36 — deuda de QA, balance del jefe 20 y la oleada 14, y lista para Android; 454 pruebas en verde).**
+**Versión: v1.25.0 (día 37 — cierre de BUG-09 y BUG-11, rendimiento con perfil Medio en oleadas 21-30 y auditoría de file://; 463 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -152,6 +152,11 @@ lanzarla y el enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 La auditoría del proyecto está en `docs/AUDITORIA_ENTREGA.md` y el plan post-lanzamiento en
 `docs/PLAN_POST_LANZAMIENTO.md` (en el repositorio, no en este zip).
 
+## Novedades de la v1.25.0 (día 37 — cierre de BUG-09 y BUG-11, rendimiento con perfil Medio en oleadas 21-30 y auditoría de file://)
+
+- **BUG-09 y BUG-11:** cerrados y verificados (48 combinaciones de HUD del jefe sin desbordes; pulsaciones de combate durante las cartas descartadas; las teclas mantenidas no atacan).
+- **Rendimiento:** Calidad Media en oleadas 21-30: 52-60 llamadas de dibujo y 60 FPS en Chrome de la nube; 463 pruebas en verde. `file://` y Android físico real: **NV**.
+
 ## Novedades de la v1.24.0 (día 36 — deuda de QA, balance del jefe 20 y la oleada 14, y lista para Android)
 
 - **Balance:** el jefe de las patas (oleada 20) tiene 320 PV base (877 en la oleada 20; antes 969), avisos más largos (760/820 ms y 600/640 ms), enfriamiento de fase 2 de 880 ms y menos presión de adds. La embestida sigue sin poderse bloquear. La curva de escalado es algo más suave desde la oleada 14.
@@ -184,13 +189,15 @@ y paquete de entrega (402 pruebas).
 
 **Novedades de la v1.17.0 (día 29):** documentación final y publicación (396 pruebas).
 
+- **v1.25.0 (día 37):** cierre de BUG-09 y BUG-11, rendimiento con perfil Medio en oleadas 21-30 (52-60 llamadas, 60 FPS en Chrome de la nube) y auditoría de `file://`; 463 pruebas.
+
 ## Versiones anteriores (resumen)
 
-- **v1.24.0 (día 36):** jefe de las patas más justo (877 PV en la oleada 20), curva de escalado más suave, QA revisada y lista para Android físico; 454 pruebas.
-- **v1.23.0 (día 35):** calidad visual Alta/Media, bot de simulación y kit de pruebas con personas (446 pruebas).
-- **v1.22.0 (día 34):** dificultad percibida y variedad desde la oleada 20: formaciones tardías, segunda acometida, eventos de arena desde la 20 y dificultad `power` monótona y acotada (435 pruebas).
-- **v1.21.0 (día 33):** accesibilidad: remapeo de teclas desde el menú, guardado v3 con migración, tamaño táctil Pequeño/Normal/Grande, revisión del contraste alto y anuncios del lector de pantalla (428 pruebas).
-- **v1.20.0 (día 32):** cierre de los S3 de QA: oferta siempre de 3 cartas con relleno que cura (BUG-07), la música vuelve en el acto al quitar el silencio (BUG-08); BUG-05 cerrado en la v1.19.0 (419 pruebas).
-- **v1.19.0 (día 31):** arte definitivo: sprites animados de los arquetipos nuevos, de los tres jefes (fase 1 y fase 2), del maniquí y corona dorada de las élites (411 pruebas).
-- **v1.18.0 (día 30):** entrega final y auditoría: checklist del GDD, plan post-lanzamiento y paquete de entrega (402 pruebas).
-- **v1.17.0 (día 29):** documentación final y publicación: README del jugador, guía de publicación y documentos coherentes (396 pruebas).
+- **v1.24.0 (día 36):** jefe de las patas más justo, curva más suave y lista para Android; 454 pruebas.
+- **v1.23.0 (día 35):** calidad Alta/Media, bot y kit de personas (446 pruebas).
+- **v1.22.0 (día 34):** variedad desde la oleada 20: formaciones tardías, segunda acometida y eventos (435 pruebas).
+- **v1.21.0 (día 33):** accesibilidad: remapeo de teclas, guardado v3, tamaño táctil y lector (428 pruebas).
+- **v1.20.0 (día 32):** S3 de QA: cartas de relleno y música al quitar el silencio (419 pruebas).
+- **v1.19.0 (día 31):** arte definitivo: sprites de arquetipos, jefes, maniquí y élites (411 pruebas).
+- **v1.18.0 (día 30):** entrega final, auditoría y plan (402 pruebas).
+- **v1.17.0 (día 29):** documentación final y publicación (396 pruebas).

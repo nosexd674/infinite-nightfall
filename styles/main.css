@@ -920,7 +920,7 @@ body.touch-on .touch-ui { display: block; }
 
 /* BUG-09: el nombre del jefe y el aviso de su ataque nunca se parten en dos líneas. */
 .hud-dummy-name, .hud-dummy-text { white-space: nowrap; }
-.hud-dummy.is-boss { gap: 3px; padding: 2px 3px; max-width: calc(100% - 6px); }
+.hud-dummy.is-boss { gap: 3px; padding: 2px 3px; max-width: calc(100% - 6px); overflow: hidden; }
 .hud-dummy.is-boss .hud-dummy-name { font-size: 9px; letter-spacing: 0; }
 .hud-dummy.is-boss .hud-dummy-bar { width: 28px; }
 .hud-dummy.is-boss .hud-dummy-text { min-width: 0; font-size: 9px; }
