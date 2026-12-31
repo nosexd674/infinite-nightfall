@@ -106,6 +106,26 @@
         h2: { id: 'tajo_circular', name: 'Tajo circular', kind: 'area', desc: 'Giro de hojas alrededor', cooldownMs: 6500, startupMs: 150, activeMs: 260, recoveryMs: 380, damage: 19, hits: 2, radius: 64, hitstop: 50, knockback: 260, postureDamage: 40 },
         ult: { id: 'furia_colmillos', name: 'Furia de colmillos', kind: 'spin', desc: 'Torbellino de dos hojas', cooldownMs: 25000, startupMs: 230, activeMs: 680, recoveryMs: 560, damage: 21, hits: 6, radius: 78, hitstop: 40, knockback: 140, postureDamage: 70 }
       }
+    },
+    tanjiro_sol: {
+      id: 'tanjiro_sol', character: 'tanjiro', short: 'Marca solar',
+      name: 'Tanjiro · Marca solar',
+      desc: 'Estilo alternativo · marca solar · más daño y velocidad; menos vida y parry más corto.',
+      maxHp: 95, stamina: 62, speed: 128, damageMul: 1.12,
+      lightChain: [
+        { id: 'light1', damage: 9, startup: 62, active: 64, recovery: 150, reach: 34, width: 38, arc: 110, hitstop: 44, knockback: 75 },
+        { id: 'light2', damage: 10, startup: 60, active: 66, recovery: 160, reach: 36, width: 40, arc: 120, hitstop: 48, knockback: 85 },
+        { id: 'light3', damage: 12, startup: 70, active: 74, recovery: 190, reach: 40, width: 46, arc: 135, hitstop: 58, knockback: 105 },
+        { id: 'light4', damage: 18, startup: 96, active: 90, recovery: 270, reach: 46, width: 54, arc: 165, hitstop: 82, knockback: 160 }
+      ],
+      heavyAttack: { id: 'heavy', damage: 30, startup: 235, active: 95, recovery: 350, reach: 52, width: 62, arc: 180, hitstop: 110, knockback: 240, moveFactor: 0.2 },
+      parry: { windowMs: 125, stunMs: 1150, failRecoveryMs: 300 },
+      sprite: 'tanjiro_sol',
+      skills: {
+        h1: { id: 'corte_abrasador', name: 'Corte abrasador', kind: 'dash_arc', desc: 'Avance en arco con fuego', cooldownMs: 4500, startupMs: 110, activeMs: 170, recoveryMs: 280, damage: 21, advancePx: 56, reach: 46, width: 54, arc: 130, hitstop: 75, knockback: 180 },
+        h2: { id: 'llamarada_giratoria', name: 'Llamarada giratoria', kind: 'burst', desc: 'Ráfaga de fuego en abanico', cooldownMs: 6500, startupMs: 140, activeMs: 280, recoveryMs: 360, damage: 14, hits: 2, reach: 60, width: 52, arc: 190, hitstop: 48, knockback: 110 },
+        ult: { id: 'sol_naciente', name: 'Sol naciente', kind: 'burst_area', desc: 'Estallido solar alrededor', cooldownMs: 25000, startupMs: 280, activeMs: 540, recoveryMs: 500, damage: 33, hits: 3, radius: 100, hitstop: 65, knockback: 200 }
+      }
     }
   };
 
@@ -129,7 +149,7 @@
   DS.CHARACTER_CONFIG = {
     defaultId: 'tanjiro',
     order: ['tanjiro', 'zenitsu', 'inosuke'],
-    styleOrder: ['zenitsu_rayo', 'inosuke_bestia'],
+    styleOrder: ['zenitsu_rayo', 'inosuke_bestia', 'tanjiro_sol'],
     styles: STYLES,
     characters: {
       tanjiro: tanjiro,

@@ -38,6 +38,16 @@
         accessory: 'earring', accessoryColor: 'tanjiro.earring',
         checkered: true, torso: 'haori', height: 1
       },
+      tanjiro_sol: {
+        frame: { w: 16, h: 20, anchorX: 8, anchorY: 19 },
+        palette: {
+          haori: 'tanjiro.belt', haori2: 'tanjiro.haori', hair: 'tanjiro.hair', hair2: 'tanjiro.hair',
+          skin: 'skin', skin2: 'skinShade', belt: 'tanjiro.haori', eye: 'eye', weapon: 'vfx.fireLo',
+          accent: 'tanjiro.scar'
+        },
+        accessory: 'earring', accessoryColor: 'tanjiro.earring',
+        checkered: true, torso: 'haori', height: 1
+      },
       zenitsu: {
         frame: { w: 16, h: 20, anchorX: 8, anchorY: 19 },
         palette: {

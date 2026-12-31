@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.28.0 (día 40 — estilo alternativo Bestia indomable para Inosuke y selector en el menú; 484 pruebas en verde).**
+**Versión: v1.29.0 (día 41 — estilo alternativo Marca solar para Tanjiro y selector en el menú; 490 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -85,6 +85,9 @@ personaje, arena y jefe.
 
 - **Tanjiro Kamado:** equilibrado (100 PV, alcance medio, 3 golpes). Corte de Agua (H1), Danza
   del Dios del Fuego (H2) y Sol de mediodía (ULT).
+- **Tanjiro · Marca solar:** estilo alternativo (95 PV, 62 de resistencia, 128 px/s, daño ×1,12,
+  4 golpes, pesado 30, parry de 125 ms). Corte abrasador (H1), Llamarada giratoria (H2) y Sol
+  naciente (ULT). Se elige con «Base / Marca solar» bajo el personaje; haori oscuro y arma de fuego.
 - **Zenitsu Agatsuma:** velocidad explosiva (80 PV, 150 px/s, 4 golpes rápidos, daño ×0,9, parry
   corto que aturde más). Primera Forma (H1), Contraataque instantáneo (H2, solo tras esquivar o
   hacer parry) y Trueno y furia (ULT).
@@ -128,10 +131,14 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
 
+## Novedades de la v1.29.0 (día 41 — estilo alternativo Marca solar para Tanjiro y selector en el menú)
+
+- **Tanjiro · Marca solar:** estilo alternativo (`tanjiro_sol`): 95 PV, 62 de resistencia, 128 px/s, daño ×1,12, cadena 9/10/12/18, pesado 30, parry de 125 ms y habilidades «Corte abrasador», «Llamarada giratoria» y «Sol naciente»; selector «Base / Marca solar» y sprite con haori oscuro y arma de fuego.
+- **Guardado y curvas:** `selection.style` opcional en v3; récords y Desafío igual; 20 mejoras y 8 sinergias; oleadas, escalado y jefe 20 igual. 490 pruebas en verde. Los tres personajes tienen dos estilos.
+
 ## Novedades de la v1.28.0 (día 40 — estilo alternativo Bestia indomable para Inosuke y selector en el menú)
 
-- **Inosuke · Bestia indomable:** estilo alternativo (`inosuke_bestia`): 130 PV, 70 de resistencia, 102 px/s, daño ×1,20, cadena 11/12/14/20, pesado 38, parry de 150 ms y habilidades «Embestida salvaje», «Tajo circular» y «Furia de colmillos»; selector «Base / Bestia indomable» y sprite con hojas ámbar.
-- **Guardado y curvas:** `selection.style` opcional en v3; récords y Desafío igual; 20 mejoras y 8 sinergias; oleadas, escalado y jefe 20 igual. 484 pruebas en verde.
+- **Inosuke · Bestia indomable:** estilo alternativo (`inosuke_bestia`): 130 PV, daño ×1,20, 4 golpes lentos y amplios, pesado 38, parry de 150 ms; «Embestida salvaje», «Tajo circular» y «Furia de colmillos»; sprite con hojas ámbar. 484 pruebas.
 
 ## Novedades de la v1.27.0 (día 39 — cuarta arma/estilo para Zenitsu: Dios del Trueno, selector en el menú y sinergia «Paso relámpago»)
 
@@ -145,33 +152,22 @@ Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md`
 
 ## Novedades de la v1.25.0 (día 37 — cierre de BUG-09 y BUG-11, rendimiento con perfil Medio en oleadas 21-30 y auditoría de file://)
 
-- **BUG-09 y BUG-11:** cerrados y verificados (48 combinaciones de HUD del jefe sin desbordes; pulsaciones de combate durante las cartas descartadas; las teclas mantenidas no atacan).
-- **Rendimiento:** Calidad Media en oleadas 21-30: 52-60 llamadas de dibujo y 60 FPS en Chrome de la nube; 463 pruebas en verde. `file://` y Android físico real: **NV**.
+- **BUG-09/BUG-11:** cerrados (HUD del jefe sin desbordes; combate descartado durante las cartas); Calidad Media a 60 FPS en oleadas 21-30; 463 pruebas.
 
 ## Novedades de la v1.24.0 (día 36 — deuda de QA, balance del jefe 20 y la oleada 14, y lista para Android)
-
-- **Balance:** jefe de las patas (oleada 20) con 320 PV base (877 en la oleada 20), avisos de 760/820 y 600/640 ms, fase 2 más lenta y curva de escalado algo más suave desde la oleada 14.
-- **Android:** lista de comprobación en `docs/PLAYTEST.md` (repositorio). 454 pruebas en verde. Sesiones con personas y Android físico real: **NV**.
+- **Balance:** jefe de las patas más justo y curva algo más suave; lista para Android en `docs/PLAYTEST.md`; 454 pruebas. Personas y Android físico: **NV**.
 
 ## Novedades de la v1.23.0 (día 35 — calidad visual y kit de pruebas)
 
-- **Calidad: Alta / Media** en el menú (`ux.quality`). **Media** quita sombras, estela, ondas y destello y deja el 30 % de partículas; no cambia la partida.
-- **Bot y kit de pruebas con personas:** solo en el repositorio (`docs/PLAYTEST_BOT.md`, `docs/PLAYTEST.md`).
+- **Calidad Alta/Media** en el menú (`ux.quality`); Media quita efectos y no cambia la partida. Bot y kit de personas en el repositorio.
 
 ## Novedades de la v1.22.0 (día 34 — dificultad percibida y variedad desde la oleada 20)
 
 Desde la oleada 20 la tropa no se satura: formaciones tardías (`asedio`, `guardia`, `estela`), segunda acometida avisada y eventos de arena tardíos; `power` sube hasta 64 y se queda acotado.
 
-**Novedades de la v1.21.0 (día 33 — accesibilidad):** remapeo de teclas, guardado v3, tamaño táctil Pequeño/Normal/Grande y lector de pantalla (428 pruebas).
+**Novedades de la v1.21.0 (día 33 — accesibilidad):** teclas, guardado v3, tamaño táctil y lector (428). **Novedades de la v1.20.0 (día 32 — S3 de QA):** cartas de relleno y música (419). **Novedades de la v1.19.0 (día 31 — arte definitivo):** arte definitivo y maniquí (411). **Novedades de la v1.18.0 (día 30 — entrega final):** auditoría y plan (402). **Novedades de la v1.17.0 (día 29):** documentación y publicación (396).
 
-**Novedades de la v1.20.0 (día 32 — S3 de QA):** oferta de 3 cartas con relleno que cura y música al quitar el silencio (419 pruebas).
-
-**Novedades de la v1.19.0 (día 31 — arte definitivo):** sprites de arquetipos, jefes, maniquí y élite (411 pruebas).
-
-**Novedades de la v1.18.0 (día 30 — entrega final):** auditoría, plan y paquete de entrega (402 pruebas).
-
-**Novedades de la v1.17.0 (día 29):** documentación final y publicación (396 pruebas).
-
+- **v1.29.0 (día 41):** estilo Marca solar para Tanjiro y selector en el menú; 490 pruebas; los tres personajes con dos estilos.
 - **v1.28.0 (día 40):** estilo Bestia indomable para Inosuke y selector en el menú; 484 pruebas.
 - **v1.27.0 (día 39):** estilo Dios del Trueno para Zenitsu, selector en el menú, sinergia «Paso relámpago»; 478 pruebas.
 - **v1.26.0 (día 38):** modo Desafío con semilla fija y récord por personaje, sinergia «Parry maestro»; 470 pruebas.
@@ -179,11 +175,11 @@ Desde la oleada 20 la tropa no se satura: formaciones tardías (`asedio`, `guard
 
 ## Versiones anteriores (resumen)
 
-- **v1.24.0 (día 36):** jefe de las patas más justo, curva más suave y lista para Android; 454 pruebas.
-- **v1.23.0 (día 35):** calidad Alta/Media, bot y kit de personas (446 pruebas).
-- **v1.22.0 (día 34):** variedad desde la oleada 20: formaciones tardías, segunda acometida y eventos (435 pruebas).
-- **v1.21.0 (día 33):** accesibilidad: remapeo de teclas, guardado v3, tamaño táctil y lector (428 pruebas).
-- **v1.20.0 (día 32):** S3 de QA: cartas de relleno y música al quitar el silencio (419 pruebas).
-- **v1.19.0 (día 31):** arte definitivo: sprites de arquetipos, jefes, maniquí y élites (411 pruebas).
-- **v1.18.0 (día 30):** entrega final, auditoría y plan (402 pruebas).
-- **v1.17.0 (día 29):** documentación final y publicación (396 pruebas).
+- **v1.24.0 (día 36):** jefe de las patas y curva más suaves; 454 pruebas.
+- **v1.23.0 (día 35):** calidad Alta/Media y kit de personas (446).
+- **v1.22.0 (día 34):** variedad desde la oleada 20 (435).
+- **v1.21.0 (día 33):** accesibilidad, teclas y guardado v3 (428).
+- **v1.20.0 (día 32):** S3 de QA: cartas de relleno y música (419).
+- **v1.19.0 (día 31):** arte definitivo (411).
+- **v1.18.0 (día 30):** entrega final (402).
+- **v1.17.0 (día 29):** documentación y publicación (396).
