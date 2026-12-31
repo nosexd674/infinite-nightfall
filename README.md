@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.30.0 (día 42 — cuarto personaje jugable Mitsuri Kanroji con estilo base, sprite y selector; 497 pruebas en verde).**
+**Versión: v1.31.0 (día 43 — estilo alternativo «Pétalos de amor» para Mitsuri, sprite y selector; 504 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -16,13 +16,12 @@ historial git.
   Firefox). No hace falta servidor ni internet.
 - **En GitHub Pages:** sube el contenido de `dist/infinite-nightfall-pages/` (o descomprime este
   zip en la rama de publicación). El juego queda en la raíz del sitio.
-- **En Android:** abre la URL publicada en Chrome, en **horizontal**. Los controles táctiles
-  aparecen solos en la partida. Alternativa sin internet: sirve la carpeta en tu red con
-  `python3 -m http.server 3000` y entra desde el teléfono a `http://IP-DE-TU-PC:3000/`.
+- **En Android:** abre la URL publicada en Chrome, en **horizontal**; los controles táctiles
+  aparecen solos. Sin internet: `python3 -m http.server 3000` y entra a `http://IP-DE-TU-PC:3000/`.
 - **Abrir `index.html` en Android desde el gestor de archivos:** no está verificado; usa la URL
   publicada o un servidor local.
 
-**Opciones del menú:** además de modo, personaje y arena, el menú tiene **Calidad** (Alta / Media), **Táctil** (Pequeño / Normal / Grande), **Contraste alto** y **Teclas**.
+**Opciones del menú:** modo, personaje, arena, **Calidad**, **Táctil**, **Contraste alto** y **Teclas**.
 
 **Flujo:** menú (modo, personaje y arena) → **Iniciar partida** → introducción → **Comenzar** →
 oleadas con aviso previo → al subir de nivel elige **una de tres cartas** con **1/2/3**, con el
@@ -92,7 +91,11 @@ personaje, arena y jefe.
   colmillos (ULT). Se elige con «Base / Bestia indomable» bajo el personaje; sprite con hojas ámbar.
 - **Mitsuri Kanroji:** alcance largo y control de zona (105 PV, 70 de resistencia, 116 px/s, daño
   ×1,05, 5 golpes con más alcance y arco, pesado 29 de alcance 76, parry de 135 ms). Látigo de amor
-  (H1), Enredo de amor (H2) y Ola de amor (ULT). Solo estilo base (sin estilo alternativo todavía).
+  (H1), Enredo de amor (H2) y Ola de amor (ULT).
+- **Mitsuri · Pétalos de amor:** estilo alternativo (98 PV, 76 de resistencia, 112 px/s, daño ×1,12,
+  4 golpes con más alcance y arco, pesado 34 de alcance 88, parry de 130 ms). Látigo de pétalos (H1),
+  Círculo de pétalos (H2, radio 92) y Tormenta de amor (ULT, radio 128). Se elige con «Base / Pétalos
+  de amor» bajo el personaje; haori rosa floral y látigo floral.
 
 Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra su nombre y enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 
@@ -110,60 +113,34 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 
 - **Audio original** con Web Audio (sin archivos). Se activa con el primer clic o toque; el menú muestra «Audio: toca la pantalla para activarlo.». En **Opciones de audio**: **Música** (60 %), **Efectos** (80 %) y **Silencio: sí/no**; se guardan.
 - **Contraste alto (opcional):** botón «Contraste alto: sí/no» en el menú; sube el contraste y se guarda en v3.
-- **Lector de pantalla:** `#sr-announcer` (`aria-live=polite`) anuncia oleada, vida baja, jefe, nivel y fin de partida. El lector real (TalkBack/VoiceOver) es **NV**.
 - **Accesibilidad:** textos ≥ 9 px, foco visible, diálogos modales y HUD atenuado si tapa al personaje.
 
 ## Solución de problemas
 
-- **No se oye nada:** el audio necesita un gesto (pulsa **Iniciar partida** o toca la pantalla);
-  revisa **Silencio**, los deslizadores y el volumen multimedia del móvil.
+- **No se oye nada:** el audio necesita un gesto; revisa **Silencio**, los deslizadores y el volumen del móvil.
 - **No aparecen los controles táctiles:** solo salen en pantallas táctiles y dentro de la partida o el entrenamiento; usa **Táctil: Pequeño / Normal / Grande**.
 - **No se guardan los récords o los ajustes:** modo privado o almacén bloqueado; el menú lo avisa.
-- **Abrir `index.html` en Android desde el gestor de archivos:** no verificado; usa la URL publicada o un servidor local.
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
 
+## Novedades de la v1.31.0 (día 43 — estilo alternativo «Pétalos de amor» para Mitsuri y selector en el menú)
+
+- **Mitsuri · Pétalos de amor (`mitsuri_petalos`):** octavo estilo y cierre de los dos estilos por personaje: 98 PV, 76 de resistencia, 112 px/s, daño ×1,12, cadena 10/11/13/19 con alcance 58→78 y arcos 150→220, pesado 34 (alcance 88, arco 230), parry de 130 ms y habilidades «Látigo de pétalos», «Círculo de pétalos» (radio 92, 2 golpes) y «Tormenta de amor» (radio 128, 3 golpes). Es el estilo de mayor alcance y área; Mitsuri base y los otros seis estilos no cambian.
+- **Selector, sprite y guardado:** «Base / Pétalos de amor» en el mismo selector del menú; sprite con haori rosa floral y látigo floral; guardado v3 sin cambiar de formato (el estilo persiste y uno inválido se repara; `challenge:mitsuri` sigue por personaje); sin sinergias nuevas; oleadas, escalado y jefe 20 igual. 504 pruebas en verde. Los cuatro personajes tienen dos estilos.
+
 ## Novedades de la v1.30.0 (día 42 — cuarto personaje jugable: Mitsuri Kanroji, estilo base)
-
-- **Mitsuri Kanroji (`mitsuri`):** cuarto personaje jugable, solo con estilo base: 105 PV, 70 de resistencia, 116 px/s, daño ×1,05, cadena 9/10/11/12/16 con alcance 48→66, pesado 29, parry de 135 ms y habilidades «Látigo de amor», «Enredo de amor» y «Ola de amor»; cuarto botón en el selector y sprite propio con haori blanco, pelo rosa con puntas verdes y látigo rosa.
-- **Guardado y curvas:** guardado v3 sin cambiar de formato (guardados anteriores con 3 personajes cargan como `ok`; `challenge:mitsuri` récord por personaje; selección inválida reparada); 8 sinergias y 20 mejoras; oleadas, escalado y jefe 20 igual. 497 pruebas en verde.
-
 ## Novedades de la v1.29.0 (día 41 — estilo alternativo Marca solar para Tanjiro y selector en el menú)
-
-- **Tanjiro · Marca solar:** estilo alternativo (`tanjiro_sol`): 95 PV, 62 de resistencia, 128 px/s, daño ×1,12, cadena 9/10/12/18, pesado 30, parry de 125 ms y habilidades «Corte abrasador», «Llamarada giratoria» y «Sol naciente»; selector «Base / Marca solar» y sprite con haori oscuro y arma de fuego.
-- **Guardado y curvas:** `selection.style` opcional en v3; récords y Desafío igual; 20 mejoras y 8 sinergias; oleadas, escalado y jefe 20 igual. 490 pruebas en verde. Los tres personajes tienen dos estilos.
-
 ## Novedades de la v1.28.0 (día 40 — estilo alternativo Bestia indomable para Inosuke y selector en el menú)
-
-- **Inosuke · Bestia indomable:** estilo alternativo (`inosuke_bestia`): 130 PV, daño ×1,20, 4 golpes lentos y amplios, pesado 38, parry de 150 ms; «Embestida salvaje», «Tajo circular» y «Furia de colmillos»; sprite con hojas ámbar. 484 pruebas.
-
 ## Novedades de la v1.27.0 (día 39 — cuarta arma/estilo para Zenitsu: Dios del Trueno, selector en el menú y sinergia «Paso relámpago»)
-
-- **Zenitsu · Dios del Trueno:** estilo alternativo (`zenitsu_rayo`): 85 PV, 55 de resistencia, 142 px/s, cadena 8/9/10/15, pesado 27, parry de 120 ms y habilidades «Corte dorado», «Guardia del trueno» y «Dios del Trueno»; sprite con hoja dorada.
-- **Guardado y sinergia «Paso relámpago»:** `selection.style` opcional en v3; Viento en los talones + Ritmo cortante → +10 % velocidad de ataque y -10 % enfriamiento de esquiva. Sin cambios en oleadas, escalado ni jefe 20. 478 pruebas en verde.
-
 ## Novedades de la v1.26.0 (día 38 — modo Desafío con semilla fija, récords por personaje y sinergia «Parry maestro»)
-
-- **Modo Desafío:** semilla fija `infinite-nightfall-desafio`; mismas oleadas y récord por personaje (Tanjiro, Zenitsu e Inosuke) en v3.
-- **Sinergia «Parry maestro»:** Reflejo dorado + Contragolpe → +30 ms de parry y +25 % del primer golpe tras parry. 470 pruebas.
-
 ## Novedades de la v1.25.0 (día 37 — cierre de BUG-09 y BUG-11, rendimiento con perfil Medio en oleadas 21-30 y auditoría de file://)
-
-- **BUG-09/BUG-11:** cerrados (HUD del jefe sin desbordes; combate descartado durante las cartas); Calidad Media a 60 FPS en oleadas 21-30; 463 pruebas.
-
 ## Novedades de la v1.24.0 (día 36 — deuda de QA, balance del jefe 20 y la oleada 14, y lista para Android)
-- **Balance:** jefe de las patas más justo y curva algo más suave; lista para Android en `docs/PLAYTEST.md`; 454 pruebas. Personas y Android físico: **NV**.
-
 ## Novedades de la v1.23.0 (día 35 — calidad visual y kit de pruebas)
-
-- **Calidad Alta/Media** en el menú (`ux.quality`); Media quita efectos y no cambia la partida. Bot y kit de personas en el repositorio.
-
 ## Novedades de la v1.22.0 (día 34 — dificultad percibida y variedad desde la oleada 20)
-
-Desde la oleada 20 la tropa no se satura: formaciones tardías (`asedio`, `guardia`, `estela`), segunda acometida avisada y eventos de arena tardíos; `power` sube hasta 64 y se queda acotado.
 
 **Novedades de la v1.21.0 (día 33 — accesibilidad):** teclas, guardado v3, tamaño táctil y lector (428). **Novedades de la v1.20.0 (día 32 — S3 de QA):** cartas de relleno y música (419). **Novedades de la v1.19.0 (día 31 — arte definitivo):** arte definitivo y maniquí (411). **Novedades de la v1.18.0 (día 30 — entrega final):** auditoría y plan (402). **Novedades de la v1.17.0 (día 29):** documentación y publicación (396).
 
+- **v1.31.0 (día 43):** estilo «Pétalos de amor» para Mitsuri, sprite y selector; 504 pruebas; los cuatro personajes con dos estilos.
 - **v1.30.0 (día 42):** cuarto personaje Mitsuri Kanroji con estilo base, sprite y selector; 497 pruebas.
 - **v1.29.0 (día 41):** estilo Marca solar para Tanjiro y selector en el menú; 490 pruebas; los tres personajes con dos estilos.
 - **v1.28.0 (día 40):** estilo Bestia indomable para Inosuke y selector en el menú; 484 pruebas.

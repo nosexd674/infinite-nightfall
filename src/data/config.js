@@ -3,7 +3,7 @@
   'use strict';
   var DS = root.DS || (root.DS = {});
 
-  DS.VERSION = '1.30.0';
+  DS.VERSION = '1.31.0';
 
   DS.QUALITY_CONFIG = {
     defaultId: 'high',

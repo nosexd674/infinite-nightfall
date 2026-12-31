@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-31 (v1.30.0, día 42)
+Actualizado: 2026-12-31 (v1.31.0, día 43)
 
 ## Assets
 
@@ -10,6 +10,7 @@ Actualizado: 2026-12-31 (v1.30.0, día 42)
 | `sprite.player.zenitsu` | ídem | spritesheet procedural (7 × 4) | Proyecto (Buffy) | `paintHumanoid`/`paintWeapon` (haori con triángulos, pelo con puntas) | Original del proyecto | 2026-12-26 | Día 23 |
 | `sprite.player.inosuke` | ídem | spritesheet procedural (7 × 4) | Proyecto (Buffy) | `paintHumanoid`/`paintWeapon` (máscara de jabalí, dos espadas) | Original del proyecto | 2026-12-26 | Día 23 |
 | `sprite.player.mitsuri` | ídem | spritesheet procedural (7 × 4) | Proyecto (Buffy) | `paintHumanoid`/`paintWeapon` (haori blanco, pelo rosa con puntas verdes, látigo rosa) | Original del proyecto | 2026-12-31 | Día 42. Colores `mitsuri.*` de `src/data/palette.js` |
+| `sprite.player.mitsuri_petalos` | ídem | spritesheet procedural (7 × 4) | Proyecto (Buffy) | `paintHumanoid`/`paintWeapon` (haori rosa floral, brillo de pétalos, pelo rosa con puntas verdes, látigo floral) | Original del proyecto | 2026-12-31 | Día 43. Colores `mitsuri.petalo`, `mitsuri.petalo2` y `mitsuri.latigo` de `src/data/palette.js` |
 | `sprite.enemy.stalker` | `src/systems/Sprites.js` + `spriteConfig.js` | spritesheet procedural (6 animaciones × 4 direcciones, 20×22) | Proyecto (Buffy) | `paintStalker` | Original del proyecto | 2026-12-26 | Día 23 |
 | `sprite.enemy.brute` | ídem | spritesheet procedural (6 × 4, 28×30) | Proyecto (Buffy) | `paintBrute` | Original del proyecto | 2026-12-26 | Día 23 |
 | `sprite.enemy.harrier` | ídem | spritesheet procedural (6 × 4, 20×22) | Proyecto (Buffy) | `paintHarrier` | Original del proyecto | 2026-12-26 | Día 23 |
@@ -185,6 +186,7 @@ audio externos (el audio se sintetiza con Web Audio), ni URLs de red.
 
 - **v1.29.0 (día 41):** **sin cambios de assets** (el sprite `tanjiro_sol` es arte procedural por código; cambian datos y lógica de `src/`). Día del estilo alternativo Marca solar para Tanjiro y selector en el menú.
 - **v1.30.0 (día 42):** **sin cambios de assets** (el sprite `mitsuri` es arte procedural por código; cambian datos y lógica de `src/`). Día del cuarto personaje jugable Mitsuri Kanroji, solo con estilo base.
+- **v1.31.0 (día 43):** **sin cambios de assets** (el sprite `mitsuri_petalos` es arte procedural por código; cambian datos y lógica de `src/`). Día del estilo alternativo «Pétalos de amor» para Mitsuri y de la comparación de los 8 estilos.
 - **v1.28.0 (día 40):** **sin cambios de assets** (el sprite `inosuke_bestia` es arte procedural por código; cambian datos y lógica de `src/`). Día del estilo alternativo Bestia indomable para Inosuke y selector en el menú.
 - **v1.27.0 (día 39):** **sin cambios de assets** (el sprite `zenitsu_trueno` es arte procedural por código; cambian datos y lógica de `src/`). Día del estilo Dios del Trueno para Zenitsu, selector en el menú y sinergia «Paso relámpago».
 - **v1.26.0 (día 38):** **sin cambios de assets**. Día del modo Desafío con semilla fija, récords por personaje y sinergia «Parry maestro»: cambian solo datos y lógica (`src/data/modeConfig.js`, `src/data/progressionConfig.js`, `src/systems/ModeRecords.js`, `src/systems/SessionFlow.js`, `src/ui/Screens.js`, `src/data/config.js`), la versión (`package.json`), pruebas (`tests/day38.test.js` y ajustes de versión/documentos) y documentos (`docs/DECISIONES.md`, `docs/BALANCE.md`, `docs/balance/curvas.md`, `docs/CHANGELOG.md`, `docs/GDD.md`, `docs/CHECKPOINT.md`, planes, README, README_PACKAGE, PUBLICACION_PAGES, AUDITORIA_ENTREGA, CONTEXTO, capturas `docs/capturas/dia38-*.png`, fuera del zip). No hay imágenes, fuentes, audio ni recursos nuevos; `assets/` sigue sin recursos y el paquete no hace peticiones de red.

@@ -143,6 +143,26 @@
         h2: { id: 'llamarada_giratoria', name: 'Llamarada giratoria', kind: 'burst', desc: 'Ráfaga de fuego en abanico', cooldownMs: 6500, startupMs: 140, activeMs: 280, recoveryMs: 360, damage: 14, hits: 2, reach: 60, width: 52, arc: 190, hitstop: 48, knockback: 110 },
         ult: { id: 'sol_naciente', name: 'Sol naciente', kind: 'burst_area', desc: 'Estallido solar alrededor', cooldownMs: 25000, startupMs: 280, activeMs: 540, recoveryMs: 500, damage: 33, hits: 3, radius: 100, hitstop: 65, knockback: 200 }
       }
+    },
+    mitsuri_petalos: {
+      id: 'mitsuri_petalos', character: 'mitsuri', short: 'Pétalos de amor',
+      name: 'Mitsuri · Pétalos de amor',
+      desc: 'Estilo alternativo · látigo floral · más alcance, área y daño; menos vida y recuperación más lenta.',
+      maxHp: 98, stamina: 76, speed: 112, damageMul: 1.12,
+      lightChain: [
+        { id: 'light1', damage: 10, startup: 78, active: 78, recovery: 180, reach: 58, width: 58, arc: 150, hitstop: 52, knockback: 80 },
+        { id: 'light2', damage: 11, startup: 76, active: 82, recovery: 190, reach: 62, width: 64, arc: 165, hitstop: 56, knockback: 92 },
+        { id: 'light3', damage: 13, startup: 82, active: 88, recovery: 210, reach: 68, width: 72, arc: 180, hitstop: 62, knockback: 105 },
+        { id: 'light4', damage: 19, startup: 112, active: 104, recovery: 310, reach: 78, width: 86, arc: 220, hitstop: 88, knockback: 170 }
+      ],
+      heavyAttack: { id: 'heavy', damage: 34, startup: 290, active: 120, recovery: 450, reach: 88, width: 92, arc: 230, hitstop: 120, knockback: 250, moveFactor: 0.1 },
+      parry: { windowMs: 130, stunMs: 1050, failRecoveryMs: 330 },
+      sprite: 'mitsuri_petalos',
+      skills: {
+        h1: { id: 'latigo_petalos', name: 'Látigo de pétalos', kind: 'dash_arc', desc: 'Avance en arco ancho de pétalos', cooldownMs: 4500, startupMs: 120, activeMs: 210, recoveryMs: 290, damage: 24, advancePx: 46, reach: 78, width: 74, arc: 180, hitstop: 80, knockback: 200 },
+        h2: { id: 'circulo_petalos', name: 'Círculo de pétalos', kind: 'area', desc: 'Barrido circular amplio', cooldownMs: 6500, startupMs: 150, activeMs: 290, recoveryMs: 380, damage: 17, hits: 2, radius: 92, hitstop: 52, knockback: 200, postureDamage: 45 },
+        ult: { id: 'tormenta_amor', name: 'Tormenta de amor', kind: 'burst_area', desc: 'Tormenta amplia de pétalos alrededor', cooldownMs: 25000, startupMs: 280, activeMs: 580, recoveryMs: 520, damage: 30, hits: 3, radius: 128, hitstop: 66, knockback: 190 }
+      }
     }
   };
 
@@ -166,7 +186,7 @@
   DS.CHARACTER_CONFIG = {
     defaultId: 'tanjiro',
     order: ['tanjiro', 'zenitsu', 'inosuke', 'mitsuri'],
-    styleOrder: ['zenitsu_rayo', 'inosuke_bestia', 'tanjiro_sol'],
+    styleOrder: ['zenitsu_rayo', 'inosuke_bestia', 'tanjiro_sol', 'mitsuri_petalos'],
     styles: STYLES,
     characters: {
       tanjiro: tanjiro,

@@ -55,6 +55,10 @@
       'mitsuri.hairTip': { hex: '#86c98a', use: 'puntas verdes del pelo de Mitsuri' },
       'mitsuri.blade': { hex: '#ffd6e6', use: 'látigo rosa de Mitsuri' },
 
+      'mitsuri.petalo': { hex: '#e86a9a', use: 'haori rosa de pétalos de Mitsuri (estilo Pétalos de amor)' },
+      'mitsuri.petalo2': { hex: '#ffd1e3', use: 'brillo de pétalos del estilo Pétalos de amor' },
+      'mitsuri.latigo': { hex: '#ff7fbf', use: 'látigo floral del estilo Pétalos de amor' },
+
       'enemy.stalker.body': { hex: '#5a2e48', use: 'cuerpo del acechador' },
       'enemy.stalker.body2': { hex: '#7c3f60', use: 'hombros y lomo del acechador' },
       'enemy.stalker.horn': { hex: '#2a1424', use: 'cuernos y garras del acechador' },
