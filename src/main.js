@@ -423,6 +423,9 @@
       if (hudTimer - lastHud >= 0.25) {
         lastHud = hudTimer;
         if (inPlayable()) DS.Screens.setFps(loop.stats.fps || 0);
+        var scn = activeScene();
+        var synScn = scn && scn.progression ? scn.progression.getActiveSynergies() : [];
+        if (DS.Screens.setHudSynergies) DS.Screens.setHudSynergies(synScn.map(function (s) { return s.name; }));
       }
       // Día 28 (QA BUG-03): si el jugador se mete debajo del HUD, se atenúan los paneles.
       if (hudTimer - lastDim >= 0.12) {

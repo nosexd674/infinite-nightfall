@@ -15,8 +15,15 @@
   function Progression(options) {
     options = options || {};
     this.rng = typeof options.rng === 'function' ? options.rng : Math.random;
+    this.styleId = typeof options.styleId === 'string' ? options.styleId : '';
     this.reset();
   }
+
+  /** Estilo alternativo equipado ('' = base). Las sinergias con `style` solo valen con ese id. */
+  Progression.prototype.setStyle = function (styleId) {
+    this.styleId = typeof styleId === 'string' ? styleId : '';
+    return this.styleId;
+  };
 
   Progression.prototype.reset = function () {
     this.level = 1;
@@ -126,11 +133,12 @@
   Progression.prototype._activeSynergiesFor = function (stacks) {
     var syn = cfg().synergies || [];
     var out = [];
+    var styleId = this.styleId || '';
     for (var i = 0; i < syn.length; i++) {
       var s = syn[i];
       var req = s.requires || [];
-      var ok = true;
-      for (var j = 0; j < req.length; j++) {
+      var ok = !s.style || s.style === styleId;
+      for (var j = 0; ok && j < req.length; j++) {
         var need = req[j].level > 0 ? req[j].level : 1;
         if ((stacks[req[j].id] || 0) < need) { ok = false; break; }
       }

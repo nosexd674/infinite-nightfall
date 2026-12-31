@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-31 (v1.32.0, día 44)
+Actualizado: 2026-12-31 (v1.33.0, día 45)
 
 ## Assets
 
@@ -187,6 +187,7 @@ audio externos (el audio se sintetiza con Web Audio), ni URLs de red.
 - **v1.29.0 (día 41):** **sin cambios de assets** (el sprite `tanjiro_sol` es arte procedural por código; cambian datos y lógica de `src/`). Día del estilo alternativo Marca solar para Tanjiro y selector en el menú.
 - **v1.30.0 (día 42):** **sin cambios de assets** (el sprite `mitsuri` es arte procedural por código; cambian datos y lógica de `src/`). Día del cuarto personaje jugable Mitsuri Kanroji, solo con estilo base.
 - **v1.31.0 (día 43):** **sin cambios de assets** (el sprite `mitsuri_petalos` es arte procedural por código; cambian datos y lógica de `src/`). Día del estilo alternativo «Pétalos de amor» para Mitsuri y de la comparación de los 8 estilos.
+- **v1.33.0 (día 45):** **sin cambios de assets** (la sinergia y la mejora son datos y lógica de `src/`; el chip `#hud-synergy` es HTML/CSS sin imágenes). Día de la sinergia «Amanecer del cazador» y la mejora «Pulso firme».
 - **v1.32.0 (día 44):** **sin cambios de assets** (el Santuario de las Brasas y el evento Brasa viva usan dibujo procedural y colores de datos en `src/data/arenaConfig.js`). Día del modo Cacería.
 - **v1.28.0 (día 40):** **sin cambios de assets** (el sprite `inosuke_bestia` es arte procedural por código; cambian datos y lógica de `src/`). Día del estilo alternativo Bestia indomable para Inosuke y selector en el menú.
 - **v1.27.0 (día 39):** **sin cambios de assets** (el sprite `zenitsu_trueno` es arte procedural por código; cambian datos y lógica de `src/`). Día del estilo Dios del Trueno para Zenitsu, selector en el menú y sinergia «Paso relámpago».

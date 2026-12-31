@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.32.0 (día 44 — modo «Cacería» con arena y evento propios, récord propio y selector; 509 pruebas en verde).**
+**Versión: v1.33.0 (día 45 — sinergia «Amanecer del cazador» y mejora «Pulso firme» para estilos alternativos; 515 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -125,6 +125,11 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
 
+## Novedades de la v1.33.0 (día 45 — sinergia «Amanecer del cazador» y mejora 21 «Pulso firme» para estilos alternativos)
+
+- **Amanecer del cazador (`amanecer_cazador`):** estilo Marca solar (`tanjiro_sol`) + Pulso firme (`pulso_firme`) ≥ 1 → +15 % de daño. Sin el estilo o sin la mejora no se activa. HUD: «SINERGIA: Amanecer del cazador», aviso en la carta y en el resultado.
+- **Pulso firme (`pulso_firme`):** mejora 21: +25 ms a la ventana de parry, máximo 2 niveles; 21 mejoras, 9 sinergias y 49 niveles de pool. Curvas, oleadas, jefe 20, Cacería y guardado v3 sin cambios. 515 pruebas en verde.
+
 ## Novedades de la v1.32.0 (día 44 — modo «Cacería» con arena y evento propios, récord propio y selector en el menú)
 
 - **Modo «Cacería» (`caceria`):** cuarto modo y finito de 6 rondas, sin jefe. Se juega siempre en su arena, el **Santuario de las Brasas** (`santuario`, 4 pilares y tema cálido), y lleva en todas las rondas su evento propio, **Brasa viva** (`brasa`), que empuja a todos hacia la derecha. «Cacería» es el cuarto botón del selector de modos y «Santuario» la tercera arena del selector de arena; sin pantallas nuevas.
@@ -147,6 +152,7 @@ Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md`
 
 **Novedades de la v1.21.0 (día 33 — accesibilidad):** teclas, guardado v3, tamaño táctil y lector (428). **Novedades de la v1.20.0 (día 32 — S3 de QA):** cartas de relleno y música (419). **Novedades de la v1.19.0 (día 31 — arte definitivo):** arte definitivo y maniquí (411). **Novedades de la v1.18.0 (día 30 — entrega final):** auditoría y plan (402). **Novedades de la v1.17.0 (día 29):** documentación y publicación (396).
 
+- **v1.33.0 (día 45):** sinergia «Amanecer del cazador» y mejora «Pulso firme» para estilos alternativos; 21 mejoras y 9 sinergias; 515 pruebas.
 - **v1.32.0 (día 44):** modo «Cacería» con el Santuario de las Brasas, brasa viva, récord propio y selector; 509 pruebas.
 - **v1.31.0 (día 43):** estilo «Pétalos de amor» para Mitsuri, sprite y selector; 504 pruebas; los cuatro personajes con dos estilos.
 - **v1.30.0 (día 42):** cuarto personaje Mitsuri Kanroji con estilo base, sprite y selector; 497 pruebas.

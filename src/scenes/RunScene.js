@@ -342,6 +342,7 @@
 
   /** Único punto de aplicación de la build: personaje + mejoras/sinergias encima. */
   RunScene.prototype._applyBuild = function () {
+    if (this.progression && typeof this.progression.setStyle === 'function') this.progression.setStyle(this.styleId);
     if (DS.Characters) DS.Characters.applyTo(this.combat, this.player, this.characterId, this.progression, this.styleId);
     else this.progression.applyTo(this.combat, this.player);
   };

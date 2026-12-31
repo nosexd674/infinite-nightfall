@@ -754,6 +754,11 @@ body.touch-on .touch-ui { display: block; }
   white-space: nowrap;
 }
 
+.hud-synergy {
+  color: #8ff0ff;
+  border-color: #2a596b;
+}
+
 .hud-event.is-warn {
   color: #f3ead9;
   border-color: #f3ead9;

@@ -79,6 +79,7 @@
         keysNote: doc.getElementById('keys-note'),
         srAnnouncer: doc.getElementById('sr-announcer'),
         hudEvent: doc.getElementById('hud-event'),
+        hudSynergy: doc.getElementById('hud-synergy'),
         hudStatus: doc.getElementById('hud-status'),
         characterPreview: doc.getElementById('character-preview'),
         characterName: doc.getElementById('character-name'),
@@ -908,6 +909,16 @@
       if (this._fpsText === txt) return;
       this._fpsText = txt;
       this.els.fps.textContent = txt;
+    },
+
+    /** Sinergias activas en el HUD de partida: lista de nombres (vacía = oculto). */
+    setHudSynergies: function (names) {
+      if (!this.els || !this.els.hudSynergy) return;
+      var txt = names && names.length ? 'SINERGIA: ' + names.join(' · ') : '';
+      if (this._synText === txt) return;
+      this._synText = txt;
+      this.els.hudSynergy.hidden = !txt;
+      this.els.hudSynergy.textContent = txt;
     },
 
     setSceneLabel: function (text) {

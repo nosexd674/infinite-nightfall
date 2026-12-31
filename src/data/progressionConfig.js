@@ -200,6 +200,13 @@
           { stat: 'damageMul', add: 0.25 },
           { stat: 'damageTakenMul', add: 0.15 }
         ]
+      },
+      {
+        id: 'pulso_firme',
+        name: 'Pulso firme',
+        desc: '+25 ms a la ventana de parry.',
+        maxLevel: 2,
+        effect: { stat: 'parryWindowAdd', add: 25 }
       }
     ],
 
@@ -261,6 +268,14 @@
         desc: 'Reflejo dorado + Contragolpe: +30 ms de ventana de parry y +25 % de daño del primer golpe tras un parry.',
         requires: [{ id: 'reflejo_dorado', level: 1 }, { id: 'contragolpe', level: 1 }],
         effects: [{ stat: 'parryWindowAdd', add: 30 }, { stat: 'parryCounterMul', add: 0.25 }]
+      },
+      {
+        id: 'amanecer_cazador',
+        name: 'Amanecer del cazador',
+        desc: 'Marca solar equipada + Pulso firme: +15 % de daño.',
+        style: 'tanjiro_sol',
+        requires: [{ id: 'pulso_firme', level: 1 }],
+        effects: [{ stat: 'damageMul', mul: 1.15 }]
       }
     ]
   };
