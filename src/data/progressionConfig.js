@@ -276,6 +276,30 @@
         style: 'tanjiro_sol',
         requires: [{ id: 'pulso_firme', level: 1 }],
         effects: [{ stat: 'damageMul', mul: 1.15 }]
+      },
+      {
+        id: 'trueno_implacable',
+        name: 'Trueno implacable',
+        desc: 'Dios del Trueno equipado + Cazador de estrellas: +20 % de daño a aturdidos y +150 ms de aturdimiento del parry.',
+        style: 'zenitsu_rayo',
+        requires: [{ id: 'cazador_estrellas', level: 1 }],
+        effects: [{ stat: 'stunnedDamageMul', mul: 1.2 }, { stat: 'parryStunAdd', add: 150 }]
+      },
+      {
+        id: 'cuerpo_indomable',
+        name: 'Cuerpo indomable',
+        desc: 'Bestia indomable equipada + Piel de hierro: -10 % de daño recibido y +20 de vida máxima.',
+        style: 'inosuke_bestia',
+        requires: [{ id: 'piel_hierro', level: 1 }],
+        effects: [{ stat: 'damageTakenMul', mul: 0.9 }, { stat: 'maxHp', add: 20 }]
+      },
+      {
+        id: 'jardin_petalos',
+        name: 'Jardín de pétalos',
+        desc: 'Pétalos de amor equipada + Tajo amplio: +15 % de área y +10 % de alcance de los ataques ligeros.',
+        style: 'mitsuri_petalos',
+        requires: [{ id: 'tajo_amplio', level: 1 }],
+        effects: [{ stat: 'areaMul', mul: 1.15 }, { stat: 'lightReachMul', mul: 1.1 }]
       }
     ]
   };

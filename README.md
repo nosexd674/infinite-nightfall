@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.33.0 (día 45 — sinergia «Amanecer del cazador» y mejora «Pulso firme» para estilos alternativos; 515 pruebas en verde).**
+**Versión: v1.34.0 (día 46 — una sinergia propia para cada estilo alternativo restante; 521 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -125,20 +125,24 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
 
+## Novedades de la v1.34.0 (día 46 — una sinergia propia para cada estilo alternativo restante)
+
+- **Trueno implacable (`trueno_implacable`):** Dios del Trueno (`zenitsu_rayo`) + Cazador de estrellas (`cazador_estrellas`) ≥ 1 → +20 % de daño a aturdidos y +150 ms de aturdimiento del parry.
+- **Cuerpo indomable (`cuerpo_indomable`):** Bestia indomable (`inosuke_bestia`) + Piel de hierro (`piel_hierro`) ≥ 1 → -10 % de daño recibido y +20 de vida máxima.
+- **Jardín de pétalos (`jardin_petalos`):** Pétalos de amor (`mitsuri_petalos`) + Tajo amplio (`tajo_amplio`) ≥ 1 → +15 % de área y +10 % de alcance de los ataques ligeros.
+- **HUD y balance:** las cuatro sinergias de estilo se ven en `#hud-synergy`, en la carta y en el resultado. 21 mejoras, 12 sinergias y 49 niveles de pool. Curvas, oleadas, jefe 20, Cacería y guardado v3 sin cambios. 521 pruebas en verde.
+
 ## Novedades de la v1.33.0 (día 45 — sinergia «Amanecer del cazador» y mejora 21 «Pulso firme» para estilos alternativos)
 
-- **Amanecer del cazador (`amanecer_cazador`):** estilo Marca solar (`tanjiro_sol`) + Pulso firme (`pulso_firme`) ≥ 1 → +15 % de daño. Sin el estilo o sin la mejora no se activa. HUD: «SINERGIA: Amanecer del cazador», aviso en la carta y en el resultado.
-- **Pulso firme (`pulso_firme`):** mejora 21: +25 ms a la ventana de parry, máximo 2 niveles; 21 mejoras, 9 sinergias y 49 niveles de pool. Curvas, oleadas, jefe 20, Cacería y guardado v3 sin cambios. 515 pruebas en verde.
+- **Amanecer del cazador (`amanecer_cazador`):** Marca solar (`tanjiro_sol`) + Pulso firme (`pulso_firme`) ≥ 1 → +15 % de daño. **Pulso firme (`pulso_firme`):** mejora 21, +25 ms de parry, máximo 2. 21 mejoras, 9 sinergias; 515 pruebas.
 
 ## Novedades de la v1.32.0 (día 44 — modo «Cacería» con arena y evento propios, récord propio y selector en el menú)
 
-- **Modo «Cacería» (`caceria`):** cuarto modo y finito de 6 rondas, sin jefe. Se juega siempre en su arena, el **Santuario de las Brasas** (`santuario`, 4 pilares y tema cálido), y lleva en todas las rondas su evento propio, **Brasa viva** (`brasa`), que empuja a todos hacia la derecha. «Cacería» es el cuarto botón del selector de modos y «Santuario» la tercera arena del selector de arena; sin pantallas nuevas.
-- **Récord y guardado:** récord propio `caceria` (completar las 6 rondas → ronda alcanzada → tiempo → XP); guardado v3 sin cambiar de formato; una entrada inválida se descarta. Sin cambios en curvas aprobadas, 8 sinergias ni 20 mejoras. 509 pruebas en verde.
+- **Modo «Cacería» (`caceria`):** finito de 6 rondas, sin jefe; arena **Santuario de las Brasas** (`santuario`) y evento **Brasa viva** (`brasa`); récord propio `caceria`; guardado v3 sin cambios; 509 pruebas.
 
 ## Novedades de la v1.31.0 (día 43 — estilo alternativo «Pétalos de amor» para Mitsuri y selector en el menú)
 
-- **Mitsuri · Pétalos de amor (`mitsuri_petalos`):** octavo estilo y cierre de los dos estilos por personaje: 98 PV, 76 de resistencia, 112 px/s, daño ×1,12, cadena 10/11/13/19 con alcance 58→78 y arcos 150→220, pesado 34 (alcance 88, arco 230), parry de 130 ms y habilidades «Látigo de pétalos», «Círculo de pétalos» (radio 92, 2 golpes) y «Tormenta de amor» (radio 128, 3 golpes). Es el estilo de mayor alcance y área; Mitsuri base y los otros seis estilos no cambian.
-- **Selector, sprite y guardado:** «Base / Pétalos de amor» en el mismo selector del menú; sprite con haori rosa floral y látigo floral; guardado v3 sin cambiar de formato (el estilo persiste y uno inválido se repara; `challenge:mitsuri` sigue por personaje); sin sinergias nuevas; oleadas, escalado y jefe 20 igual. 504 pruebas en verde. Los cuatro personajes tienen dos estilos.
+- **Mitsuri · Pétalos de amor (`mitsuri_petalos`):** octavo estilo; 98 PV, 112 px/s, daño ×1,12, cadena de 4 golpes y mayor alcance y área; selector en el menú, sprite propio y guardado v3; 504 pruebas.
 
 ## Novedades de la v1.30.0 (día 42 — cuarto personaje jugable: Mitsuri Kanroji, estilo base)
 ## Novedades de la v1.29.0 (día 41 — estilo alternativo Marca solar para Tanjiro y selector en el menú)
@@ -152,7 +156,8 @@ Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md`
 
 **Novedades de la v1.21.0 (día 33 — accesibilidad):** teclas, guardado v3, tamaño táctil y lector (428). **Novedades de la v1.20.0 (día 32 — S3 de QA):** cartas de relleno y música (419). **Novedades de la v1.19.0 (día 31 — arte definitivo):** arte definitivo y maniquí (411). **Novedades de la v1.18.0 (día 30 — entrega final):** auditoría y plan (402). **Novedades de la v1.17.0 (día 29):** documentación y publicación (396).
 
-- **v1.33.0 (día 45):** sinergia «Amanecer del cazador» y mejora «Pulso firme» para estilos alternativos; 21 mejoras y 9 sinergias; 515 pruebas.
+- **v1.34.0 (día 46):** tres sinergias de estilo (Dios del Trueno, Bestia indomable y Pétalos de amor); 21 mejoras y 12 sinergias; 521 pruebas.
+- **v1.33.0 (día 45):** sinergia «Amanecer del cazador» y mejora «Pulso firme»; 515 pruebas.
 - **v1.32.0 (día 44):** modo «Cacería» con el Santuario de las Brasas, brasa viva, récord propio y selector; 509 pruebas.
 - **v1.31.0 (día 43):** estilo «Pétalos de amor» para Mitsuri, sprite y selector; 504 pruebas; los cuatro personajes con dos estilos.
 - **v1.30.0 (día 42):** cuarto personaje Mitsuri Kanroji con estilo base, sprite y selector; 497 pruebas.
