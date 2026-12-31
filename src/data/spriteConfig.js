@@ -67,6 +67,15 @@
         },
         triangles: true, hairSpikes: true, torso: 'haori', height: 0
       },
+      mitsuri: {
+        frame: { w: 16, h: 20, anchorX: 8, anchorY: 19 },
+        palette: {
+          haori: 'mitsuri.haori', haori2: 'mitsuri.haori2', hair: 'mitsuri.hair', hair2: 'mitsuri.hairTip',
+          skin: 'skin', skin2: 'skinShade', belt: 'mitsuri.belt', pants: 'mitsuri.uniform',
+          eye: 'eye', weapon: 'mitsuri.blade', accent: 'mitsuri.hairTip', boots: 'mitsuri.belt'
+        },
+        torso: 'haori', height: 1
+      },
       inosuke: {
         frame: { w: 16, h: 20, anchorX: 8, anchorY: 19 },
         palette: {

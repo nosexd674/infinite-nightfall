@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.29.0 (día 41 — estilo alternativo Marca solar para Tanjiro y selector en el menú; 490 pruebas en verde).**
+**Versión: v1.30.0 (día 42 — cuarto personaje jugable Mitsuri Kanroji con estilo base, sprite y selector; 497 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -54,14 +54,8 @@ permite Continuar, Reiniciar partida o Volver al menú y recuerda las teclas.
 - Los controles táctiles solo aparecen en pantallas táctiles y solo dentro de la partida o el
   entrenamiento. El joystick se agarra en la franja izquierda inferior; los botones están a la
   derecha. Se puede mover y pulsar un botón a la vez.
-- **Remapeo de teclas (día 33):** en el menú, botón **Teclas** → elige una acción (mover arriba,
-  abajo, izquierda, derecha o H1/H2/ULT) y pulsa la tecla nueva. Si la tecla ya está ocupada
-  (ataque, esquiva, guardia, pausa, 1/2/3 de las cartas u otra acción) avisa y no la cambia.
-  **Restablecer teclas** vuelve a WASD y U/I/O. **Esc** cancela la captura. Las flechas siguen
-  moviendo mientras mover siga en WASD; al cambiar la tecla de mover, la flecha deja de moverse.
-- **Tamaño táctil (día 33):** en el menú, **Táctil: Pequeño / Normal / Grande** escala el joystick
-  y los botones (0,85 / 1 / 1,2). Los botones grandes siguen dentro de la pantalla, sin tapar la
-  zona del personaje, y las cartas y la pausa quedan por encima del táctil.
+- **Teclas (día 33):** botón **Teclas** en el menú para remapear; **Restablecer teclas** vuelve a WASD y U/I/O.
+- **Táctil (día 33):** **Táctil: Pequeño / Normal / Grande** escala el joystick y los botones (0,85 / 1 / 1,2).
 
 ## Modos de juego
 
@@ -96,6 +90,9 @@ personaje, arena y jefe.
 - **Inosuke · Bestia indomable:** estilo alternativo (130 PV, daño ×1,20, 4 golpes más lentos y
   amplios, pesado 38, parry de 150 ms). Embestida salvaje (H1), Tajo circular (H2) y Furia de
   colmillos (ULT). Se elige con «Base / Bestia indomable» bajo el personaje; sprite con hojas ámbar.
+- **Mitsuri Kanroji:** alcance largo y control de zona (105 PV, 70 de resistencia, 116 px/s, daño
+  ×1,05, 5 golpes con más alcance y arco, pesado 29 de alcance 76, parry de 135 ms). Látigo de amor
+  (H1), Enredo de amor (H2) y Ola de amor (ULT). Solo estilo base (sin estilo alternativo todavía).
 
 Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra su nombre y enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 
@@ -121,15 +118,15 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 - **No se oye nada:** el audio necesita un gesto (pulsa **Iniciar partida** o toca la pantalla);
   revisa **Silencio**, los deslizadores y el volumen multimedia del móvil.
 - **No aparecen los controles táctiles:** solo salen en pantallas táctiles y dentro de la partida o el entrenamiento; usa **Táctil: Pequeño / Normal / Grande**.
-- **Una tecla remapeada no responde:** **Teclas** → **Restablecer teclas**; **Esc** cancela.
 - **No se guardan los récords o los ajustes:** modo privado o almacén bloqueado; el menú lo avisa.
-- **El menú avisa de que el guardado se recuperó:** estaba corrupto o era de versión más nueva; se usaron valores por defecto.
-- **Una tecla de ataque no responde:** se descarta durante las cartas; elige la carta y vuelve a pulsar.
-- **La imagen se ve pequeña:** el escalado es pixel-perfect; gira a horizontal en el móvil.
-- **Va lento:** cierra pestañas o actualiza el navegador; apunta a 60 FPS y baja a 30.
 - **Abrir `index.html` en Android desde el gestor de archivos:** no verificado; usa la URL publicada o un servidor local.
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
+
+## Novedades de la v1.30.0 (día 42 — cuarto personaje jugable: Mitsuri Kanroji, estilo base)
+
+- **Mitsuri Kanroji (`mitsuri`):** cuarto personaje jugable, solo con estilo base: 105 PV, 70 de resistencia, 116 px/s, daño ×1,05, cadena 9/10/11/12/16 con alcance 48→66, pesado 29, parry de 135 ms y habilidades «Látigo de amor», «Enredo de amor» y «Ola de amor»; cuarto botón en el selector y sprite propio con haori blanco, pelo rosa con puntas verdes y látigo rosa.
+- **Guardado y curvas:** guardado v3 sin cambiar de formato (guardados anteriores con 3 personajes cargan como `ok`; `challenge:mitsuri` récord por personaje; selección inválida reparada); 8 sinergias y 20 mejoras; oleadas, escalado y jefe 20 igual. 497 pruebas en verde.
 
 ## Novedades de la v1.29.0 (día 41 — estilo alternativo Marca solar para Tanjiro y selector en el menú)
 
@@ -167,6 +164,7 @@ Desde la oleada 20 la tropa no se satura: formaciones tardías (`asedio`, `guard
 
 **Novedades de la v1.21.0 (día 33 — accesibilidad):** teclas, guardado v3, tamaño táctil y lector (428). **Novedades de la v1.20.0 (día 32 — S3 de QA):** cartas de relleno y música (419). **Novedades de la v1.19.0 (día 31 — arte definitivo):** arte definitivo y maniquí (411). **Novedades de la v1.18.0 (día 30 — entrega final):** auditoría y plan (402). **Novedades de la v1.17.0 (día 29):** documentación y publicación (396).
 
+- **v1.30.0 (día 42):** cuarto personaje Mitsuri Kanroji con estilo base, sprite y selector; 497 pruebas.
 - **v1.29.0 (día 41):** estilo Marca solar para Tanjiro y selector en el menú; 490 pruebas; los tres personajes con dos estilos.
 - **v1.28.0 (día 40):** estilo Bestia indomable para Inosuke y selector en el menú; 484 pruebas.
 - **v1.27.0 (día 39):** estilo Dios del Trueno para Zenitsu, selector en el menú, sinergia «Paso relámpago»; 478 pruebas.

@@ -233,6 +233,26 @@
       ctx.fillStyle = '#c97a2b';
       ctx.fillRect(sx - 4, top, 1, 3);
       ctx.fillRect(sx + 3, top, 1, 3);
+    } else if (id === 'mitsuri') {
+      // Mitsuri: haori blanco, uniforme oscuro, pelo rosa con puntas verdes y látigo rosa.
+      ctx.fillStyle = '#f4f0e4';
+      ctx.fillRect(sx - 5, top + 4, 10, 8);
+      ctx.fillStyle = '#2f3a4c';
+      ctx.fillRect(sx - 5, top + 9, 10, 4);
+      ctx.fillStyle = '#e7c25c';
+      ctx.fillRect(sx - 5, top + 9, 10, 1);
+      ctx.fillStyle = '#ffd6e6';
+      ctx.fillRect(sx + 5, top + 3, 4, 1);
+      ctx.fillRect(sx + 5, top + 12, 3, 1);
+      ctx.fillStyle = '#f0c8a0';
+      ctx.fillRect(sx - 3, top - 2, 6, 6);
+      ctx.fillStyle = '#f29bb8';
+      ctx.fillRect(sx - 4, top - 3, 8, 4);
+      ctx.fillRect(sx - 4, top + 1, 1, 3);
+      ctx.fillRect(sx + 3, top + 1, 1, 3);
+      ctx.fillStyle = '#86c98a';
+      ctx.fillRect(sx - 4, top, 2, 2);
+      ctx.fillRect(sx + 2, top, 2, 2);
     } else if (id === 'inosuke' || id === 'inosuke_bestia') {
       // Inosuke: torso desnudo, pantalón de piel oscuro, máscara de jabalí y dos espadas.
       ctx.fillStyle = '#e8b58c';

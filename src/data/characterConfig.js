@@ -63,6 +63,23 @@
         desc: 'Giro de dos espadas alrededor', cooldownMs: 25000, startupMs: 220, activeMs: 640, recoveryMs: 560,
         damage: 18, hits: 6, radius: 72, hitstop: 35, knockback: 120, postureDamage: 60
       }
+    },
+    mitsuri: {
+      h1: {
+        id: 'latigo_amor', name: 'Látigo de amor', kind: 'dash_arc',
+        desc: 'Avance en arco largo', cooldownMs: 4500, startupMs: 130, activeMs: 190, recoveryMs: 280,
+        damage: 22, advancePx: 40, reach: 66, width: 58, arc: 150, hitstop: 75, knockback: 190
+      },
+      h2: {
+        id: 'enredo_amor', name: 'Enredo de amor', kind: 'area',
+        desc: 'Barrido circular con retroceso', cooldownMs: 6500, startupMs: 150, activeMs: 270, recoveryMs: 370,
+        damage: 15, hits: 2, radius: 74, hitstop: 50, knockback: 180, postureDamage: 40
+      },
+      ult: {
+        id: 'ola_amor', name: 'Ola de amor', kind: 'burst_area',
+        desc: 'Ola amplia alrededor', cooldownMs: 25000, startupMs: 290, activeMs: 520, recoveryMs: 520,
+        damage: 27, hits: 3, radius: 110, hitstop: 62, knockback: 170
+      }
     }
   };
 
@@ -148,7 +165,7 @@
 
   DS.CHARACTER_CONFIG = {
     defaultId: 'tanjiro',
-    order: ['tanjiro', 'zenitsu', 'inosuke'],
+    order: ['tanjiro', 'zenitsu', 'inosuke', 'mitsuri'],
     styleOrder: ['zenitsu_rayo', 'inosuke_bestia', 'tanjiro_sol'],
     styles: STYLES,
     characters: {
@@ -200,6 +217,30 @@
         guard: { damageReduction: 0.6, moveFactor: 0.45, releaseRecoveryMs: 130, guardBreak: { stunMs: 600 } },
         parry: { windowMs: 140, stunMs: 900, failRecoveryMs: 360 },
         skills: SKILLS.inosuke
+      },
+
+      
+      mitsuri: {
+        id: 'mitsuri',
+        name: 'Mitsuri Kanroji',
+        short: 'Mitsuri',
+        desc: 'Alcance largo · látigo flexible · control de zona y mucha resistencia; recuperación lenta.',
+        maxHp: 105,
+        stamina: 70,
+        speed: 116,
+        damageMul: 1.05,
+        lightChain: [
+          { id: 'light1', damage: 9, startup: 72, active: 70, recovery: 165, reach: 48, width: 44, arc: 120, hitstop: 48, knockback: 75 },
+          { id: 'light2', damage: 10, startup: 70, active: 72, recovery: 175, reach: 52, width: 48, arc: 130, hitstop: 50, knockback: 85 },
+          { id: 'light3', damage: 11, startup: 74, active: 76, recovery: 195, reach: 56, width: 52, arc: 145, hitstop: 56, knockback: 95 },
+          { id: 'light4', damage: 12, startup: 78, active: 80, recovery: 210, reach: 60, width: 56, arc: 160, hitstop: 62, knockback: 110 },
+          { id: 'light5', damage: 16, startup: 104, active: 92, recovery: 290, reach: 66, width: 64, arc: 185, hitstop: 80, knockback: 150 }
+        ],
+        heavyAttack: { id: 'heavy', damage: 29, startup: 270, active: 110, recovery: 430, reach: 76, width: 70, arc: 200, hitstop: 110, knockback: 230, moveFactor: 0.12 },
+        dodge: { distance: 62, durationMs: 205, iframesMs: 165, cancelMs: 175, cooldownMs: 470 },
+        guard: { damageReduction: 0.62, moveFactor: 0.5, releaseRecoveryMs: 120, guardBreak: { stunMs: 560 } },
+        parry: { windowMs: 135, stunMs: 1000, failRecoveryMs: 320 },
+        skills: SKILLS.mitsuri
       }
     }
   };

@@ -47,6 +47,14 @@
       'inosuke.snout': { hex: '#e8b0a0', use: 'hocico de la máscara de Inosuke' },
       'inosuke.blade': { hex: '#aab4c8', use: 'las dos espadas de Inosuke' },
 
+      'mitsuri.haori': { hex: '#f4f0e4', use: 'haori blanco de Mitsuri' },
+      'mitsuri.haori2': { hex: '#cfc7b4', use: 'sombra del haori de Mitsuri' },
+      'mitsuri.uniform': { hex: '#2f3a4c', use: 'uniforme oscuro de Mitsuri' },
+      'mitsuri.belt': { hex: '#e7c25c', use: 'cinturón dorado de Mitsuri' },
+      'mitsuri.hair': { hex: '#f29bb8', use: 'pelo rosa de Mitsuri' },
+      'mitsuri.hairTip': { hex: '#86c98a', use: 'puntas verdes del pelo de Mitsuri' },
+      'mitsuri.blade': { hex: '#ffd6e6', use: 'látigo rosa de Mitsuri' },
+
       'enemy.stalker.body': { hex: '#5a2e48', use: 'cuerpo del acechador' },
       'enemy.stalker.body2': { hex: '#7c3f60', use: 'hombros y lomo del acechador' },
       'enemy.stalker.horn': { hex: '#2a1424', use: 'cuernos y garras del acechador' },
