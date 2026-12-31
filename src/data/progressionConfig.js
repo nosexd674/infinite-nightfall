@@ -207,6 +207,17 @@
         desc: '+25 ms a la ventana de parry.',
         maxLevel: 2,
         effect: { stat: 'parryWindowAdd', add: 25 }
+      },
+      {
+        id: 'estilo_depurado',
+        name: 'Estilo depurado',
+        desc: 'Solo con estilo base: +15 % de daño y +8 % de velocidad de movimiento.',
+        maxLevel: 2,
+        baseStyle: true,
+        effects: [
+          { stat: 'damageMul', mul: 1.15 },
+          { stat: 'moveSpeed', mul: 1.08 }
+        ]
       }
     ],
 

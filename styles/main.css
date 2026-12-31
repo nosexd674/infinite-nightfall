@@ -450,6 +450,7 @@ html, body {
   border: 1px solid rgba(120, 220, 240, 0.55);
   border-radius: 2px;
 }
+.card-syn-off { color: #ffd9a0; background: rgba(110, 70, 25, 0.45); border-color: rgba(240, 190, 110, 0.55); }
 .card-lvl { margin-top: auto; font-size: 9px; letter-spacing: 0.04em; color: var(--text-dim); }
 .cards-hint { margin: 5px 0 0; font-size: 9px; color: var(--text-dim); }
 .result-synergies { color: #9ff0ff; }

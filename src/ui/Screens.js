@@ -731,6 +731,14 @@
           btn.appendChild(synEl);
           btn.setAttribute('aria-label', (i + 1) + ': ' + c.name + '. ' + c.desc + ' Activa la sinergia ' + c.synergy + '.');
         }
+        // Aviso de mejora condicional (día 47): activa o no según el estilo equipado.
+        if (c.notice) {
+          var noteEl = doc.createElement('span');
+          noteEl.className = 'card-syn' + (c.inactive ? ' card-syn-off' : '');
+          noteEl.textContent = c.notice;
+          btn.appendChild(noteEl);
+          btn.setAttribute('aria-label', (i + 1) + ': ' + c.name + '. ' + c.desc + ' ' + c.notice);
+        }
         btn.appendChild(lvl);
         list.appendChild(btn);
       }

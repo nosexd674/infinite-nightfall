@@ -167,7 +167,7 @@
     return out;
   };
 
-  /** Datos de la oferta actual para la interfaz: [{ index, id, name, desc, level, maxLevel, synergy, synergies }]. */
+  /** Datos de la oferta actual para la interfaz: [{ index, id, name, desc, level, maxLevel, synergy, synergies, notice, inactive }]. */
   Progression.prototype.getOfferInfo = function () {
     if (!this.offer) return null;
     var out = [];
@@ -177,6 +177,8 @@
       var names = [];
       var ids = [];
       for (var k = 0; k < newSyn.length; k++) { names.push(newSyn[k].name); ids.push(newSyn[k].id); }
+      // Mejora condicional de estilo base (día 47): la carta avisa si está o no activa.
+      var off = !!(u.baseStyle && this.styleId);
       out.push({
         index: i,
         id: u.id,
@@ -185,7 +187,9 @@
         level: u.repeatable ? 1 : this.getStack(u.id) + 1,
         maxLevel: u.maxLevel,
         synergy: names.length ? names.join(' · ') : null,
-        synergies: ids
+        synergies: ids,
+        notice: u.baseStyle ? (off ? 'No activa: requiere estilo base.' : 'Activa: solo con estilo base.') : null,
+        inactive: off
       });
     }
     return out;
@@ -277,6 +281,8 @@
       var u = list[i];
       var stack = this.getStack(u.id);
       if (!stack) continue;
+      // Día 47: las mejoras con `baseStyle` solo actúan con el estilo base (styleId '').
+      if (u.baseStyle && this.styleId) continue;
       if (u.effects && u.effects.length) {
         for (k = 0; k < u.effects.length; k++) this._applyOne(out, u.effects[k], stack);
       } else {
