@@ -136,7 +136,7 @@
     var unit = String(mode.labelUnit || 'Oleada').toLowerCase();
     var secs = Math.max(0, Math.round(num(record.timeMs) / 1000));
     var time = pad2(Math.floor(secs / 60)) + ':' + pad2(secs % 60);
-    if (mode.kind === 'arcade') {
+    if (mode.kind === 'arcade' || mode.endless === false) {
       if (record.completed) return 'completado en ' + time;
       return 'ronda ' + record.waveReached + ' de ' + (mode.waves || record.wavesTotal) + ' · ' + time;
     }

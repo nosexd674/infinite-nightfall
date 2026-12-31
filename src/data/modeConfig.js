@@ -6,7 +6,7 @@
 
   DS.MODE_CONFIG = {
     defaultId: 'survival',
-    order: ['survival', 'arcade', 'challenge'],
+    order: ['survival', 'arcade', 'challenge', 'caceria'],
     modes: {
       survival: {
         id: 'survival',
@@ -56,6 +56,25 @@
         endless: false,
         finalBoss: 'mano',
         waveDirector: { waves: 5, bossFromWave: 5, bossEvery: 1000, bossCycle: ['mano'] },
+        record: {
+          key: 'completed', order: 'desc',
+          ties: [{ key: 'waveReached', order: 'desc' }, { key: 'timeMs', order: 'asc' }, { key: 'xpEarned', order: 'desc' }]
+        }
+      },
+      caceria: {
+        id: 'caceria',
+        name: 'Cacería',
+        short: 'Cacería',
+        desc: 'Seis rondas cortas en el Santuario de las Brasas, con la brasa viva empujando hacia la derecha todo el rato. Récord: completar las seis rondas o la ronda alcanzada.',
+        kind: 'hunt',
+        labelUnit: 'Ronda',
+        waves: 6,
+        milestoneWave: 0,
+        endless: false,
+        finalBoss: null,
+        arena: 'santuario',
+        event: 'brasa',
+        waveDirector: { waves: 6, bossFromWave: 0, bossEvery: 0, bossCycle: [] },
         record: {
           key: 'completed', order: 'desc',
           ties: [{ key: 'waveReached', order: 'desc' }, { key: 'timeMs', order: 'asc' }, { key: 'xpEarned', order: 'desc' }]

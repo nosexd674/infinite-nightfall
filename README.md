@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.31.0 (día 43 — estilo alternativo «Pétalos de amor» para Mitsuri, sprite y selector; 504 pruebas en verde).**
+**Versión: v1.32.0 (día 44 — modo «Cacería» con arena y evento propios, récord propio y selector; 509 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -67,6 +67,8 @@ permite Continuar, Reiniciar partida o Volver al menú y recuerda las teclas.
   ronda alcanzada, luego menos tiempo y más XP.
 - **Desafío:** misma partida para todos con la semilla fija `infinite-nightfall-desafio` y la curva
   de Supervivencia; récord **por personaje** (oleada, más XP, menos tiempo).
+- **Cacería:** 6 rondas cortas y sin jefe en el Santuario de las Brasas, con la brasa viva
+  empujando hacia la derecha todo el rato. Récord propio: completar las 6 rondas o la ronda alcanzada.
 - **Entrenamiento (maniquí):** arena del Patio sin riesgo, sin nivel ni cartas; se sale por la
   pausa → Volver al menú.
 
@@ -123,6 +125,11 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
 
+## Novedades de la v1.32.0 (día 44 — modo «Cacería» con arena y evento propios, récord propio y selector en el menú)
+
+- **Modo «Cacería» (`caceria`):** cuarto modo y finito de 6 rondas, sin jefe. Se juega siempre en su arena, el **Santuario de las Brasas** (`santuario`, 4 pilares y tema cálido), y lleva en todas las rondas su evento propio, **Brasa viva** (`brasa`), que empuja a todos hacia la derecha. «Cacería» es el cuarto botón del selector de modos y «Santuario» la tercera arena del selector de arena; sin pantallas nuevas.
+- **Récord y guardado:** récord propio `caceria` (completar las 6 rondas → ronda alcanzada → tiempo → XP); guardado v3 sin cambiar de formato; una entrada inválida se descarta. Sin cambios en curvas aprobadas, 8 sinergias ni 20 mejoras. 509 pruebas en verde.
+
 ## Novedades de la v1.31.0 (día 43 — estilo alternativo «Pétalos de amor» para Mitsuri y selector en el menú)
 
 - **Mitsuri · Pétalos de amor (`mitsuri_petalos`):** octavo estilo y cierre de los dos estilos por personaje: 98 PV, 76 de resistencia, 112 px/s, daño ×1,12, cadena 10/11/13/19 con alcance 58→78 y arcos 150→220, pesado 34 (alcance 88, arco 230), parry de 130 ms y habilidades «Látigo de pétalos», «Círculo de pétalos» (radio 92, 2 golpes) y «Tormenta de amor» (radio 128, 3 golpes). Es el estilo de mayor alcance y área; Mitsuri base y los otros seis estilos no cambian.
@@ -140,6 +147,7 @@ Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md`
 
 **Novedades de la v1.21.0 (día 33 — accesibilidad):** teclas, guardado v3, tamaño táctil y lector (428). **Novedades de la v1.20.0 (día 32 — S3 de QA):** cartas de relleno y música (419). **Novedades de la v1.19.0 (día 31 — arte definitivo):** arte definitivo y maniquí (411). **Novedades de la v1.18.0 (día 30 — entrega final):** auditoría y plan (402). **Novedades de la v1.17.0 (día 29):** documentación y publicación (396).
 
+- **v1.32.0 (día 44):** modo «Cacería» con el Santuario de las Brasas, brasa viva, récord propio y selector; 509 pruebas.
 - **v1.31.0 (día 43):** estilo «Pétalos de amor» para Mitsuri, sprite y selector; 504 pruebas; los cuatro personajes con dos estilos.
 - **v1.30.0 (día 42):** cuarto personaje Mitsuri Kanroji con estilo base, sprite y selector; 497 pruebas.
 - **v1.29.0 (día 41):** estilo Marca solar para Tanjiro y selector en el menú; 490 pruebas; los tres personajes con dos estilos.

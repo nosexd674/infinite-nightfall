@@ -467,7 +467,13 @@
         if (!DS.ModeConfig || !DS.ModeConfig.has(id)) return;
         selectedMode = id;
         flow.setGameMode(id);
-        DS.Screens.setMode(DS.ModeConfig.get(id));
+        var md = DS.ModeConfig.get(id);
+        if (md && md.arena && DS.Arena && DS.Arena.has(md.arena)) {
+          selectedArena = md.arena;
+          flow.setArena(md.arena);
+          DS.Screens.setArena(DS.Arena.get(md.arena));
+        }
+        DS.Screens.setMode(md);
         audioPlay('select');
       },
       onSelectCharacter: function (id) {
@@ -519,6 +525,8 @@
       if (DS.ModeConfig && DS.ModeConfig.has(flow.selection.mode)) selectedMode = flow.selection.mode;
       if (DS.Characters && DS.Characters.has(flow.selection.character)) selectedCharacter = flow.selection.character;
       if (DS.Arena && DS.Arena.has(flow.selection.arena)) selectedArena = flow.selection.arena;
+      var loadedMode = DS.ModeConfig ? DS.ModeConfig.get(selectedMode) : null;
+      if (loadedMode && loadedMode.arena && DS.Arena && DS.Arena.has(loadedMode.arena)) selectedArena = loadedMode.arena;
     }
     // Se aplican los valores cargados (si no cambian, set* no reescribe el guardado).
     selectedStyle = flow.style || '';

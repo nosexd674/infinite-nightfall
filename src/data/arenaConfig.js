@@ -51,10 +51,37 @@
     }
   };
 
+  var santuario = {
+    id: 'santuario',
+    name: 'Santuario de las Brasas',
+    short: 'Santuario',
+    desc: 'Cuatro pilares de brasa: la brasa viva del modo Cacería empuja a todos hacia la derecha.',
+    width: 768,
+    height: 432,
+    tile: 24,
+    wall: 12,
+    obstacles: [
+      { x: 200, y: 112, w: 36, h: 36 },
+      { x: 532, y: 112, w: 36, h: 36 },
+      { x: 200, y: 284, w: 36, h: 36 },
+      { x: 532, y: 284, w: 36, h: 36 }
+    ],
+    spawnPositions: [
+      [140, 110], [628, 110], [140, 322], [628, 322],
+      [384, 90], [100, 216], [668, 216], [384, 342],
+      [270, 110], [498, 110], [270, 330], [498, 330]
+    ],
+    theme: {
+      outer: '#0c0705', floorA: '#241a16', floorB: '#201612', line: '#33231c',
+      wall: '#4a2f24', wallEdge: '#7a4a36',
+      pillar: { top: '#6b4a3a', face: '#3d2a21', edge: '#a06e52' }
+    }
+  };
+
   DS.ARENA_CONFIG = {
     defaultId: 'patio',
-    order: ['patio', 'templo'],
-    arenas: { patio: patio, templo: templo },
+    order: ['patio', 'templo', 'santuario'],
+    arenas: { patio: patio, templo: templo, santuario: santuario },
 
     events: {
       firstWave: 2,          
@@ -99,6 +126,11 @@
           id: 'vendaval', name: 'Vendaval', short: 'VENDAVAL', color: '#8fd0e8',
           desc: 'El viento empuja a todos hacia la derecha con más fuerza.',
           effects: { pushX: 40 }
+        },
+        brasa: {
+          id: 'brasa', name: 'Brasa viva', short: 'BRASA', color: '#ff9b5c',
+          desc: 'El aire caliente del santuario empuja a todos hacia la derecha.',
+          effects: { pushX: 34 }
         }
       }
     }

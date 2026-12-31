@@ -130,6 +130,12 @@
   RunScene.prototype._eventPlan = function () {
     var cfg = DS.ARENA_CONFIG && DS.ARENA_CONFIG.events;
     if (!cfg || !DS.Arena) return {};
+    // Modo con evento propio (día 44): Cacería lleva la brasa viva en todas sus rondas.
+    if (this.mode && this.mode.event) {
+      var out = {}, maxW = Math.max(60, (this.waves.length || 0) + 30);
+      for (var e = 1; e <= maxW; e++) out[e] = this.mode.event;
+      return out;
+    }
     // El plan de eventos sigue al director del modo (en arcade, el jefe final es la ronda 5).
     var wd = (this.director && this.director.cfg) ? this.director.cfg : (DS.SESSION_CONFIG.waveDirector || {});
     var bossFrom = wd.bossFromWave || 0;
@@ -242,11 +248,13 @@
 
   RunScene.prototype.enter = function () {
     var sc = DS.SESSION_CONFIG;
-    // Arena (día 18): se resuelve aquí otra vez (setArena pudo cambiar antes de entrar).
-    this.arena = DS.Arena ? DS.Arena.resolve(this.arenaId) : this.arena;
     // Modo (día 21): se resuelve otra vez por si setMode cambió antes de entrar; el director
     // del modo sustituye al de sesión (supervivencia: la misma configuración de sesión).
     this.mode = DS.ModeConfig ? DS.ModeConfig.resolve(this.modeId) : null;
+    // Modo con arena propia (día 44): Cacería se juega siempre en su santuario.
+    if (this.mode && this.mode.arena && DS.Arena && DS.Arena.has(this.mode.arena)) this.arenaId = this.mode.arena;
+    // Arena (día 18): se resuelve aquí otra vez (setArena pudo cambiar antes de entrar).
+    this.arena = DS.Arena ? DS.Arena.resolve(this.arenaId) : this.arena;
     if (!this._directorDeps && DS.WaveDirector) this.director = new DS.WaveDirector(this._directorConfig());
     var a = this.arena;
     this.time = 0;

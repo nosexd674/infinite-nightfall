@@ -601,16 +601,18 @@
       var mode = r.mode || (DS.ModeConfig ? DS.ModeConfig.resolve('survival') : null) || { id: 'survival', name: 'Supervivencia infinita', kind: 'endless', labelUnit: 'Oleada', waves: 10 };
       var arcade = mode.kind === 'arcade';
       var modeFull = (DS.ModeConfig && mode.id) ? (DS.ModeConfig.get(mode.id) || mode) : mode;
+      var finite = arcade || modeFull.endless === false;
       var unit = (modeFull.labelUnit || 'Oleada').toLowerCase();
       if (els.resultTitle) els.resultTitle.textContent = victory ? '¡NOCHE SUPERADA!' : 'HAS CAÍDO';
       if (els.resultSub) {
         // Supervivencia (día 14): solo acaba en derrota; `wavesTotal` es el hito (10).
         // Arcade (día 21): 5 rondas con jefe final; al superar la última, victoria.
         var reached = r.waveReached || 1;
-        var milestone = r.wavesTotal || (arcade ? (mode.waves || 5) : 10);
-        if (arcade) {
+        var milestone = r.wavesTotal || (finite ? (mode.waves || 5) : 10);
+        if (finite) {
           els.resultSub.textContent = victory
-            ? 'Modo Arcade completado: las ' + milestone + ' rondas y el jefe final han caído.'
+            ? (arcade ? 'Modo Arcade completado: las ' + milestone + ' rondas y el jefe final han caído.'
+              : 'Modo ' + mode.name + ' completado: las ' + milestone + ' ' + unit + 's han caído.')
             : 'Los demonios te superaron en la ' + unit + ' ' + reached + ' de ' + milestone + '.';
         } else {
           els.resultSub.textContent = victory
