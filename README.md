@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.35.0 (día 47 — mejora 22 «Estilo depurado», solo con estilo base; 527 pruebas en verde).**
+**Versión: v1.36.0 (día 48 — auditoría de carta y resultado, y deuda de QA; 533 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -125,13 +125,17 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
 
+## Novedades de la v1.36.0 (día 48 — auditoría de carta y resultado, y deuda de QA)
+
+- **Carta y resultado con los 8 estilos:** nombres correctos en las 22 mejoras y las 12 sinergias; aviso Activa/No activa de «Estilo depurado». Carta compacta sin scroll ni cortes; HUD oculto al elegir. BUG-04, BUG-06 y BUG-10 cerrados (D-198). 533 pruebas.
+
 ## Novedades de la v1.35.0 (día 47 — mejora 22 «Estilo depurado», solo con estilo base)
 
-- **Estilo depurado (`estilo_depurado`):** mejora 22, máximo 2 niveles; +15 % de daño y +8 % de velocidad de movimiento por nivel. **Solo actúa con un estilo base equipado**; con los estilos alternativos no da efecto. La carta avisa «Activa: solo con estilo base.» o «No activa: requiere estilo base.». 22 mejoras, 12 sinergias y 51 niveles de pool. Curvas, oleadas, jefe 20, Cacería y guardado v3 sin cambios. 527 pruebas en verde.
+- **Estilo depurado (`estilo_depurado`):** mejora 22, máximo 2 niveles; +15 % de daño y +8 % de velocidad por nivel. **Solo con estilo base**; con alternativos no da efecto. Aviso «Activa: solo con estilo base.» o «No activa: requiere estilo base.». 22 mejoras, 12 sinergias y 51 niveles; 527 pruebas.
 
 ## Novedades de la v1.34.0 (día 46 — una sinergia propia para cada estilo alternativo restante)
 
-- **Tres sinergias de estilo:** Trueno implacable (`trueno_implacable`, `zenitsu_rayo` + `cazador_estrellas` ≥ 1 → +20 % a aturdidos y +150 ms de parry); Cuerpo indomable (`cuerpo_indomable`, `inosuke_bestia` + `piel_hierro` ≥ 1 → -10 % daño recibido y +20 PV); Jardín de pétalos (`jardin_petalos`, `mitsuri_petalos` + `tajo_amplio` ≥ 1 → +15 % área y +10 % alcance ligero). HUD, carta y resultado; 21 mejoras, 12 sinergias; 521 pruebas.
+- **Tres sinergias de estilo:** Trueno implacable (`trueno_implacable`, `zenitsu_rayo` + `cazador_estrellas` ≥ 1 → +20 % a aturdidos y +150 ms de parry); Cuerpo indomable (`cuerpo_indomable`, `inosuke_bestia` + `piel_hierro` ≥ 1 → -10 % daño y +20 PV); Jardín de pétalos (`jardin_petalos`, `mitsuri_petalos` + `tajo_amplio` ≥ 1 → +15 % área y +10 % alcance ligero). 521 pruebas.
 
 ## Novedades de la v1.33.0 (día 45 — sinergia «Amanecer del cazador» y mejora 21 «Pulso firme» para estilos alternativos)
 
@@ -157,7 +161,8 @@ Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md`
 
 **Novedades de la v1.21.0 (día 33 — accesibilidad):** teclas, guardado v3, tamaño táctil y lector (428). **Novedades de la v1.20.0 (día 32 — S3 de QA):** cartas de relleno y música (419). **Novedades de la v1.19.0 (día 31 — arte definitivo):** arte definitivo y maniquí (411). **Novedades de la v1.18.0 (día 30 — entrega final):** auditoría y plan (402). **Novedades de la v1.17.0 (día 29):** documentación y publicación (396).
 
-- **v1.35.0 (día 47):** mejora 22 «Estilo depurado», solo con estilo base; 22 mejoras, 12 sinergias y 51 niveles; 527 pruebas.
+- **v1.36.0 (día 48):** auditoría de cartas y resultado (8 estilos), carta compacta y HUD oculto al elegir; deuda de QA cerrada; 533 pruebas.
+- **v1.35.0 (día 47):** mejora 22 «Estilo depurado», solo con estilo base; 527 pruebas.
 - **v1.34.0 (día 46):** tres sinergias de estilo (Dios del Trueno, Bestia indomable y Pétalos de amor); 521 pruebas.
 - **v1.33.0 (día 45):** sinergia «Amanecer del cazador» y mejora «Pulso firme»; 515 pruebas.
 - **v1.32.0 (día 44):** modo «Cacería» con el Santuario de las Brasas, brasa viva, récord propio y selector; 509 pruebas.

@@ -1,6 +1,6 @@
 # Inventario de assets y ledger de licencias
 
-Actualizado: 2026-12-31 (v1.35.0, día 47)
+Actualizado: 2027-01-01 (v1.36.0, día 48)
 
 ## Assets
 
@@ -187,6 +187,7 @@ audio externos (el audio se sintetiza con Web Audio), ni URLs de red.
 - **v1.29.0 (día 41):** **sin cambios de assets** (el sprite `tanjiro_sol` es arte procedural por código; cambian datos y lógica de `src/`). Día del estilo alternativo Marca solar para Tanjiro y selector en el menú.
 - **v1.30.0 (día 42):** **sin cambios de assets** (el sprite `mitsuri` es arte procedural por código; cambian datos y lógica de `src/`). Día del cuarto personaje jugable Mitsuri Kanroji, solo con estilo base.
 - **v1.31.0 (día 43):** **sin cambios de assets** (el sprite `mitsuri_petalos` es arte procedural por código; cambian datos y lógica de `src/`). Día del estilo alternativo «Pétalos de amor» para Mitsuri y de la comparación de los 8 estilos.
+- **v1.36.0 (día 48):** **sin cambios de assets** (la auditoría y la deuda de QA cambian `styles/main.css` y `src/ui/Screens.js`, sin imágenes ni sonido). Día de la carta compacta y del HUD oculto al elegir.
 - **v1.35.0 (día 47):** **sin cambios de assets** (la mejora 22 es un dato en `src/data/progressionConfig.js` y el aviso de carta reutiliza `.card-syn` con una clase de color en `styles/main.css`, sin imágenes). Día de «Estilo depurado».
 - **v1.34.0 (día 46):** **sin cambios de assets** (las tres sinergias de estilo son datos en `src/data/progressionConfig.js`; HUD y cartas ya eran HTML/CSS sin imágenes). Día de «Trueno implacable», «Cuerpo indomable» y «Jardín de pétalos».
 - **v1.33.0 (día 45):** **sin cambios de assets** (la sinergia y la mejora son datos y lógica de `src/`; el chip `#hud-synergy` es HTML/CSS sin imágenes). Día de la sinergia «Amanecer del cazador» y la mejora «Pulso firme».

@@ -393,26 +393,27 @@ html, body {
   max-width: 372px;
   max-height: 100%;
   overflow: auto;
-  padding: 7px 8px 6px;
+  padding: 4px 8px;
   background: var(--panel);
   border: 2px solid var(--line);
   border-radius: 6px;
   box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35);
   text-align: center;
 }
-.cards-panel .kicker { margin: 0 0 2px; font-size: 9.5px; }
-.cards-panel .panel-title { margin: 0 0 2px; font-size: 13px; letter-spacing: 0.1em; }
-.cards-sub { margin: 0 0 6px; font-size: 9.5px; line-height: 1.3; color: var(--text-dim); }
+.cards-panel .kicker { display: inline; margin: 0 6px 0 0; font-size: 9.5px; }
+.cards-panel .panel-title { display: inline; margin: 0; font-size: 13px; letter-spacing: 0.1em; }
+.cards-sub { margin: 0 0 4px; font-size: 9.5px; line-height: 1.25; color: var(--text-dim); }
 .cards-list { display: flex; gap: 5px; align-items: stretch; justify-content: center; }
 .card {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 94px;
+  min-height: 0;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 5px 4px;
+  gap: 2px;
+  padding: 15px 4px 3px;
   font: inherit;
   color: var(--text);
   background: var(--ink-soft);
@@ -427,7 +428,9 @@ html, body {
 .card:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
 .card:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); }
 .card-key {
-  display: inline-block;
+  position: absolute;
+  top: 3px;
+  left: 4px;
   min-width: 16px;
   padding: 1px 3px;
   font-size: 9px;
@@ -437,22 +440,22 @@ html, body {
   background: var(--gold);
   border-radius: 2px;
 }
-.card-name { font-size: 10px; font-weight: 700; line-height: 1.15; color: var(--gold); }
-.card-desc { font-size: 9px; line-height: 1.3; color: var(--text); }
+.card-name { font-size: 10px; font-weight: 700; line-height: 1.1; color: var(--gold); }
+.card-desc { font-size: 9px; line-height: 1.22; color: var(--text); }
 .card-syn {
   display: block;
   padding: 1px 3px;
   font-size: 9px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
   color: #b8f4ff;
   background: rgba(35, 90, 110, 0.45);
   border: 1px solid rgba(120, 220, 240, 0.55);
   border-radius: 2px;
 }
 .card-syn-off { color: #ffd9a0; background: rgba(110, 70, 25, 0.45); border-color: rgba(240, 190, 110, 0.55); }
-.card-lvl { margin-top: auto; font-size: 9px; letter-spacing: 0.04em; color: var(--text-dim); }
-.cards-hint { margin: 5px 0 0; font-size: 9px; color: var(--text-dim); }
+.card-lvl { position: absolute; top: 3px; right: 4px; font-size: 9px; letter-spacing: 0.04em; color: var(--text-dim); }
+.cards-hint { margin: 2px 0 0; font-size: 9px; color: var(--text-dim); }
 .result-synergies { color: #9ff0ff; }
 .result-upgrades {
   margin: 0 0 5px;

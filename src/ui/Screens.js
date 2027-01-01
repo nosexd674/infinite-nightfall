@@ -560,6 +560,7 @@
       if (this.els.result) this.els.result.hidden = true;
       if (this.els.cards) this.els.cards.hidden = true;
       if (this.els.pause) this.els.pause.hidden = true;
+      this._cardsOpen = false;
     },
 
     showMenu: function () {
@@ -744,6 +745,9 @@
       }
       if (this.els.cardsSub) this.els.cardsSub.textContent = 'Elige una de las tres cartas. La partida sigue después.';
       this.els.cards.hidden = false;
+      // El HUD se oculta mientras se elige: el panel de cartas no lo tapa (día 48).
+      if (this.els.hud) this.els.hud.hidden = true;
+      this._cardsOpen = true;
       this.announce('Subiste de nivel: elige una de las tres cartas.');
       // Día 28: el foco entra en la primera carta (se elige con Intro/Espacio, 1/2/3 o toque).
       this._focus(list.firstChild);
@@ -752,6 +756,8 @@
     hideCards: function () {
       if (!this.els || !this.els.cards) return;
       this.els.cards.hidden = true;
+      if (this._cardsOpen && this.els.hud) this.els.hud.hidden = false;
+      this._cardsOpen = false;
     },
 
     /**
