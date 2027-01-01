@@ -1,9 +1,4 @@
-/* Progresión del jugador (días 8-9): XP, nivel, oferta de 3 cartas de mejora, modificadores y
-   sinergias entre mejoras. Sin DOM y sin dependencias de la escena: RunScene lo usa, main.js solo
-   pinta las cartas.
-   - La curva de XP, las 20 mejoras y las sinergias salen de DS.PROGRESSION_CONFIG.
-   - Todos los efectos (mejoras y sinergias) se calculan en getModifiers() y se aplican en UN
-     solo lugar: applyTo(). */
+/* Progresión del jugador: XP, nivel, oferta de 3 cartas, modificadores y sinergias. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});

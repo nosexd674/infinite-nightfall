@@ -1,18 +1,4 @@
-/* Escena de partida del vertical slice (día 7): arena, jugador (ahora sí puede morir),
-   oleadas de enemigos reales con aparición ordenada, efectos (estela de katana, agua, fuego,
-   partículas y pausa breve al matar) y cierre con resultado (victoria o derrota).
-   Todos los valores salen de DS.COMBAT_CONFIG, DS.ENEMY_CONFIG, DS.SCALING_CONFIG,
-   DS.BOSS_CONFIG y DS.SESSION_CONFIG. Día 14: la partida no tiene techo. Las oleadas salen del
-   director sin límite (se piden conforme hacen falta), los enemigos se escalan por su nivel (la
-   oleada) y la oleada 10 es un hito: al superarla la partida continúa.
-   Día 15: las oleadas que el director marca con `boss` (10, 20, 30...) son encuentros de jefe:
-   en lugar de la tropa normal sale el jefe (DS.Boss, datos en bossConfig.js) con su marca; los
-   adds de su fase 2 los coloca la escena con `pickSpawnPosition` respetando los topes. La
-   escena solo consume los datos del jefe y registra su daño, tiempo y fases para el resultado.
-   Día 21: la escena sirve para los dos modos de DS.MODE_CONFIG. «Supervivencia infinita»
-   (por defecto) es la partida sin techo de siempre; «Arcade» son 5 rondas con la misma curva y
-   semilla (mismos demonios en las rondas 1-4) y el Demonio de la mano como jefe final en la
-   ronda 5: al superarla, la partida termina con victoria; si caes antes, con derrota. */
+/* Escena de partida: arena, jugador, oleadas, jefes y resultado. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
@@ -411,6 +397,34 @@
     if (!this.progression.beginOffer()) return false;
     this._notifyOffer();
     return true;
+  };
+
+  /** Atajo de Práctica (día 51): salta a la siguiente oleada con el director normal. */
+  RunScene.prototype.practiceNextWave = function () {
+    if (!this.mode || !this.mode.practice || this.finished || this.isChoosingCard()) return false;
+    this.enemies = [];
+    this.boss = null;
+    this.bossStats = null;
+    this.banner = null;
+    this.freezeMs = 0;
+    this.flashMs = 0;
+    this.waveIndex++;
+    this._ensureWaves(this.waveIndex + 1);
+    this.spawnIndex = 0;
+    this.spawnTimer = 0;
+    this.waveState = 'active';
+    this.breakTimer = 0;
+    this._startWave();
+    return true;
+  };
+
+  /** Atajo de Práctica (día 51): sube un nivel y abre (o encola) la oferta real de cartas. */
+  RunScene.prototype.practiceLevelUp = function () {
+    if (!this.mode || !this.mode.practice || this.finished) return false;
+    var p = this.progression;
+    var gained = p.addXp(Math.max(1, p.getXpToNext() - p.xp));
+    if (gained > 0 && !this.isChoosingCard()) this._checkLevelUpOffer();
+    return gained > 0;
   };
 
   RunScene.prototype.exit = function () {};

@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.38.0 (día 50 — Práctica con oleada inicial, salida clara y contraste alto; 545 pruebas en verde).**
+**Versión: v1.39.0 (día 51 — atajos de Práctica «Siguiente oleada» y «Dar nivel» en la pausa; 551 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -71,7 +71,7 @@ permite Continuar, Reiniciar partida o Volver al menú y recuerda las teclas.
   empujando hacia la derecha todo el rato. Récord propio: completar las 6 rondas o la ronda alcanzada.
 - **Entrenamiento (maniquí):** arena del Patio sin riesgo, sin nivel ni cartas; se sale por la
   pausa → Volver al menú.
-- **Práctica:** sin récord y sin muerte; elige personaje, estilo y oleada inicial (1, 5, 10, 15, 20). En la pausa usa «Salir de práctica» para volver al menú.
+- **Práctica:** sin récord y sin muerte; elige personaje, estilo y oleada inicial (1, 5, 10, 15, 20). En la pausa: «Siguiente oleada», «Dar nivel» y «Salir de práctica».
 
 El resultado muestra «Modo: … · Récord de la sesión: …» (con «¡NUEVO RÉCORD!» si superas tu
 marca), tiempo, golpes, daño recibido, parrys, combo, demonios, nivel, XP, mejoras, sinergias,
@@ -126,6 +126,10 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
 
+## Novedades de la v1.39.0 (día 51 — atajos de Práctica: siguiente oleada y dar nivel)
+
+- **Atajos solo en Práctica (pausa):** «Siguiente oleada» avanza una oleada con el mismo director y reparto normal; «Dar nivel» sube un nivel con la oferta real de 22 mejoras y 12 sinergias (cola de mejoras pendientes, sin cartas encimadas). No tocan récords ni guardado v3. 551 pruebas.
+
 ## Novedades de la v1.38.0 (día 50 — Práctica con oleada inicial, salida clara y contraste alto)
 
 - **Práctica:** selector de oleada inicial (1, 5, 10, 15, 20) y botón «Salir de práctica» en la pausa; HUD de jefe sin solape. **Contraste alto:** textos nuevos legibles en 384×216 con los 8 estilos. 545 pruebas.
@@ -170,20 +174,21 @@ Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md`
 
 **Novedades de la v1.21.0 (día 33 — accesibilidad):** teclas, guardado v3, tamaño táctil y lector (428). **Novedades de la v1.20.0 (día 32 — S3 de QA):** cartas de relleno y música (419). **Novedades de la v1.19.0 (día 31 — arte definitivo):** arte definitivo y maniquí (411). **Novedades de la v1.18.0 (día 30 — entrega final):** auditoría y plan (402). **Novedades de la v1.17.0 (día 29):** documentación y publicación (396).
 
-- **v1.36.0 (día 48):** auditoría de cartas y resultado; 533 pruebas.
-- **v1.38.0 (día 50):** Práctica con oleada inicial y salida clara; contraste alto; 545 pruebas.
+- **v1.39.0 (día 51):** atajos de Práctica; 551 pruebas.
+- **v1.38.0 (día 50):** Práctica con oleada inicial; 545 pruebas.
 - **v1.37.0 (día 49):** resultado claro y modo Práctica; 539 pruebas.
-- **v1.35.0 (día 47):** mejora 22 «Estilo depurado», solo con estilo base; 527 pruebas.
-- **v1.34.0 (día 46):** tres sinergias de estilo (Dios del Trueno, Bestia indomable y Pétalos de amor); 521 pruebas.
-- **v1.33.0 (día 45):** sinergia «Amanecer del cazador» y mejora «Pulso firme»; 515 pruebas.
-- **v1.32.0 (día 44):** modo «Cacería» con el Santuario de las Brasas, brasa viva, récord propio y selector; 509 pruebas.
-- **v1.31.0 (día 43):** estilo «Pétalos de amor» para Mitsuri, sprite y selector; 504 pruebas; los cuatro personajes con dos estilos.
-- **v1.30.0 (día 42):** cuarto personaje Mitsuri Kanroji con estilo base, sprite y selector; 497 pruebas.
-- **v1.29.0 (día 41):** estilo Marca solar para Tanjiro y selector en el menú; 490 pruebas; los tres personajes con dos estilos.
-- **v1.28.0 (día 40):** estilo Bestia indomable para Inosuke y selector en el menú; 484 pruebas.
-- **v1.27.0 (día 39):** estilo Dios del Trueno para Zenitsu, selector en el menú, sinergia «Paso relámpago»; 478 pruebas.
-- **v1.26.0 (día 38):** modo Desafío con semilla fija y récord por personaje, sinergia «Parry maestro»; 470 pruebas.
-- **v1.25.0 (día 37):** cierre de BUG-09 y BUG-11, rendimiento con perfil Medio y auditoría de `file://`; 463 pruebas.
+- **v1.36.0 (día 48):** auditoría de cartas y resultado; 533 pruebas.
+- **v1.35.0 (día 47):** mejora 22 «Estilo depurado»; 527 pruebas.
+- **v1.34.0 (día 46):** tres sinergias de estilo; 521 pruebas.
+- **v1.33.0 (día 45):** «Amanecer del cazador» y «Pulso firme»; 515 pruebas.
+- **v1.32.0 (día 44):** modo «Cacería»; 509 pruebas.
+- **v1.31.0 (día 43):** «Pétalos de amor» para Mitsuri; 504 pruebas.
+- **v1.30.0 (día 42):** Mitsuri Kanroji y estilo base; 497 pruebas.
+- **v1.29.0 (día 41):** Marca solar para Tanjiro; 490 pruebas.
+- **v1.28.0 (día 40):** Bestia indomable para Inosuke; 484 pruebas.
+- **v1.27.0 (día 39):** Dios del Trueno para Zenitsu; 478 pruebas.
+- **v1.26.0 (día 38):** modo Desafío y «Parry maestro»; 470 pruebas.
+- **v1.25.0 (día 37):** BUG-09/BUG-11 y perfil Medio; 463 pruebas.
 
 ## Versiones anteriores (resumen)
 

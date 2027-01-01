@@ -35,6 +35,9 @@
         btnResume: doc.getElementById('btn-resume'),
         btnQuit: doc.getElementById('btn-quit'),
         btnPracticeExit: doc.getElementById('btn-practice-exit'),
+        btnPracticeNext: doc.getElementById('btn-practice-next'),
+        btnPracticeLevel: doc.getElementById('btn-practice-level'),
+        practiceShortcuts: doc.getElementById('practice-shortcuts'),
         practiceWave: doc.getElementById('practice-wave'),
         practiceWaveLabel: doc.getElementById('practice-wave-label'),
         practiceWaveSelect: doc.getElementById('practice-wave-select'),
@@ -136,6 +139,8 @@
       on(els.btnResume, handlers.onResume);
       on(els.btnQuit, handlers.onQuit);
       on(els.btnPracticeExit, handlers.onPracticeExit);
+      on(els.btnPracticeNext, handlers.onPracticeNext);
+      on(els.btnPracticeLevel, handlers.onPracticeLevel);
       on(els.btnPauseRestart, handlers.onRestartPause);
       on(els.btnIntroStart, handlers.onIntroStart);
       on(els.btnIntroBack, handlers.onIntroBack);
@@ -841,6 +846,9 @@
     showPause: function (practice) {
       if (!this.els) return;
       if (this.els.btnPracticeExit) this.els.btnPracticeExit.hidden = !practice;
+      if (this.els.practiceShortcuts) this.els.practiceShortcuts.hidden = !practice;
+      if (this.els.btnPracticeNext) this.els.btnPracticeNext.hidden = !practice;
+      if (this.els.btnPracticeLevel) this.els.btnPracticeLevel.hidden = !practice;
       if (this.els.btnQuit) this.els.btnQuit.hidden = !!practice;
       if (root.document) this._focusReturn = root.document.activeElement || null;
       this.els.pause.hidden = false;

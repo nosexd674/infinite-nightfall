@@ -955,6 +955,17 @@ body.touch-on .touch-ui { display: block; }
 /* Ayuda de controles en la pausa (día 28). */
 .pause-help { text-align: left; }
 
+/* Día 51: atajos de Práctica en la pausa; caben en 384×216 sin scroll. */
+.pause-panel { padding: 6px 12px; }
+.pause-panel .panel-title { margin-bottom: 2px; }
+.pause-panel .note { margin: 2px 0; font-size: 9px; line-height: 1.25; }
+.pause-panel .menu-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.pause-panel .btn { min-height: 28px; padding: 3px 6px; font-size: 11px; }
+.pause-panel #btn-practice-exit,
+.pause-panel #btn-quit { grid-column: 1 / -1; }
+.practice-shortcuts { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 4px; }
+.practice-shortcuts[hidden] { display: none; }
+
 /* Foco visible también en los deslizadores de volumen. */
 .audio-row input[type="range"]:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
 

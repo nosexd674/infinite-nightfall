@@ -490,6 +490,12 @@
         if (DS.Screens.setPracticeWave) DS.Screens.setPracticeWave(wave);
       },
       onPracticeExit: function () { quitToMenu(); },
+      onPracticeNext: function () {
+        if (runScene.practiceNextWave()) setPaused(false);
+      },
+      onPracticeLevel: function () {
+        if (runScene.practiceLevelUp()) setPaused(false);
+      },
       onSelectMode: function (id) {
         if (!DS.ModeConfig || !DS.ModeConfig.has(id)) return;
         selectedMode = id;
