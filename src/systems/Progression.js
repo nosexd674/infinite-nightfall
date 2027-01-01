@@ -340,7 +340,14 @@
 
   /** Resumen de mejoras elegidas para la pantalla de resultado: [{ id, name, level }]. */
   Progression.prototype.getPickedSummary = function () {
-    return this.picked.map(function (p) { return { id: p.id, name: p.name, level: p.level }; });
+    var out = [], idx = {};
+    for (var i = 0; i < this.picked.length; i++) {
+      var p = this.picked[i];
+      if (idx[p.id] !== undefined) { out[idx[p.id]].level = p.level; continue; }
+      idx[p.id] = out.length;
+      out.push({ id: p.id, name: p.name, level: p.level });
+    }
+    return out;
   };
 
   DS.Progression = Progression;

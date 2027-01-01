@@ -261,7 +261,7 @@
     this.debugHitboxes = false;
     this.player.reset(sc.start.x, sc.start.y);
     this.combat.reset();
-    this.combat.setLethal(true); // en la partida real el jugador puede morir
+    this.combat.setLethal(!(this.mode && this.mode.practice)); // Práctica: los demonios no matan (día 49)
     this.effects.reset();
     this._prevHp = this.combat ? this.combat.hp : 0;
     this._prevParry = this.combat ? (this.combat.parryCount || 0) : 0;
@@ -493,13 +493,6 @@
   /** Estado de la coordinación (turno, respiro, plazas) para depuración y pruebas. */
   RunScene.prototype.getCoordinationInfo = function () {
     return this.coordinator ? this.coordinator.getInfo() : null;
-  };
-
-  RunScene.prototype._attackDirectionAngle = function (x, y) {
-    var dx = x - this.player.x;
-    var dy = y - this.player.y;
-    if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? 0 : Math.PI;
-    return dy >= 0 ? Math.PI / 2 : -Math.PI / 2;
   };
 
   RunScene.prototype._facingAngle = function () {

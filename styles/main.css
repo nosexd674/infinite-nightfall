@@ -835,17 +835,18 @@ body.touch-on .touch-ui { display: block; }
 /* Modos de juego (día 21): selector de modo en el menú, línea de modo y récord en el resultado */
 .mode-select {
   display: flex;
-  gap: 4px;
+  gap: 3px;
   margin: 4px 0 2px;
   justify-content: center;
 }
 
 .mode-btn {
   flex: 1 1 0;
+  min-width: 0;
   min-height: 32px;
-  padding: 3px 6px;
+  padding: 3px 2px;
   font: inherit;
-  font-size: 10px;
+  font-size: 9px;
   color: var(--text-dim);
   background: rgba(11, 10, 18, 0.72);
   border: 1px solid var(--line);

@@ -182,7 +182,6 @@
   CombatSystem.prototype.isDodging = function () { return this.state === 'dodge'; };
   CombatSystem.prototype.isGuarding = function () { return this.state === 'guard'; };
   CombatSystem.prototype.isStunned = function () { return this.state === 'stun'; };
-  CombatSystem.prototype.isRecovering = function () { return this.state === 'recovery'; };
   /** Invulnerable mientras dura la ventana de i-frames de la esquiva. */
   CombatSystem.prototype.isInvulnerable = function () {
     var d = this.cfg.dodge || {};
@@ -279,12 +278,6 @@
   CombatSystem.prototype.getTotalMs = function () {
     var a = this.attack;
     return a ? a.startup + a.active + a.recovery : 0;
-  };
-
-  /** Momento (ms desde el inicio del golpe) en que se abre la ventana de encadenado. */
-  CombatSystem.prototype.getChainOpenMs = function () {
-    var a = this.attack;
-    return a ? a.startup + a.active : 0;
   };
 
   /** Factor de velocidad de movimiento del propietario según su estado. */

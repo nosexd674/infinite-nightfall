@@ -6,7 +6,7 @@
 
   DS.MODE_CONFIG = {
     defaultId: 'survival',
-    order: ['survival', 'arcade', 'challenge', 'caceria'],
+    order: ['survival', 'arcade', 'challenge', 'caceria', 'practice'],
     modes: {
       survival: {
         id: 'survival',
@@ -79,6 +79,21 @@
           key: 'completed', order: 'desc',
           ties: [{ key: 'waveReached', order: 'desc' }, { key: 'timeMs', order: 'asc' }, { key: 'xpEarned', order: 'desc' }]
         }
+      },
+      practice: {
+        id: 'practice',
+        name: 'Práctica',
+        short: 'Práctica',
+        desc: 'Sin récord y sin muerte: elige personaje y estilo, y prueba controles, habilidades y sinergias. Los demonios atacan pero no te matan.',
+        kind: 'endless',
+        labelUnit: 'Oleada',
+        waves: 10,
+        milestoneWave: 10,
+        endless: true,
+        finalBoss: null,
+        waveDirector: null,
+        practice: true,
+        record: null
       }
     }
   };

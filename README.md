@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.36.0 (día 48 — auditoría de carta y resultado, y deuda de QA; 533 pruebas en verde).**
+**Versión: v1.37.0 (día 49 — resultado claro y modo Práctica; 539 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -125,29 +125,34 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
 
+## Novedades de la v1.37.0 (día 49 — resultado claro y modo Práctica)
+
+- **Resultado:** sinergias activas con nombre y efecto; mejoras por orden de adquisición (una vez, con nivel final); HUD oculto y sin texto cortado.
+- **Modo Práctica:** sin récord y sin muerte; elige personaje y estilo para probar controles, habilidades y sinergias. No toca los récords de Supervivencia, Desafío ni Cacería; 539 pruebas.
+
 ## Novedades de la v1.36.0 (día 48 — auditoría de carta y resultado, y deuda de QA)
 
-- **Carta y resultado con los 8 estilos:** nombres correctos en las 22 mejoras y las 12 sinergias; aviso Activa/No activa de «Estilo depurado». Carta compacta sin scroll ni cortes; HUD oculto al elegir. BUG-04, BUG-06 y BUG-10 cerrados (D-198). 533 pruebas.
+- **Carta y resultado (8 estilos):** nombres y avisos Activa/No activa correctos; carta compacta sin scroll y HUD oculto al elegir; BUG-04, BUG-06 y BUG-10 cerrados (D-198). 533 pruebas.
 
 ## Novedades de la v1.35.0 (día 47 — mejora 22 «Estilo depurado», solo con estilo base)
 
-- **Estilo depurado (`estilo_depurado`):** mejora 22, máximo 2 niveles; +15 % de daño y +8 % de velocidad por nivel. **Solo con estilo base**; con alternativos no da efecto. Aviso «Activa: solo con estilo base.» o «No activa: requiere estilo base.». 22 mejoras, 12 sinergias y 51 niveles; 527 pruebas.
+- **Estilo depurado (`estilo_depurado`):** mejora 22; +15 % de daño y +8 % de velocidad por nivel, **solo con estilo base**. Aviso «Activa» o «No activa». 22 mejoras, 12 sinergias y 51 niveles; 527 pruebas.
 
 ## Novedades de la v1.34.0 (día 46 — una sinergia propia para cada estilo alternativo restante)
 
-- **Tres sinergias de estilo:** Trueno implacable (`trueno_implacable`, `zenitsu_rayo` + `cazador_estrellas` ≥ 1 → +20 % a aturdidos y +150 ms de parry); Cuerpo indomable (`cuerpo_indomable`, `inosuke_bestia` + `piel_hierro` ≥ 1 → -10 % daño y +20 PV); Jardín de pétalos (`jardin_petalos`, `mitsuri_petalos` + `tajo_amplio` ≥ 1 → +15 % área y +10 % alcance ligero). 521 pruebas.
+- **Tres sinergias de estilo:** Trueno implacable, Cuerpo indomable y Jardín de pétalos, una por estilo alternativo. 521 pruebas.
 
 ## Novedades de la v1.33.0 (día 45 — sinergia «Amanecer del cazador» y mejora 21 «Pulso firme» para estilos alternativos)
 
-- **Amanecer del cazador (`amanecer_cazador`):** Marca solar (`tanjiro_sol`) + Pulso firme (`pulso_firme`) ≥ 1 → +15 % de daño. Pulso firme: mejora 21, +25 ms de parry; 515 pruebas.
+- **Amanecer del cazador:** Marca solar + Pulso firme ≥ 1 → +15 % de daño. Pulso firme: mejora 21, +25 ms de parry; 515 pruebas.
 
 ## Novedades de la v1.32.0 (día 44 — modo «Cacería» con arena y evento propios, récord propio y selector en el menú)
 
-- **Modo «Cacería» (`caceria`):** finito de 6 rondas, sin jefe; arena **Santuario de las Brasas** (`santuario`) y evento **Brasa viva** (`brasa`); récord propio `caceria`; guardado v3 sin cambios; 509 pruebas.
+- **Modo «Cacería» (`caceria`):** 6 rondas, arena Santuario de las Brasas y evento Brasa viva; récord propio; 509 pruebas.
 
 ## Novedades de la v1.31.0 (día 43 — estilo alternativo «Pétalos de amor» para Mitsuri y selector en el menú)
 
-- **Mitsuri · Pétalos de amor (`mitsuri_petalos`):** octavo estilo; 98 PV, 112 px/s, daño ×1,12, cadena de 4 golpes y mayor alcance y área; selector en el menú, sprite propio y guardado v3; 504 pruebas.
+- **Mitsuri · Pétalos de amor (`mitsuri_petalos`):** octavo estilo, con selector, sprite y guardado v3; 504 pruebas.
 
 ## Novedades de la v1.30.0 (día 42 — cuarto personaje jugable: Mitsuri Kanroji, estilo base)
 ## Novedades de la v1.29.0 (día 41 — estilo alternativo Marca solar para Tanjiro y selector en el menú)
@@ -161,7 +166,8 @@ Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md`
 
 **Novedades de la v1.21.0 (día 33 — accesibilidad):** teclas, guardado v3, tamaño táctil y lector (428). **Novedades de la v1.20.0 (día 32 — S3 de QA):** cartas de relleno y música (419). **Novedades de la v1.19.0 (día 31 — arte definitivo):** arte definitivo y maniquí (411). **Novedades de la v1.18.0 (día 30 — entrega final):** auditoría y plan (402). **Novedades de la v1.17.0 (día 29):** documentación y publicación (396).
 
-- **v1.36.0 (día 48):** auditoría de cartas y resultado (8 estilos), carta compacta y HUD oculto al elegir; deuda de QA cerrada; 533 pruebas.
+- **v1.36.0 (día 48):** auditoría de cartas y resultado (8 estilos), carta compacta y deuda de QA cerrada; 533 pruebas.
+- **v1.37.0 (día 49):** resultado claro (sinergias con efecto y mejoras en orden de adquisición), modo Práctica sin récord ni muerte; 539 pruebas.
 - **v1.35.0 (día 47):** mejora 22 «Estilo depurado», solo con estilo base; 527 pruebas.
 - **v1.34.0 (día 46):** tres sinergias de estilo (Dios del Trueno, Bestia indomable y Pétalos de amor); 521 pruebas.
 - **v1.33.0 (día 45):** sinergia «Amanecer del cazador» y mejora «Pulso firme»; 515 pruebas.

@@ -332,22 +332,5 @@
     this.els.root.setAttribute('aria-hidden', String(!show));
   };
 
-  TouchControls.prototype.isVisible = function () {
-    return this.supported && this.active;
-  };
-
-  TouchControls.prototype.destroy = function () {
-    for (var i = 0; i < this._listeners.length; i++) {
-      var l = this._listeners[i];
-      if (l[0] && typeof l[0].removeEventListener === 'function') l[0].removeEventListener(l[1], l[2], l[3]);
-    }
-    this._listeners = [];
-    if (this.input && this._resetFn && typeof this.input.removeResetListener === 'function') {
-      this.input.removeResetListener(this._resetFn);
-    }
-    this._resetFn = null;
-    if (this.doc && this.doc.body) this.doc.body.classList.remove('touch-on');
-  };
-
   DS.TouchControls = TouchControls;
 })(typeof window !== 'undefined' ? window : globalThis);

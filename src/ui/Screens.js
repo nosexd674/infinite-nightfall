@@ -316,6 +316,7 @@
         var modes = DS.ModeConfig.list();
         for (var i = 0; i < modes.length; i++) {
           var md = modes[i];
+          if (!md.record) continue;
           var label = md.short || md.name;
           if (md.record && md.record.perCharacter) {
             var chars = (DS.CHARACTER_CONFIG && DS.CHARACTER_CONFIG.order) || [];
@@ -358,6 +359,7 @@
         }
       }
       if (els.modeDesc) els.modeDesc.textContent = 'Modo: ' + mode.name + ' · ' + (mode.desc || '');
+      if (els.btnStart) els.btnStart.textContent = mode.practice ? 'Empezar práctica' : 'Iniciar partida';
     },
 
     /** Muestra la arena elegida en el menú (día 18): botón activo y descripción. */
@@ -659,7 +661,7 @@
           els.resultSynergies.textContent = 'Sinergias: ninguna';
         } else {
           var sParts = [];
-          for (var s = 0; s < syn.length; s++) sParts.push(syn[s].name);
+          for (var s = 0; s < syn.length; s++) sParts.push(syn[s].name + (syn[s].desc ? ': ' + syn[s].desc : ''));
           els.resultSynergies.textContent = 'Sinergias: ' + sParts.join(' · ');
         }
       }

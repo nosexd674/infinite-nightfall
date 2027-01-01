@@ -105,6 +105,7 @@
     if (!store || typeof store !== 'object') return null;
     var id = modeIdOf(result);
     var mode = modeOf(id);
+    if (!mode.record) return null;
     var cand = entryFrom(result);
     var key = id;
     if (perCharacter(mode)) {
@@ -170,6 +171,7 @@
   function checkEntry(modeId, entry, expectedCharacter) {
     if (!DS.ModeConfig || !DS.ModeConfig.has(modeId)) return null;
     var mode = DS.ModeConfig.get(modeId);
+    if (!mode.record) return null;
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
     if (entry.mode !== undefined && entry.mode !== modeId) return null;
     if (perCharacter(mode)) {

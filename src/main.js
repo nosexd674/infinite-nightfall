@@ -96,7 +96,8 @@
         else scenes.change('run');
         audioMusic('run');
         DS.Screens.showArena();
-        DS.Screens.setSceneLabel(DS.ModeConfig ? DS.ModeConfig.resolve(selectedMode).name : 'Partida');
+        var runMd = DS.ModeConfig ? DS.ModeConfig.resolve(selectedMode) : null;
+        DS.Screens.setSceneLabel(runMd ? runMd.name + (runMd.practice ? ' · no letal' : '') : 'Partida');
         syncOverlays();
       },
       onResult: function (result) {
