@@ -51,10 +51,7 @@
     return v > 0 ? v : 0;
   };
 
-  /**
-   * Suma XP y sube de nivel tantas veces como haga falta (el sobrante pasa al nivel siguiente).
-   * Devuelve cuántos niveles se han ganado.
-   */
+  /** Suma XP y sube de nivel las veces necesarias; devuelve cuántos niveles se ganan. */
   Progression.prototype.addXp = function (amount) {
     if (!(amount > 0)) return 0;
     this.totalXp += amount;
@@ -88,10 +85,7 @@
     return out;
   };
 
-  /**
-   * Abre una oferta de cartas si hay una subida pendiente y no hay oferta activa.
-   * La oferta tiene hasta `cardsShown` (3) mejoras válidas, sin ids repetidos y sin mejoras al máximo.
-   */
+  /** Abre una oferta de hasta 3 mejoras válidas si hay subida pendiente y no hay oferta. */
   Progression.prototype.beginOffer = function () {
     if (this.offer) return this.offer;
     if (this.pendingChoices <= 0) return null;
@@ -124,7 +118,7 @@
     return offer;
   };
 
-  /** Sinergias activas para un mapa de pilas concreto (objetos de la configuración). */
+  /** Sinergias activas para un mapa de pilas. */
   Progression.prototype._activeSynergiesFor = function (stacks) {
     var syn = cfg().synergies || [];
     var out = [];
@@ -147,7 +141,7 @@
     return this._activeSynergiesFor(this.stacks);
   };
 
-  /** Sinergias que se activarían al elegir la mejora `id` (teniendo en cuenta sus pilas actuales). */
+  /** Sinergias que se activarían al elegir la mejora `id`. */
   Progression.prototype.getSynergiesForPick = function (id) {
     var now = this.getActiveSynergies();
     var nowIds = {};
@@ -162,7 +156,7 @@
     return out;
   };
 
-  /** Datos de la oferta actual para la interfaz: [{ index, id, name, desc, level, maxLevel, synergy, synergies, notice, inactive }]. */
+  /** Datos de la oferta para la interfaz (id, nombre, desc, nivel, sinergia, aviso). */
   Progression.prototype.getOfferInfo = function () {
     if (!this.offer) return null;
     var out = [];
@@ -190,13 +184,8 @@
     return out;
   };
 
-  /**
-   * Elige la carta `index` de la oferta actual. Apunta la mejora, descuenta la subida pendiente
-   * y cierra la oferta. Devuelve la mejora elegida (o null si no había oferta o el índice no vale).
-   * La suerte de cartas ("Dado cargado") puede dar 1 nivel extra a la mejora elegida (hasta su máximo);
-   * la probabilidad se calcula con las pilas de antes de elegir (la propia carta no se aumenta a sí misma).
-   * Si quedan más subidas pendientes, el llamador debe volver a llamar a beginOffer().
-   */
+  /** Elige la carta `index`, descuenta la subida y cierra la oferta (null si no vale).
+      La suerte de cartas puede dar 1 nivel extra; el llamador reabre si quedan pendientes. */
   Progression.prototype.choose = function (index) {
     if (!this.offer) return null;
     if (!(index >= 0) || index >= this.offer.length || Math.floor(index) !== index) return null;
@@ -235,14 +224,7 @@
     else if (eff.add !== undefined) out[st] = out[st] + eff.add * times;
   };
 
-  /**
-   * Calcula todos los modificadores de la partida a partir de las mejoras elegidas y, después,
-   * las sinergias activas (en el orden de la configuración). Valores base (sin mejoras):
-   * daño ×1, velocidades ×1, alcances ×1, aturdimiento de parry +0, ventana de parry +0,
-   * contragolpe ×1, coste de bloqueo ×1, daño a aturdidos ×1, daño recibido ×1, vida máxima y
-   * resistencia de los datos de combate, velocidad de movimiento de los datos del jugador,
-   * curación por oleada de la sesión, curación por muerte 0, XP ×1 y suerte de cartas 0.
-   */
+  /** Modificadores de la partida: mejoras elegidas, luego sinergias activas (orden de config). */
   Progression.prototype.getModifiers = function (base) {
     base = base || {};
     var cc = DS.COMBAT_CONFIG || { defense: { maxHp: 100, stamina: { max: 60 } } };
@@ -294,23 +276,7 @@
     return out;
   };
 
-  /**
-   * ÚNICO lugar donde se aplican los efectos de las mejoras y sinergias:
-   * - damageMul: daño de todos los golpes del jugador.
-   * - attackSpeed: velocidad con la que avanzan las fases de sus ataques.
-   * - heavyReachMul / lightReachMul: alcance del pesado / de los ligeros.
-   * - areaMul: ancho (área) de las hitboxes de todos sus ataques.
-   * - parryStunAdd: ms extra de aturdimiento cuando un parry acierta.
-   * - parryWindowAdd: ms extra de ventana de parry al pulsar guardia.
-   * - parryCounterMul: multiplicador del primer golpe tras un parry.
-   * - maxHp / maxStamina: máximos del jugador (y cura/rellena el incremento al subir).
-   * - blockCostMul: multiplicador de la resistencia gastada al bloquear.
-   * - moveSpeed: velocidad máxima de movimiento.
-   * - stunnedDamageMul: multiplicador del daño a demonios aturdidos.
-   * - damageTakenMul: multiplicador del daño recibido (Piel de hierro / Furia ciega / Muro de acero).
-   * - waveHeal / killHeal / xpMul: los lee RunScene (curación por oleada, curación al matar, XP).
-   * - luckChance: lo lee Progression.choose() (probabilidad de nivel extra en la carta).
-   */
+  /** Aplica los modificadores de mejoras y sinergias a combate, jugador y base. */
   Progression.prototype.applyTo = function (combat, player, base) {
     var m = this.getModifiers(base);
     if (combat) {

@@ -88,6 +88,8 @@
         hudEvent: doc.getElementById('hud-event'),
         hudSynergy: doc.getElementById('hud-synergy'),
         hudStatus: doc.getElementById('hud-status'),
+        hudPending: doc.getElementById('hud-pending'),
+        pausePending: doc.getElementById('pause-pending'),
         characterPreview: doc.getElementById('character-preview'),
         characterName: doc.getElementById('character-name'),
         characterDesc: doc.getElementById('character-desc'),
@@ -120,6 +122,7 @@
       this._arena = '';
       this._event = { key: '' };
       this._status = { key: '' };
+      this._pending = -1;
       this._skills = { h1: '', h2: '', ult: '', cast: '' };
       this._audio = { music: -1, sfx: -1, muted: null };
       this._ux = { contrast: null, touchSize: null };
@@ -993,6 +996,17 @@
       this._synText = txt;
       this.els.hudSynergy.hidden = !txt;
       this.els.hudSynergy.textContent = txt;
+    },
+
+    /** Cola de mejoras (día 52): aviso en el HUD y en la pausa, solo si hay subidas pendientes. */
+    setPending: function (count) {
+      if (!this.els) return;
+      var n = count > 0 ? Math.floor(count) : 0;
+      if (n === this._pending) return;
+      this._pending = n;
+      var txt = n > 0 ? '! ' + n + (n === 1 ? ' mejora en cola' : ' mejoras en cola') : '';
+      if (this.els.hudPending) { this.els.hudPending.hidden = n <= 0; this.els.hudPending.textContent = txt; }
+      if (this.els.pausePending) { this.els.pausePending.hidden = n <= 0; this.els.pausePending.textContent = n > 0 ? ' · ' + txt : ''; }
     },
 
     setSceneLabel: function (text) {

@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.39.0 (día 51 — atajos de Práctica «Siguiente oleada» y «Dar nivel» en la pausa; 551 pruebas en verde).**
+**Versión: v1.40.0 (día 52 — indicador de cola de mejoras en HUD y pausa; 557 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -71,7 +71,7 @@ permite Continuar, Reiniciar partida o Volver al menú y recuerda las teclas.
   empujando hacia la derecha todo el rato. Récord propio: completar las 6 rondas o la ronda alcanzada.
 - **Entrenamiento (maniquí):** arena del Patio sin riesgo, sin nivel ni cartas; se sale por la
   pausa → Volver al menú.
-- **Práctica:** sin récord y sin muerte; elige personaje, estilo y oleada inicial (1, 5, 10, 15, 20). En la pausa: «Siguiente oleada», «Dar nivel» y «Salir de práctica».
+- **Práctica:** sin récord y sin muerte; elige personaje, estilo y oleada inicial (1, 5, 10, 15, 20). En la pausa: «Siguiente oleada», «Dar nivel» y «Salir de práctica». Si quedan mejoras en cola, el HUD y la pausa muestran «! N mejora(s) en cola».
 
 El resultado muestra «Modo: … · Récord de la sesión: …» (con «¡NUEVO RÉCORD!» si superas tu
 marca), tiempo, golpes, daño recibido, parrys, combo, demonios, nivel, XP, mejoras, sinergias,
@@ -126,6 +126,10 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
 
+## Novedades de la v1.40.0 (día 52 — indicador de cola de mejoras en HUD y pausa)
+
+- **Solo en Práctica:** el HUD y la pausa avisan con «! N mejora(s) en cola» cuando quedan subidas sin carta; desaparece con 0 y queda oculto fuera de Práctica. Pausa compacta y contraste alto; 557 pruebas.
+
 ## Novedades de la v1.39.0 (día 51 — atajos de Práctica: siguiente oleada y dar nivel)
 
 - **Atajos solo en Práctica (pausa):** «Siguiente oleada» avanza una oleada con el mismo director y reparto normal; «Dar nivel» sube un nivel con la oferta real de 22 mejoras y 12 sinergias (cola de mejoras pendientes, sin cartas encimadas). No tocan récords ni guardado v3. 551 pruebas.
@@ -174,15 +178,6 @@ Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md`
 
 **Novedades de la v1.21.0 (día 33 — accesibilidad):** teclas, guardado v3, tamaño táctil y lector (428). **Novedades de la v1.20.0 (día 32 — S3 de QA):** cartas de relleno y música (419). **Novedades de la v1.19.0 (día 31 — arte definitivo):** arte definitivo y maniquí (411). **Novedades de la v1.18.0 (día 30 — entrega final):** auditoría y plan (402). **Novedades de la v1.17.0 (día 29):** documentación y publicación (396).
 
-- **v1.39.0 (día 51):** atajos de Práctica; 551 pruebas.
-- **v1.38.0 (día 50):** Práctica con oleada inicial; 545 pruebas.
-- **v1.37.0 (día 49):** resultado claro y modo Práctica; 539 pruebas.
-- **v1.36.0 (día 48):** auditoría de cartas y resultado; 533 pruebas.
-- **v1.35.0 (día 47):** mejora 22 «Estilo depurado»; 527 pruebas.
-- **v1.34.0 (día 46):** tres sinergias de estilo; 521 pruebas.
-- **v1.33.0 (día 45):** «Amanecer del cazador» y «Pulso firme»; 515 pruebas.
-- **v1.32.0 (día 44):** modo «Cacería»; 509 pruebas.
-- **v1.31.0 (día 43):** «Pétalos de amor» para Mitsuri; 504 pruebas.
 - **v1.30.0 (día 42):** Mitsuri Kanroji y estilo base; 497 pruebas.
 - **v1.29.0 (día 41):** Marca solar para Tanjiro; 490 pruebas.
 - **v1.28.0 (día 40):** Bestia indomable para Inosuke; 484 pruebas.

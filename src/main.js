@@ -153,8 +153,11 @@
     function syncOverlays() {
       // El táctil solo se ve jugando (partida o entrenamiento) y sin pausa.
       touch.setActive(inPlayable() && !app.paused);
-      if (app.paused) DS.Screens.showPause(flow.gameMode === 'practice');
-      else DS.Screens.hidePause();
+      if (app.paused) {
+        var ps = activeScene();
+        DS.Screens.setPending(flow.gameMode === 'practice' && ps && ps.progression ? ps.progression.pendingChoices : 0);
+        DS.Screens.showPause(flow.gameMode === 'practice');
+      } else DS.Screens.hidePause();
     }
 
     function setPaused(paused) {
@@ -366,6 +369,7 @@
         var d = arenaScene.dummy;
         var c = arenaScene.combat;
         DS.Screens.setLevelInfo(null);
+        DS.Screens.setPending(0);
         DS.Screens.setDummyHp(d.hp, d.maxHp, d.alive, d.isStunned());
         DS.Screens.setPlayerStatus(c.hp, c.maxHp, c.stamina, c.maxStamina, c.getState());
         DS.Screens.setCombo(c.combo);
@@ -383,6 +387,7 @@
         }
         DS.Screens.setSceneLabel(hudLbl);
         DS.Screens.setLevelInfo(runScene.progression.level, runScene.progression.xp, runScene.progression.getXpToNext());
+        DS.Screens.setPending(runScene.mode && runScene.mode.practice ? runScene.progression.pendingChoices : 0);
         DS.Screens.setPlayerStatus(rc.hp, rc.maxHp, rc.stamina, rc.maxStamina, rc.getState());
         DS.Screens.setCombo(rc.combo);
         DS.Screens.setParry(rc.parryCount);

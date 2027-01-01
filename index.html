@@ -162,6 +162,7 @@
 <span id="hud-level-text" class="hud-level-text">NIVEL 1</span>
 <div class="hud-xp-bar" title="Experiencia hacia el siguiente nivel"><div id="hud-xp-fill" class="hud-xp-fill"></div></div>
 </div>
+<span id="hud-pending" class="hud-event hud-pending" hidden></span>
 <div id="hud-player" class="hud-player" aria-label="Vida y resistencia del jugador">
 <div class="hud-bar" title="Vida (el maniquí de práctica no puede matarte)"><div id="hud-player-hp-fill" class="hud-player-hp-fill"></div></div>
 <div class="hud-bar" title="Resistencia de guardia"><div id="hud-player-stamina-fill" class="hud-player-stamina-fill"></div></div>
@@ -198,7 +199,7 @@
 <section id="screen-pause" class="screen screen-dim" role="dialog" aria-modal="true" aria-label="Pausa" hidden>
 <div class="panel pause-panel">
 <h2 class="panel-title">PAUSA</h2>
-<p class="note">La acción está detenida.</p>
+<p class="note">La acción está detenida.<span id="pause-pending" class="pause-pending" hidden></span></p>
 <p class="note pause-help">Controles: WASD o flechas para moverte · J ataque ligero · K ataque pesado · L o Shift guardia/parry · Espacio esquiva · U, I y O habilidades. En las cartas de mejora elige con 1, 2 o 3.</p>
 <div class="menu-actions">
 <button id="btn-resume" class="btn btn-primary" type="button">Continuar</button>
