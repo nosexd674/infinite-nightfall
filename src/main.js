@@ -50,6 +50,7 @@
     // Modo de juego elegido en el menú (día 21): se recuerda en memoria; la partida, el reintento
     // y el reinicio desde la pausa lo usan. Supervivencia infinita es el de por defecto.
     var selectedMode = (DS.ModeConfig && DS.ModeConfig.defaultId) ? DS.ModeConfig.defaultId() : 'survival';
+    var selectedPracticeWave = 1;
 
     var scenes = new DS.SceneManager();
     var menuScene = new DS.MenuScene();
@@ -88,6 +89,7 @@
         if (flow.gameMode) selectedMode = flow.gameMode;
         selectedStyle = flow.style || '';
         runScene.setMode(selectedMode);
+        if (runScene.setStartWave) runScene.setStartWave(selectedMode === 'practice' ? selectedPracticeWave : 1);
         runScene.setCharacter(selectedCharacter);
         runScene.setStyle(selectedStyle);
         runScene.setArena(selectedArena);
@@ -151,7 +153,7 @@
     function syncOverlays() {
       // El táctil solo se ve jugando (partida o entrenamiento) y sin pausa.
       touch.setActive(inPlayable() && !app.paused);
-      if (app.paused) DS.Screens.showPause();
+      if (app.paused) DS.Screens.showPause(flow.gameMode === 'practice');
       else DS.Screens.hidePause();
     }
 
@@ -307,6 +309,18 @@
       syncOverlays();
     }
 
+    function quitToMenu() {
+      app.paused = false;
+      loop.setPaused(false);
+      input.clear();
+      if (flow.mode === 'run') {
+        // Salir al menú desde la pausa de una partida: se abandona la partida.
+        flow.mode = 'menu';
+        flow.result = null;
+      }
+      goMenu();
+    }
+
     function goMenu() {
       app.mode = 'menu';
       app.paused = false;
@@ -363,7 +377,11 @@
       }
       if (app.mode === 'run') {
         var rc = runScene.combat;
-        DS.Screens.setSceneLabel(runScene.getWaveLabel());
+        var hudLbl = runScene.getWaveLabel();
+        if (runScene.mode && runScene.mode.practice) {
+          hudLbl = 'Práctica · Oleada ' + (runScene.waveIndex + 1) + (runScene.waveState === 'break' || runScene.waveState === 'victory' ? ' · despejada' : '');
+        }
+        DS.Screens.setSceneLabel(hudLbl);
         DS.Screens.setLevelInfo(runScene.progression.level, runScene.progression.xp, runScene.progression.getXpToNext());
         DS.Screens.setPlayerStatus(rc.hp, rc.maxHp, rc.stamina, rc.maxStamina, rc.getState());
         DS.Screens.setCombo(rc.combo);
@@ -467,6 +485,11 @@
       onRetry: function () { audioPlay('select'); flow.retry(); },
       onResultMenu: function () { flow.backToMenu(); },
       onRestartPause: function () { restartRun(); },
+      onSelectPracticeWave: function (wave) {
+        selectedPracticeWave = wave;
+        if (DS.Screens.setPracticeWave) DS.Screens.setPracticeWave(wave);
+      },
+      onPracticeExit: function () { quitToMenu(); },
       onSelectMode: function (id) {
         if (!DS.ModeConfig || !DS.ModeConfig.has(id)) return;
         selectedMode = id;
@@ -511,17 +534,7 @@
       onPickCard: function (index) { pickCard(index); },
       onPause: function () { if (inPlayable()) setPaused(true); },
       onResume: function () { setPaused(false); },
-      onQuit: function () {
-        app.paused = false;
-        loop.setPaused(false);
-        input.clear();
-        if (flow.mode === 'run') {
-          // Salir al menú desde la pausa de una partida: se abandona la partida.
-          flow.mode = 'menu';
-          flow.result = null;
-        }
-        goMenu();
-      }
+      onQuit: function () { quitToMenu(); }
     });
 
     // Guardado local (día 22): la selección guardada manda sobre los valores por defecto.

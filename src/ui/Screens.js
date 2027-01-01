@@ -34,6 +34,10 @@
         btnPause: doc.getElementById('btn-pause'),
         btnResume: doc.getElementById('btn-resume'),
         btnQuit: doc.getElementById('btn-quit'),
+        btnPracticeExit: doc.getElementById('btn-practice-exit'),
+        practiceWave: doc.getElementById('practice-wave'),
+        practiceWaveLabel: doc.getElementById('practice-wave-label'),
+        practiceWaveSelect: doc.getElementById('practice-wave-select'),
         btnIntroStart: doc.getElementById('btn-intro-start'),
         btnIntroBack: doc.getElementById('btn-intro-back'),
         btnRetry: doc.getElementById('btn-retry'),
@@ -131,6 +135,7 @@
       on(els.btnPause, handlers.onPause);
       on(els.btnResume, handlers.onResume);
       on(els.btnQuit, handlers.onQuit);
+      on(els.btnPracticeExit, handlers.onPracticeExit);
       on(els.btnPauseRestart, handlers.onRestartPause);
       on(els.btnIntroStart, handlers.onIntroStart);
       on(els.btnIntroBack, handlers.onIntroBack);
@@ -193,6 +198,16 @@
           if (!t || t === els.characterSelect) return;
           event.preventDefault();
           if (typeof handlers.onSelectCharacter === 'function') handlers.onSelectCharacter(t.getAttribute('data-character'));
+        });
+      }
+      // Selector de oleada inicial de Práctica (día 50).
+      if (els.practiceWaveSelect) {
+        els.practiceWaveSelect.addEventListener('click', function (event) {
+          var t = event.target;
+          while (t && t !== els.practiceWaveSelect && !(t.getAttribute && t.getAttribute('data-wave'))) t = t.parentNode;
+          if (!t || t === els.practiceWaveSelect) return;
+          event.preventDefault();
+          if (typeof handlers.onSelectPracticeWave === 'function') handlers.onSelectPracticeWave(Number(t.getAttribute('data-wave')));
         });
       }
       // Selector de estilo alternativo (día 39): botones dentro del menú actual.
@@ -303,6 +318,22 @@
         }
         this.setMode(DS.ModeConfig.resolve(DS.ModeConfig.defaultId()));
       }
+      if (els.practiceWaveSelect && DS.ModeConfig) {
+        while (els.practiceWaveSelect.firstChild) els.practiceWaveSelect.removeChild(els.practiceWaveSelect.firstChild);
+        var pm = DS.ModeConfig.get('practice');
+        var pwaves = (pm && pm.startWaves) || [1];
+        for (var wi = 0; wi < pwaves.length; wi++) {
+          var wbtn = doc.createElement('button');
+          wbtn.type = 'button';
+          wbtn.className = 'mode-btn wave-btn';
+          wbtn.setAttribute('data-wave', String(pwaves[wi]));
+          wbtn.setAttribute('role', 'radio');
+          wbtn.setAttribute('aria-label', 'Oleada inicial ' + pwaves[wi]);
+          wbtn.textContent = String(pwaves[wi]);
+          els.practiceWaveSelect.appendChild(wbtn);
+        }
+        this.setPracticeWave(1);
+      }
       return this;
     },
 
@@ -360,6 +391,23 @@
       }
       if (els.modeDesc) els.modeDesc.textContent = 'Modo: ' + mode.name + ' · ' + (mode.desc || '');
       if (els.btnStart) els.btnStart.textContent = mode.practice ? 'Empezar práctica' : 'Iniciar partida';
+      if (els.practiceWave) els.practiceWave.hidden = !mode.practice;
+    },
+
+    /** Oleada inicial elegida en Práctica (día 50): botón activo y etiqueta. */
+    setPracticeWave: function (wave) {
+      if (!this.els) return;
+      var els = this.els, n = Math.floor(Number(wave)) || 1;
+      this._practiceWave = n;
+      if (els.practiceWaveSelect) {
+        var btns = els.practiceWaveSelect.querySelectorAll ? els.practiceWaveSelect.querySelectorAll('button[data-wave]') : [];
+        for (var i = 0; i < btns.length; i++) {
+          var on = Number(btns[i].getAttribute('data-wave')) === n;
+          btns[i].classList.toggle('is-selected', on);
+          btns[i].setAttribute('aria-checked', String(on));
+        }
+      }
+      if (els.practiceWaveLabel) els.practiceWaveLabel.textContent = 'Oleada inicial: ' + n;
     },
 
     /** Muestra la arena elegida en el menú (día 18): botón activo y descripción. */
@@ -790,8 +838,10 @@
       }
     },
 
-    showPause: function () {
+    showPause: function (practice) {
       if (!this.els) return;
+      if (this.els.btnPracticeExit) this.els.btnPracticeExit.hidden = !practice;
+      if (this.els.btnQuit) this.els.btnQuit.hidden = !!practice;
       if (root.document) this._focusReturn = root.document.activeElement || null;
       this.els.pause.hidden = false;
       this._focus(this.els.btnResume);

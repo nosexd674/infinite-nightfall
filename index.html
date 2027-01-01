@@ -23,6 +23,7 @@
             <p class="tagline">Una noche interminable. Un filo. Sin rendirse.</p>
             <div class="mode-select" id="mode-select" role="radiogroup" aria-label="Elige modo de juego"></div>
             <p id="mode-desc" class="mode-desc">Modo: Supervivencia infinita · Sin techo: aguanta todo lo que puedas.</p>
+            <div class="practice-wave" id="practice-wave" hidden><p id="practice-wave-label" class="mode-desc">Oleada inicial: 1</p><div class="mode-select" id="practice-wave-select" role="radiogroup" aria-label="Oleada inicial"></div></div>
             <p id="menu-records" class="menu-records">Récords: aún no hay marca guardada.</p>
             <p id="save-note" class="save-note" hidden></p>
             <div class="character-select" id="character-select" role="radiogroup" aria-label="Elige personaje"></div>
@@ -201,8 +202,9 @@
             <p class="note pause-help">Controles: WASD o flechas para moverte · J ataque ligero · K ataque pesado · L o Shift guardia/parry · Espacio esquiva · U, I y O habilidades. En las cartas de mejora elige con 1, 2 o 3.</p>
             <div class="menu-actions">
               <button id="btn-resume" class="btn btn-primary" type="button">Continuar</button>
-              <button id="btn-pause-restart" class="btn" type="button">Reiniciar partida</button>
-              <button id="btn-quit" class="btn" type="button">Volver al menú</button>
+<button id="btn-pause-restart" class="btn" type="button">Reiniciar partida</button>
+<button id="btn-practice-exit" class="btn btn-primary" type="button" hidden>Salir de práctica</button>
+<button id="btn-quit" class="btn" type="button">Volver al menú</button>
             </div>
           </div>
         </section>

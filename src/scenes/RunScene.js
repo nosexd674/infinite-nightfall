@@ -64,6 +64,7 @@
     this._addsToSpawn = [];
     this._targets = [];
     this._eopts = [];
+    this.startWave = 1;
     this._init();
   }
 
@@ -106,6 +107,19 @@
     }
     if (!this._directorDeps && DS.WaveDirector) this.director = new DS.WaveDirector(this._directorConfig());
     return this.getMode();
+  };
+
+  /** Oleada inicial de Práctica (día 50): 1, 5, 10, 15 o 20; en otros modos se ignora. */
+  RunScene.prototype.setStartWave = function (wave) {
+    var n = Math.floor(Number(wave));
+    this.startWave = (n > 0) ? n : 1;
+    return this.startWave;
+  };
+
+  RunScene.prototype._initialWave = function () {
+    var sw = (this.mode && this.mode.practice) ? this.startWave : 1;
+    if (!(sw > 1) || !this.mode.startWaves || this.mode.startWaves.indexOf(sw) < 0) return 1;
+    return sw;
   };
 
   /** Modo activo (datos completos de DS.MODE_CONFIG) o null. */
@@ -221,8 +235,9 @@
     this.enemies = [];
     this.boss = null;
     this.bossStats = null;
-    this.waves = this.director ? this.director.generate() : DS.SESSION_CONFIG.waves.slice();
-    this.waveIndex = 0;
+    var swInit = this._initialWave();
+    this.waves = this.director ? (swInit > 1 ? this.director.generate(undefined, swInit) : this.director.generate()) : DS.SESSION_CONFIG.waves.slice();
+    this.waveIndex = Math.min(swInit - 1, Math.max(0, this.waves.length - 1));
     this.spawnIndex = 0;
     this.spawnTimer = 0;
     this.waveState = 'active'; // 'active' | 'break' | 'defeat' | 'done' (la partida sin techo no tiene 'victory' propia)
@@ -272,8 +287,9 @@
     this.enemies = [];
     this.boss = null;
     this.bossStats = null;
-    this.waves = this.director ? this.director.generate() : DS.SESSION_CONFIG.waves.slice();
-    this.waveIndex = 0;
+    var swEnter = this._initialWave();
+    this.waves = this.director ? (swEnter > 1 ? this.director.generate(undefined, swEnter) : this.director.generate()) : DS.SESSION_CONFIG.waves.slice();
+    this.waveIndex = Math.min(swEnter - 1, Math.max(0, this.waves.length - 1));
     this.spawnIndex = 0;
     this.spawnTimer = 0;
     this.waveState = 'active';

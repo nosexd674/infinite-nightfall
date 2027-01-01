@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.37.0 (día 49 — resultado claro y modo Práctica; 539 pruebas en verde).**
+**Versión: v1.38.0 (día 50 — Práctica con oleada inicial, salida clara y contraste alto; 545 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -71,6 +71,7 @@ permite Continuar, Reiniciar partida o Volver al menú y recuerda las teclas.
   empujando hacia la derecha todo el rato. Récord propio: completar las 6 rondas o la ronda alcanzada.
 - **Entrenamiento (maniquí):** arena del Patio sin riesgo, sin nivel ni cartas; se sale por la
   pausa → Volver al menú.
+- **Práctica:** sin récord y sin muerte; elige personaje, estilo y oleada inicial (1, 5, 10, 15, 20). En la pausa usa «Salir de práctica» para volver al menú.
 
 El resultado muestra «Modo: … · Récord de la sesión: …» (con «¡NUEVO RÉCORD!» si superas tu
 marca), tiempo, golpes, daño recibido, parrys, combo, demonios, nivel, XP, mejoras, sinergias,
@@ -125,18 +126,21 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
 
+## Novedades de la v1.38.0 (día 50 — Práctica con oleada inicial, salida clara y contraste alto)
+
+- **Práctica:** selector de oleada inicial (1, 5, 10, 15, 20) y botón «Salir de práctica» en la pausa; HUD de jefe sin solape. **Contraste alto:** textos nuevos legibles en 384×216 con los 8 estilos. 545 pruebas.
+
 ## Novedades de la v1.37.0 (día 49 — resultado claro y modo Práctica)
 
-- **Resultado:** sinergias activas con nombre y efecto; mejoras por orden de adquisición (una vez, con nivel final); HUD oculto y sin texto cortado.
-- **Modo Práctica:** sin récord y sin muerte; elige personaje y estilo para probar controles, habilidades y sinergias. No toca los récords de Supervivencia, Desafío ni Cacería; 539 pruebas.
+- **Resultado y Práctica:** sinergias con efecto, mejoras en orden de adquisición y modo Práctica sin récord ni muerte. 539 pruebas.
 
 ## Novedades de la v1.36.0 (día 48 — auditoría de carta y resultado, y deuda de QA)
 
-- **Carta y resultado (8 estilos):** nombres y avisos Activa/No activa correctos; carta compacta sin scroll y HUD oculto al elegir; BUG-04, BUG-06 y BUG-10 cerrados (D-198). 533 pruebas.
+- **Carta y resultado (8 estilos):** avisos correctos, carta compacta sin scroll y HUD oculto; deuda de QA cerrada (D-198). 533 pruebas.
 
 ## Novedades de la v1.35.0 (día 47 — mejora 22 «Estilo depurado», solo con estilo base)
 
-- **Estilo depurado (`estilo_depurado`):** mejora 22; +15 % de daño y +8 % de velocidad por nivel, **solo con estilo base**. Aviso «Activa» o «No activa». 22 mejoras, 12 sinergias y 51 niveles; 527 pruebas.
+- **Estilo depurado:** +15 % de daño y +8 % de velocidad por nivel, solo con estilo base. 527 pruebas.
 
 ## Novedades de la v1.34.0 (día 46 — una sinergia propia para cada estilo alternativo restante)
 
@@ -166,8 +170,9 @@ Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md`
 
 **Novedades de la v1.21.0 (día 33 — accesibilidad):** teclas, guardado v3, tamaño táctil y lector (428). **Novedades de la v1.20.0 (día 32 — S3 de QA):** cartas de relleno y música (419). **Novedades de la v1.19.0 (día 31 — arte definitivo):** arte definitivo y maniquí (411). **Novedades de la v1.18.0 (día 30 — entrega final):** auditoría y plan (402). **Novedades de la v1.17.0 (día 29):** documentación y publicación (396).
 
-- **v1.36.0 (día 48):** auditoría de cartas y resultado (8 estilos), carta compacta y deuda de QA cerrada; 533 pruebas.
-- **v1.37.0 (día 49):** resultado claro (sinergias con efecto y mejoras en orden de adquisición), modo Práctica sin récord ni muerte; 539 pruebas.
+- **v1.36.0 (día 48):** auditoría de cartas y resultado; 533 pruebas.
+- **v1.38.0 (día 50):** Práctica con oleada inicial y salida clara; contraste alto; 545 pruebas.
+- **v1.37.0 (día 49):** resultado claro y modo Práctica; 539 pruebas.
 - **v1.35.0 (día 47):** mejora 22 «Estilo depurado», solo con estilo base; 527 pruebas.
 - **v1.34.0 (día 46):** tres sinergias de estilo (Dios del Trueno, Bestia indomable y Pétalos de amor); 521 pruebas.
 - **v1.33.0 (día 45):** sinergia «Amanecer del cazador» y mejora «Pulso firme»; 515 pruebas.
