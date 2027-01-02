@@ -3,9 +3,9 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.42.0 (día 54 — accesibilidad del menú de opciones, Teclas y resultado; avisos de estado sin pisarse; paquete listo para publicar; 569 pruebas en verde).**
+**Versión: v1.43.0 (día 55 — accesibilidad de introducción, cartas y entrenamiento; contraste de foco en los 8 estilos; paquete listo para publicar; 576 pruebas en verde).**
 
-**Presupuesto:** JS 638 744 ≤ 640 000 bytes (margen 1 256); `index.html` 20 283 ≤ 22 000; CSS 26 927 ≤ 27 000.
+**Presupuesto:** JS 638 871 ≤ 640 000 bytes (margen 1 129); `index.html` 20 391 ≤ 22 000; CSS 26 927 ≤ 27 000.
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -104,26 +104,28 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
 
+## Novedades de la v1.43.0 (día 55 — accesibilidad de introducción, cartas y entrenamiento; contraste de foco en los 8 estilos; paquete listo para publicar)
+
+- **Introducción y cartas:** diálogos con `aria-labelledby`/`aria-describedby`, botones y cartas con nombres claros, Tab y Mayús+Tab atrapados dentro de la capa y foco devuelto al lienzo o al menú al cerrar; sin foco en elementos ocultos.
+- **Entrenamiento:** al entrar el foco va al lienzo; la pausa atrapa el Tab en sus botones visibles y, al cerrar, el foco vuelve al lienzo o al menú.
+- **Contraste del foco:** prueba automática en los 8 estilos (4 bases y 4 alternativos) con el color normal `#57b7e8` y el de contraste alto `#8fdcff` contra los fondos reales de la UI; mínimo 7,59:1 (normal) y 11,25:1 (alto contraste), siempre ≥ 3:1. 576 pruebas.
+
 ## Novedades de la v1.42.0 (día 54 — accesibilidad del menú de opciones, Teclas y resultado; avisos de estado sin pisarse; paquete listo para publicar)
 
-- **Menú de opciones y Teclas:** nombres accesibles claros, Tab lógico, foco visible de contraste alto y vuelta del foco al cerrar con Esc; los botones de tecla anuncian el modo captura.
-- **Resultado:** diálogo etiquetado y descrito, Tab entre Reintentar y Volver al menú, foco inicial en Reintentar; al volver al menú el foco va a Iniciar partida y al reintentar al lienzo.
-- **Avisos de estado:** un solo anunciador de combate (`#sr-announcer`); se silencian los chips visuales que cambiaban a menudo; el mismo texto no se repite; sin doble anuncio en Teclas. 569 pruebas.
+- **Menú de opciones, Teclas y resultado:** nombres accesibles, Tab lógico, Escape y vuelta del foco. **Avisos:** un solo anunciador de combate sin repetir texto. 569 pruebas.
 
 ## Publicar en GitHub Pages (para el dueño)
 
 1. Descomprime este ZIP: dentro están `index.html`, `README.md`, `styles/`, `src/` y `assets/`.
 2. Abre el repositorio del sitio en GitHub (`nosexd674/infinite-nightfall`) y mira Settings → Pages: anota la rama y la carpeta que publica.
 3. Sube `index.html`, `README.md`, `styles/`, `src/` y `assets/` a esa rama y carpeta (Add file → Upload files, o git), sustituyendo los anteriores; `index.html` debe quedar en la raíz publicada.
-4. Haz commit con el mensaje «Publicar v1.42.0» y espera 1-2 minutos a que termine el despliegue.
-5. Abre <https://nosexd674.github.io/infinite-nightfall/> con recarga forzada (Ctrl+F5): abajo debe decir v1.42.0.
+4. Haz commit con el mensaje «Publicar v1.43.0» y espera 1-2 minutos a que termine el despliegue.
+5. Abre <https://nosexd674.github.io/infinite-nightfall/> con recarga forzada (Ctrl+F5): abajo debe decir v1.43.0.
 6. Comprueba Iniciar partida, Práctica, pausa, Teclas (Esc cierra y devuelve el foco) y resultado (Tab entre los dos botones). No hace falta instalar nada ni ejecutar herramientas; no subas docs/, tests/ ni tools/.
 
 ## Novedades de la v1.41.0 (día 53 — accesibilidad de avisos y pausa, avisos sin solapes y textos con los 8 estilos)
 
-- **Avisos y pausa accesibles:** la cola de mejoras y la pausa se anuncian a lectores de pantalla sin repetirse si no cambian; Tab recorre solo los botones visibles de la pausa y el foco vuelve al salir.
-- **HUD y carteles sin solapes en 384×216:** objetivo normal y de jefe en la columna derecha; aviso de cola con hueco; cartel central en zona libre y oculto en pausa.
-- **Textos con los 8 estilos:** auditoría de resultado y HUD sin cortes ni desbordes; sin cambios de balance, récords ni guardado v3. 563 pruebas.
+- **Avisos y pausa accesibles; HUD y carteles sin solapes en 384×216; textos con los 8 estilos.** 563 pruebas.
 
 ## Novedades de la v1.40.0 (día 52 — indicador de cola de mejoras en HUD y pausa)
 

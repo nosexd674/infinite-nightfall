@@ -154,8 +154,8 @@
         if (!box || !box.addEventListener) return;
         box.addEventListener('keydown', function (event) {
           if (!event || event.key !== 'Tab') return;
-          var vis = [];
-          for (var i = 0; i < all.length; i++) if (all[i] && !all[i].hidden) vis.push(all[i]);
+          var vis = [], src = typeof all === 'function' ? all() : all;
+          for (var i = 0; i < src.length; i++) if (src[i] && !src[i].hidden) vis.push(src[i]);
           if (!vis.length) return;
           var cur = root.document && root.document.activeElement;
           var idx = vis.indexOf(cur);
@@ -167,6 +167,8 @@
       }
       trapTab(els.pause, [els.btnResume, els.btnPauseRestart, els.btnPracticeNext, els.btnPracticeLevel, els.btnPracticeExit, els.btnQuit]);
       trapTab(els.result, [els.btnRetry, els.btnResultMenu]);
+      trapTab(els.intro, [els.btnIntroStart, els.btnIntroBack]);
+      trapTab(els.cards, function () { return (els.cardsList && els.cardsList.children) || []; });
       if (els.menu && els.menu.addEventListener) els.menu.addEventListener('keydown', function (event) {
         if (!event || event.key !== 'Escape') return;
         if (els.keysPanel && !els.keysPanel.hidden) { if (event.preventDefault) event.preventDefault(); self.toggleKeys(); }
@@ -626,7 +628,6 @@
       this.els.hud.classList.toggle('is-player-under', on);
     },
 
-    /** ¿Se solapan dos rectángulos {left, right, top, bottom} con un margen? (día 28) */
     overlaps: function (a, b, pad) {
       if (!a || !b) return false;
       pad = pad || 0;
@@ -700,8 +701,6 @@
       var unit = (modeFull.labelUnit || 'Oleada').toLowerCase();
       if (els.resultTitle) els.resultTitle.textContent = victory ? '¡NOCHE SUPERADA!' : 'HAS CAÍDO';
       if (els.resultSub) {
-        // Supervivencia (día 14): solo acaba en derrota; `wavesTotal` es el hito (10).
-        // Arcade (día 21): 5 rondas con jefe final; al superar la última, victoria.
         var reached = r.waveReached || 1;
         var milestone = r.wavesTotal || (finite ? (mode.waves || 5) : 10);
         if (finite) {
@@ -850,6 +849,7 @@
       if (!this.els || !this.els.cards) return;
       this.els.cards.hidden = true;
       if (this._cardsOpen && this.els.hud) this.els.hud.hidden = false;
+      if (this._cardsOpen) this._focus(this.els.canvas);
       this._cardsOpen = false;
     },
 
@@ -904,11 +904,12 @@
       if (!this.els) return;
       this._setPausedClass(false);
       if (this.els.pause) this.els.pause.hidden = true;
-      if (this._cardsPaused && this.els.cards) { this.els.cards.hidden = false; this._cardsPaused = false; }
-      // Día 28: al cerrar la pausa el foco vuelve a donde estaba (p. ej. el botón II).
+      var wasCards = this._cardsPaused;
+      if (wasCards && this.els.cards) { this.els.cards.hidden = false; this._cardsPaused = false; }
       var back = this._focusReturn;
       this._focusReturn = null;
       if (back && back !== (root.document && root.document.body)) this._focus(back);
+      if (!wasCards && this.els.cards && !this.els.cards.hidden && this.els.cardsList && this.els.cardsList.firstChild) this._focus(this.els.cardsList.firstChild);
     },
 
     /** Sincroniza los controles de audio del menú con los ajustes guardados (día 24). */

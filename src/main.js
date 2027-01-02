@@ -154,9 +154,9 @@
       // El táctil solo se ve jugando (partida o entrenamiento) y sin pausa.
       touch.setActive(inPlayable() && !app.paused);
       if (app.paused) {
-        var ps = activeScene();
-        DS.Screens.setPending(flow.gameMode === 'practice' && ps && ps.progression ? ps.progression.pendingChoices : 0);
-        DS.Screens.showPause(flow.gameMode === 'practice');
+        var ps = activeScene(), practice = app.mode === 'run' && flow.gameMode === 'practice';
+        DS.Screens.setPending(practice && ps && ps.progression ? ps.progression.pendingChoices : 0);
+        DS.Screens.showPause(practice);
       } else DS.Screens.hidePause();
     }
 
