@@ -149,9 +149,31 @@
       on(els.btnIntroBack, handlers.onIntroBack);
       on(els.btnRetry, handlers.onRetry);
       on(els.btnResultMenu, handlers.onResultMenu);
+      // Día 53: Tab y Shift+Tab recorren solo los botones visibles de la pausa.
+      if (els.pause && els.pause.addEventListener) els.pause.addEventListener('keydown', function (event) {
+        if (!event || event.key !== 'Tab') return;
+        var all = [els.btnResume, els.btnPauseRestart, els.btnPracticeNext, els.btnPracticeLevel, els.btnPracticeExit, els.btnQuit];
+        var vis = [];
+        for (var pi = 0; pi < all.length; pi++) if (all[pi] && !all[pi].hidden) vis.push(all[pi]);
+        if (!vis.length) return;
+        var doc = root.document;
+        var cur = doc && doc.activeElement;
+        var idx = vis.indexOf(cur);
+        if (idx === -1) {
+          if (event.preventDefault) event.preventDefault();
+          self._focus(event.shiftKey ? vis[vis.length - 1] : vis[0]);
+          return;
+        }
+        if (!event.shiftKey && idx === vis.length - 1) {
+          if (event.preventDefault) event.preventDefault();
+          self._focus(vis[0]);
+        } else if (event.shiftKey && idx === 0) {
+          if (event.preventDefault) event.preventDefault();
+          self._focus(vis[vis.length - 1]);
+        }
+      });
       on(els.btnControls, function () { self.toggleControls(); });
       on(els.btnKeys, function () { self.toggleKeys(); });
-      // Remapeo de teclas (día 33): cada botón pide capturar una tecla; «Restablecer» vuelve a WASD/U/I/O.
       if (els.keysReset) els.keysReset.addEventListener('click', function (event) {
         if (event && event.preventDefault) event.preventDefault();
         if (typeof handlers.onKeysReset === 'function') handlers.onKeysReset();
@@ -611,14 +633,22 @@
       return a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
     },
 
+    _setPausedClass: function (on) {
+      var body = root.document && root.document.body;
+      if (!body || !body.classList || typeof body.classList.add !== 'function') return;
+      if (on) body.classList.add('is-paused'); else body.classList.remove('is-paused');
+    },
+
     _hideOverlays: function () {
       if (!this.els) return;
+      this._setPausedClass(false);
       if (this.els.menu) this.els.menu.hidden = true;
       if (this.els.intro) this.els.intro.hidden = true;
       if (this.els.result) this.els.result.hidden = true;
       if (this.els.cards) this.els.cards.hidden = true;
       if (this.els.pause) this.els.pause.hidden = true;
       this._cardsOpen = false;
+      this._cardsPaused = false;
     },
 
     showMenu: function () {
@@ -846,6 +876,11 @@
       }
     },
 
+    /** ¿Pausa abierta? (Día 53: oculta el cartel central). */
+    isPauseOpen: function () {
+      return !!(this.els && this.els.pause && !this.els.pause.hidden);
+    },
+
     showPause: function (practice) {
       if (!this.els) return;
       if (this.els.btnPracticeExit) this.els.btnPracticeExit.hidden = !practice;
@@ -853,14 +888,18 @@
       if (this.els.btnPracticeNext) this.els.btnPracticeNext.hidden = !practice;
       if (this.els.btnPracticeLevel) this.els.btnPracticeLevel.hidden = !practice;
       if (this.els.btnQuit) this.els.btnQuit.hidden = !!practice;
+      if (this.els.cards && !this.els.cards.hidden) { this._cardsPaused = true; this.els.cards.hidden = true; }
       if (root.document) this._focusReturn = root.document.activeElement || null;
+      this._setPausedClass(true);
       this.els.pause.hidden = false;
       this._focus(this.els.btnResume);
     },
 
     hidePause: function () {
       if (!this.els) return;
-      this.els.pause.hidden = true;
+      this._setPausedClass(false);
+      if (this.els.pause) this.els.pause.hidden = true;
+      if (this._cardsPaused && this.els.cards) { this.els.cards.hidden = false; this._cardsPaused = false; }
       // Día 28: al cerrar la pausa el foco vuelve a donde estaba (p. ej. el botón II).
       var back = this._focusReturn;
       this._focusReturn = null;
@@ -1005,8 +1044,15 @@
       if (n === this._pending) return;
       this._pending = n;
       var txt = n > 0 ? '! ' + n + (n === 1 ? ' mejora en cola' : ' mejoras en cola') : '';
-      if (this.els.hudPending) { this.els.hudPending.hidden = n <= 0; this.els.hudPending.textContent = txt; }
-      if (this.els.pausePending) { this.els.pausePending.hidden = n <= 0; this.els.pausePending.textContent = n > 0 ? ' · ' + txt : ''; }
+      var label = n > 0 ? 'Aviso: ' + n + (n === 1 ? ' mejora en cola' : ' mejoras en cola') : '';
+      if (this.els.hudPending) {
+        this.els.hudPending.hidden = n <= 0; this.els.hudPending.textContent = txt;
+        if (this.els.hudPending.setAttribute) this.els.hudPending.setAttribute('aria-label', label);
+      }
+      if (this.els.pausePending) {
+        this.els.pausePending.hidden = n <= 0; this.els.pausePending.textContent = n > 0 ? ' · ' + txt : '';
+        if (this.els.pausePending.setAttribute) this.els.pausePending.setAttribute('aria-label', label);
+      }
     },
 
     setSceneLabel: function (text) {
@@ -1033,8 +1079,7 @@
       var boss = info.boss === true || / · FASE [0-9]+$/.test(name);
       if (down) pct = 0;
       if (this._dummy.name !== name) {
-        // Día 33: la aparición del jefe y el cambio de fase se anuncian (el resto del objetivo, no).
-        if (boss && name) this.announce('Jefe: ' + name);
+          if (boss && name) this.announce('Jefe: ' + name);
         if (this.els.dummyName) this.els.dummyName.textContent = name;
         this._dummy.name = name;
       }
@@ -1054,7 +1099,6 @@
         if (this.els.hudDummy) this.els.hudDummy.classList.toggle('is-stunned', aturdido);
         this._dummy.stunned = aturdido;
       }
-      // Día 28 (QA BUG-09): los jefes tienen nombre y aviso largos: clase compacta sin saltos de línea.
       if (this._dummy.boss !== boss) {
         if (this.els.hudDummy) this.els.hudDummy.classList.toggle('is-boss', boss);
         this._dummy.boss = boss;

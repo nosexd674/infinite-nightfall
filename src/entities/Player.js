@@ -254,8 +254,7 @@
       ctx.fillRect(sx - 4, top, 2, 2);
       ctx.fillRect(sx + 2, top, 2, 2);
     } else if (id === 'mitsuri_petalos') {
-      // Mitsuri · Pétalos de amor: haori rosa floral, uniforme oscuro, pelo rosa con puntas verdes y látigo floral.
-      ctx.fillStyle = '#e86a9a';
+            ctx.fillStyle = '#e86a9a';
       ctx.fillRect(sx - 5, top + 4, 10, 8);
       ctx.fillStyle = '#ffd1e3';
       ctx.fillRect(sx - 4, top + 5, 2, 2);

@@ -162,7 +162,7 @@
 <span id="hud-level-text" class="hud-level-text">NIVEL 1</span>
 <div class="hud-xp-bar" title="Experiencia hacia el siguiente nivel"><div id="hud-xp-fill" class="hud-xp-fill"></div></div>
 </div>
-<span id="hud-pending" class="hud-event hud-pending" hidden></span>
+<span id="hud-pending" class="hud-event hud-pending" role="status" aria-live="polite" aria-atomic="true" hidden></span>
 <div id="hud-player" class="hud-player" aria-label="Vida y resistencia del jugador">
 <div class="hud-bar" title="Vida (el maniquí de práctica no puede matarte)"><div id="hud-player-hp-fill" class="hud-player-hp-fill"></div></div>
 <div class="hud-bar" title="Resistencia de guardia"><div id="hud-player-stamina-fill" class="hud-player-stamina-fill"></div></div>
@@ -196,15 +196,15 @@
 <div id="touch-buttons" class="touch-buttons"></div>
 </div>
 
-<section id="screen-pause" class="screen screen-dim" role="dialog" aria-modal="true" aria-label="Pausa" hidden>
+<section id="screen-pause" class="screen screen-dim" role="dialog" aria-modal="true" aria-label="Pausa" aria-labelledby="pause-title" aria-describedby="pause-desc" hidden>
 <div class="panel pause-panel">
-<h2 class="panel-title">PAUSA</h2>
-<p class="note">La acción está detenida.<span id="pause-pending" class="pause-pending" hidden></span></p>
+<h2 id="pause-title" class="panel-title">PAUSA</h2>
+<p id="pause-desc" class="note">La acción está detenida.<span id="pause-pending" class="pause-pending" role="status" aria-live="polite" aria-atomic="true" hidden></span></p>
 <p class="note pause-help">Controles: WASD o flechas para moverte · J ataque ligero · K ataque pesado · L o Shift guardia/parry · Espacio esquiva · U, I y O habilidades. En las cartas de mejora elige con 1, 2 o 3.</p>
 <div class="menu-actions">
 <button id="btn-resume" class="btn btn-primary" type="button">Continuar</button>
 <button id="btn-pause-restart" class="btn" type="button">Reiniciar partida</button>
-<div id="practice-shortcuts" class="practice-shortcuts" hidden><button id="btn-practice-next" class="btn" type="button">Siguiente oleada</button><button id="btn-practice-level" class="btn" type="button">Dar nivel</button></div>
+<div id="practice-shortcuts" class="practice-shortcuts" role="group" aria-label="Atajos de Práctica" hidden><button id="btn-practice-next" class="btn" type="button">Siguiente oleada</button><button id="btn-practice-level" class="btn" type="button">Dar nivel</button></div>
 <button id="btn-practice-exit" class="btn btn-primary" type="button" hidden>Salir de práctica</button>
 <button id="btn-quit" class="btn" type="button">Volver al menú</button>
 </div>

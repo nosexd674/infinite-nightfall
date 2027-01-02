@@ -411,8 +411,7 @@
       if (this.attackCooldownLeft <= 0 && opts.canAttack !== false && dist <= trig) {
         this.intent = 'attack';
         this.waiting = false;
-        // Empieza el aviso: fija la dirección cardinal hacia el jugador (no cambia durante el aviso).
-        if (Math.abs(dx) >= Math.abs(dy)) this.attackDir = { x: dx >= 0 ? 1 : -1, y: 0 };
+                if (Math.abs(dx) >= Math.abs(dy)) this.attackDir = { x: dx >= 0 ? 1 : -1, y: 0 };
         else this.attackDir = { x: 0, y: dy >= 0 ? 1 : -1 };
         this.state = 'telegraph';
         this.attackState = 'telegraph';
@@ -923,8 +922,7 @@
     // su propia silueta y colores de datos (sin arte externo).
     var d = this.attackDir;
     if (DS.Sprites && DS.Sprites.has('enemy', this.type)) {
-      // Día 23/31: spritesheet original de todos los arquetipos (DS.Sprites); la élite añade corona dorada.
-      var ss = this.getSpriteState();
+            var ss = this.getSpriteState();
       DS.Sprites.draw(ctx, 'enemy', this.type, ss.anim, ss.dir, ss.frame, sx, sy + hh, { flash: flash, elite: !!this.elite });
     } else if (cfg.shape === 'ambusher') {
       // Emboscador: encapuchado y agazapado, una sola franja de ojo y dos hojas cortas.

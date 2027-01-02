@@ -3,7 +3,7 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.40.0 (día 52 — indicador de cola de mejoras en HUD y pausa; 557 pruebas en verde).**
+**Versión: v1.41.0 (día 53 — accesibilidad de avisos y pausa, avisos sin solapes y textos con los 8 estilos; 563 pruebas en verde).**
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -126,21 +126,27 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
 
+## Novedades de la v1.41.0 (día 53 — accesibilidad de avisos y pausa, avisos sin solapes y textos con los 8 estilos)
+
+- **Avisos y pausa accesibles:** la cola de mejoras y la pausa se anuncian a lectores de pantalla sin repetirse si no cambian; Tab recorre solo los botones visibles de la pausa y el foco vuelve al salir.
+- **HUD y carteles sin solapes en 384×216:** objetivo normal y de jefe en la columna derecha; aviso de cola con hueco; cartel central en zona libre y oculto en pausa.
+- **Textos con los 8 estilos:** auditoría de resultado y HUD sin cortes ni desbordes; sin cambios de balance, récords ni guardado v3. 563 pruebas.
+
 ## Novedades de la v1.40.0 (día 52 — indicador de cola de mejoras en HUD y pausa)
 
 - **Solo en Práctica:** el HUD y la pausa avisan con «! N mejora(s) en cola» cuando quedan subidas sin carta; desaparece con 0 y queda oculto fuera de Práctica. Pausa compacta y contraste alto; 557 pruebas.
 
 ## Novedades de la v1.39.0 (día 51 — atajos de Práctica: siguiente oleada y dar nivel)
 
-- **Atajos solo en Práctica (pausa):** «Siguiente oleada» avanza una oleada con el mismo director y reparto normal; «Dar nivel» sube un nivel con la oferta real de 22 mejoras y 12 sinergias (cola de mejoras pendientes, sin cartas encimadas). No tocan récords ni guardado v3. 551 pruebas.
+- **Atajos solo en Práctica (pausa):** «Siguiente oleada» avanza una oleada normal; «Dar nivel» sube un nivel con la oferta real y cola sin encimar cartas. No tocan récords ni guardado v3. 551 pruebas.
 
 ## Novedades de la v1.38.0 (día 50 — Práctica con oleada inicial, salida clara y contraste alto)
 
-- **Práctica:** selector de oleada inicial (1, 5, 10, 15, 20) y botón «Salir de práctica» en la pausa; HUD de jefe sin solape. **Contraste alto:** textos nuevos legibles en 384×216 con los 8 estilos. 545 pruebas.
+- **Práctica:** selector de oleada inicial y «Salir de práctica» en la pausa; HUD de jefe sin solape; contraste alto legible en 384×216 con los 8 estilos. 545 pruebas.
 
 ## Novedades de la v1.37.0 (día 49 — resultado claro y modo Práctica)
 
-- **Resultado y Práctica:** sinergias con efecto, mejoras en orden de adquisición y modo Práctica sin récord ni muerte. 539 pruebas.
+- **Resultado y Práctica:** sinergias con efecto, mejoras ordenadas y Práctica sin récord ni muerte. 539 pruebas.
 
 ## Novedades de la v1.36.0 (día 48 — auditoría de carta y resultado, y deuda de QA)
 
@@ -176,17 +182,16 @@ Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md`
 ## Novedades de la v1.23.0 (día 35 — calidad visual y kit de pruebas)
 ## Novedades de la v1.22.0 (día 34 — dificultad percibida y variedad desde la oleada 20)
 
-**Novedades de la v1.21.0 (día 33 — accesibilidad):** teclas, guardado v3, tamaño táctil y lector (428). **Novedades de la v1.20.0 (día 32 — S3 de QA):** cartas de relleno y música (419). **Novedades de la v1.19.0 (día 31 — arte definitivo):** arte definitivo y maniquí (411). **Novedades de la v1.18.0 (día 30 — entrega final):** auditoría y plan (402). **Novedades de la v1.17.0 (día 29):** documentación y publicación (396).
+**Novedades de la v1.21.0 (día 33 — accesibilidad):** teclas, guardado v3, tamaño táctil y lector (428). **Novedades de la v1.20.0 (día 32 — S3 de QA):** cartas y música (419). **Novedades de la v1.19.0 (día 31 — arte definitivo):** arte y maniquí (411). **Novedades de la v1.18.0 (día 30 — entrega final):** auditoría y plan (402). **Novedades de la v1.17.0 (día 29):** docs y publicación (396).
 
-- **v1.30.0 (día 42):** Mitsuri Kanroji y estilo base; 497 pruebas.
-- **v1.29.0 (día 41):** Marca solar para Tanjiro; 490 pruebas.
-- **v1.28.0 (día 40):** Bestia indomable para Inosuke; 484 pruebas.
-- **v1.27.0 (día 39):** Dios del Trueno para Zenitsu; 478 pruebas.
-- **v1.26.0 (día 38):** modo Desafío y «Parry maestro»; 470 pruebas.
-- **v1.25.0 (día 37):** BUG-09/BUG-11 y perfil Medio; 463 pruebas.
 
 ## Versiones anteriores (resumen)
 
+- **v1.30.0 (día 42):** Mitsuri y Pétalos de amor.
+- **v1.29.0 (día 41):** Marca solar.
+- **v1.28.0 (día 40):** Bestia indomable.
+- **v1.26.0 (día 38):** Desafío.
+- **v1.25.0 (día 37):** BUG-09 y BUG-11.
 - **v1.24.0 (día 36):** jefe de las patas y curva más suaves; 454 pruebas.
 - **v1.23.0 (día 35):** calidad Alta/Media y kit de personas (446).
 - **v1.22.0 (día 34):** variedad desde la oleada 20 (435).

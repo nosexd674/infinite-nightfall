@@ -1186,9 +1186,10 @@
       DS.ArenaScene.prototype._drawFeedback.call(this, ctx);
     }
 
-    // Aviso central de muerte / oleada despejada.
-    if (this.banner) {
+    // Día 53: cartel en la zona libre derecha (x = ancho - 126, y = 104); oculto en pausa.
+    if (this.banner && !(DS.Screens && DS.Screens.isPauseOpen && DS.Screens.isPauseOpen())) {
       var bk = this.banner.lifeMs > 0 ? this.banner.msLeft / this.banner.lifeMs : 0;
+      var bx = CONFIG.logicalWidth - 126;
       ctx.save();
       ctx.font = 'bold 11px monospace';
       ctx.textAlign = 'center';
@@ -1196,9 +1197,9 @@
       ctx.globalAlpha = Math.max(0, Math.min(1, bk * 1.6));
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(11, 10, 18, 0.9)';
-      ctx.strokeText(this.banner.text, CONFIG.logicalWidth / 2, 70);
+      ctx.strokeText(this.banner.text, bx, 104);
       ctx.fillStyle = '#ffd75a';
-      ctx.fillText(this.banner.text, CONFIG.logicalWidth / 2, 70);
+      ctx.fillText(this.banner.text, bx, 104);
       ctx.restore();
     }
 

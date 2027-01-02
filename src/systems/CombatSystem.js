@@ -100,8 +100,7 @@
     this.baseMaxStamina = st.max || 60;
     this.maxStamina = this.baseMaxStamina;
     this.stamina = this.maxStamina;
-    // Modificadores de mejoras y sinergias (días 8-9): los escribe Progression.applyTo(); en reposo son neutros.
-    this.damageMul = 1;           // multiplica el daño de los golpes del jugador
+        this.damageMul = 1;           // multiplica el daño de los golpes del jugador
     this.attackSpeedMul = 1;      // multiplica la velocidad de las fases de ataque
     this.heavyReachMul = 1;       // multiplica el alcance del ataque pesado
     this.lightReachMul = 1;       // multiplica el alcance de los ataques ligeros
@@ -132,8 +131,7 @@
     this.recoveryMsLeft = 0;
     this.parryCount = 0;
     // Día 19: efecto temporal del controlador (ralentización de movimiento). Se aplica con
-    // applySlow() solo cuando un golpe con `slow` entra limpio (esquiva, parry y guardia lo evitan).
-    this.slowMsLeft = 0;          // ms que quedan de ralentización (0 = sin efecto)
+        this.slowMsLeft = 0;          // ms que quedan de ralentización (0 = sin efecto)
     this.slowMul = 1;             // factor de velocidad de movimiento mientras dura (0,7 = 30 % menos)
     // Combo
     this.combo = 0;
@@ -150,8 +148,7 @@
   CombatSystem.prototype.isDead = function () { return this.dead; };
   /** Modo letal (partida real): el jugador puede morir. En entrenamiento se queda en minHp. */
   CombatSystem.prototype.setLethal = function (lethal) { this.lethal = !!lethal; };
-  /** Fija la vida máxima (mejoras). Si sube, cura la diferencia; nunca deja la vida por encima del máximo. */
-  CombatSystem.prototype.setMaxHp = function (value) {
+    CombatSystem.prototype.setMaxHp = function (value) {
     value = value > 0 ? value : 1;
     var delta = value - this.maxHp;
     this.maxHp = value;
@@ -214,8 +211,7 @@
     return !!def && this.getSkillCooldown(slot) <= 0;
   };
 
-  /** Estado de las tres habilidades para el HUD: [{ slot, id, name, cooldownMs, cooldownLeft, ready }]. */
-  CombatSystem.prototype.getSkillStatus = function () {
+    CombatSystem.prototype.getSkillStatus = function () {
     var out = [];
     var slots = ['h1', 'h2', 'ult'];
     for (var i = 0; i < slots.length; i++) {

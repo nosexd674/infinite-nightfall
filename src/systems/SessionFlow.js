@@ -38,10 +38,8 @@
     };
     // Mezcla de audio (día 24): { music, sfx, muted }; se carga del guardado y se persiste.
     this.audio = (DS.Save && DS.Save.defaultAudio) ? DS.Save.defaultAudio() : { music: 0.6, sfx: 0.8, muted: false };
-    // Accesibilidad (día 28; día 33): { highContrast, touchSize }; se carga del guardado y se persiste.
-    this.ux = (DS.Save && DS.Save.defaultUx) ? DS.Save.defaultUx() : { highContrast: false, touchSize: 'normal', quality: 'high' };
-    // Remapeo de teclas (día 33): { moveUp, moveDown, moveLeft, moveRight, skill1, skill2, ultimate }.
-    this.controls = (DS.Save && DS.Save.defaultControls) ? DS.Save.defaultControls()
+        this.ux = (DS.Save && DS.Save.defaultUx) ? DS.Save.defaultUx() : { highContrast: false, touchSize: 'normal', quality: 'high' };
+        this.controls = (DS.Save && DS.Save.defaultControls) ? DS.Save.defaultControls()
       : { moveUp: 'KeyW', moveDown: 'KeyS', moveLeft: 'KeyA', moveRight: 'KeyD', skill1: 'KeyU', skill2: 'KeyI', ultimate: 'KeyO' };
     this.storage = (hooks && hooks.storage) || undefined;
     this.saveStatus = 'ok';   // ver DS.Save.load (ok, empty, migrated, repaired, corrupt, future, unavailable, blocked)
