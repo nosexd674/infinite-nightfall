@@ -240,7 +240,6 @@
     var keyCapture = null;
     function keyCaptureNote(text) {
       if (DS.Screens.setKeysNote) DS.Screens.setKeysNote(text);
-      if (DS.Screens.announce) DS.Screens.announce(text);
     }
     function startKeyCapture(action) {
       if (!action || !DS.KeyMap) return;
@@ -253,7 +252,6 @@
       keyCapture = null;
       var msg = message || 'Cambio cancelado: las teclas no cambian.';
       if (DS.Screens.endKeyCapture) DS.Screens.endKeyCapture(msg);
-      if (DS.Screens.announce) DS.Screens.announce(msg);
     }
     /** Aplica y guarda un mapa de teclas: actualiza el InputManager, la lista del menú y avisa. */
     function applyControls(next, note) {

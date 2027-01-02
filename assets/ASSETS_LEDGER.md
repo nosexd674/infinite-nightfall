@@ -200,3 +200,4 @@ audio externos (el audio se sintetiza con Web Audio), ni URLs de red.
 - **v1.39.0 (día 51):** **sin cambios de assets** (atajos de Práctica en UI; arte y audio procedurales sin cambios).
 - **v1.40.0 (día 52):** **sin cambios de assets** (indicador de cola en UI; arte y audio procedurales sin cambios).
 - **v1.41.0 (día 53):** **sin cambios de assets** (accesibilidad, avisos y textos; arte y audio procedurales sin cambios).
+- **v1.42.0 (día 54):** **sin cambios de assets** (accesibilidad de menú, Teclas y resultado; avisos de estado; arte y audio procedurales sin cambios).

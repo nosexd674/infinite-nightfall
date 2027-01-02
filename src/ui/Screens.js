@@ -109,7 +109,8 @@
         skillH1: doc.getElementById('hud-skill-h1'),
         skillH2: doc.getElementById('hud-skill-h2'),
         skillUlt: doc.getElementById('hud-skill-ult'),
-        skillCast: doc.getElementById('hud-skill-cast')
+        skillCast: doc.getElementById('hud-skill-cast'),
+        canvas: doc.getElementById('game-canvas')
       };
       this._dummy = { name: '', pct: -1, txt: '', down: null, stunned: null, boss: null };
       this._hudDim = null;
@@ -149,28 +150,27 @@
       on(els.btnIntroBack, handlers.onIntroBack);
       on(els.btnRetry, handlers.onRetry);
       on(els.btnResultMenu, handlers.onResultMenu);
-      // Día 53: Tab y Shift+Tab recorren solo los botones visibles de la pausa.
-      if (els.pause && els.pause.addEventListener) els.pause.addEventListener('keydown', function (event) {
-        if (!event || event.key !== 'Tab') return;
-        var all = [els.btnResume, els.btnPauseRestart, els.btnPracticeNext, els.btnPracticeLevel, els.btnPracticeExit, els.btnQuit];
-        var vis = [];
-        for (var pi = 0; pi < all.length; pi++) if (all[pi] && !all[pi].hidden) vis.push(all[pi]);
-        if (!vis.length) return;
-        var doc = root.document;
-        var cur = doc && doc.activeElement;
-        var idx = vis.indexOf(cur);
-        if (idx === -1) {
-          if (event.preventDefault) event.preventDefault();
-          self._focus(event.shiftKey ? vis[vis.length - 1] : vis[0]);
-          return;
-        }
-        if (!event.shiftKey && idx === vis.length - 1) {
-          if (event.preventDefault) event.preventDefault();
-          self._focus(vis[0]);
-        } else if (event.shiftKey && idx === 0) {
-          if (event.preventDefault) event.preventDefault();
-          self._focus(vis[vis.length - 1]);
-        }
+      function trapTab(box, all) {
+        if (!box || !box.addEventListener) return;
+        box.addEventListener('keydown', function (event) {
+          if (!event || event.key !== 'Tab') return;
+          var vis = [];
+          for (var i = 0; i < all.length; i++) if (all[i] && !all[i].hidden) vis.push(all[i]);
+          if (!vis.length) return;
+          var cur = root.document && root.document.activeElement;
+          var idx = vis.indexOf(cur);
+          if (idx === -1 || (!event.shiftKey && idx === vis.length - 1) || (event.shiftKey && idx === 0)) {
+            if (event.preventDefault) event.preventDefault();
+            self._focus(event.shiftKey ? vis[vis.length - 1] : vis[0]);
+          }
+        });
+      }
+      trapTab(els.pause, [els.btnResume, els.btnPauseRestart, els.btnPracticeNext, els.btnPracticeLevel, els.btnPracticeExit, els.btnQuit]);
+      trapTab(els.result, [els.btnRetry, els.btnResultMenu]);
+      if (els.menu && els.menu.addEventListener) els.menu.addEventListener('keydown', function (event) {
+        if (!event || event.key !== 'Escape') return;
+        if (els.keysPanel && !els.keysPanel.hidden) { if (event.preventDefault) event.preventDefault(); self.toggleKeys(); }
+        else if (els.controlsPanel && !els.controlsPanel.hidden) { if (event.preventDefault) event.preventDefault(); self.toggleControls(); }
       });
       on(els.btnControls, function () { self.toggleControls(); });
       on(els.btnKeys, function () { self.toggleKeys(); });
@@ -647,6 +647,10 @@
       if (this.els.result) this.els.result.hidden = true;
       if (this.els.cards) this.els.cards.hidden = true;
       if (this.els.pause) this.els.pause.hidden = true;
+      if (this.els.controlsPanel) { this.els.controlsPanel.hidden = true; if (this.els.btnControls) this.els.btnControls.setAttribute('aria-expanded', 'false'); }
+      if (this.els.keysPanel) { this.els.keysPanel.hidden = true; if (this.els.btnKeys) this.els.btnKeys.setAttribute('aria-expanded', 'false'); }
+      if (this.els.srAnnouncer) this.els.srAnnouncer.textContent = '';
+      if (this._sr) this._sr.text = '';
       this._cardsOpen = false;
       this._cardsPaused = false;
     },
@@ -674,6 +678,7 @@
       if (!this.els) return;
       this._hideOverlays();
       this.els.hud.hidden = false;
+      this._focus(this.els.canvas);
     },
 
     /** Pantalla de resultado (victoria o derrota) con las cifras de la sesión. */
@@ -932,37 +937,29 @@
     },
 
     toggleControls: function () {
-      if (!this.els) return;
-      var panel = this.els.controlsPanel;
-      var btn = this.els.btnControls;
+      if (!this.els || !this.els.controlsPanel) return;
+      var panel = this.els.controlsPanel, btn = this.els.btnControls;
       panel.hidden = !panel.hidden;
-      if (btn) btn.setAttribute('aria-expanded', String(!panel.hidden));
+      if (btn) { btn.setAttribute('aria-expanded', String(!panel.hidden)); if (panel.hidden) this._focus(btn); }
     },
 
-    /** Panel de remapeo de teclas (día 33): se abre y cierra como el de controles. */
     toggleKeys: function () {
       if (!this.els || !this.els.keysPanel) return;
-      var panel = this.els.keysPanel;
-      var btn = this.els.btnKeys;
+      var panel = this.els.keysPanel, btn = this.els.btnKeys;
       panel.hidden = !panel.hidden;
-      if (btn) btn.setAttribute('aria-expanded', String(!panel.hidden));
+      if (btn) { btn.setAttribute('aria-expanded', String(!panel.hidden)); if (panel.hidden) this._focus(btn); }
       if (!panel.hidden) {
-        var first = this.els.keysList && this.els.keysList.firstChild;
+        var first = (this.els.keysList && this.els.keysList.firstChild) || this.els.keysReset;
         if (first) this._focus(first);
       }
     },
 
-    /** Lector de pantalla (día 33): anuncia un estado importante en #sr-announcer (role=status,
-        aria-live=polite). Solo se llama en cambios de estado, nunca cada fotograma. Si el texto
-        se repite, se limpia antes para que el lector lo vuelva a leer. */
     announce: function (text) {
       if (!this.els || !this.els.srAnnouncer) return false;
       var t = text ? String(text) : '';
-      if (!t) return false;
-      var el = this.els.srAnnouncer;
-      if (this._sr.text === t) el.textContent = '';
-      el.textContent = t;
+      if (!t || this._sr.text === t) return false;
       this._sr.text = t;
+      this.els.srAnnouncer.textContent = t;
       return true;
     },
 
@@ -989,7 +986,7 @@
         var capturing = this._keys.capturing === action;
         btns[i].textContent = label + ': ' + (capturing ? 'pulsa una tecla…' : keyTxt);
         if (btns[i].setAttribute) {
-          btns[i].setAttribute('aria-label', 'Cambiar tecla de ' + label + ': ahora ' + keyTxt);
+          btns[i].setAttribute('aria-label', 'Cambiar tecla de ' + label + (capturing ? ': pulsa una tecla' : ': ahora ' + keyTxt));
           btns[i].setAttribute('aria-pressed', String(capturing));
         }
         if (btns[i].classList) btns[i].classList.toggle('is-capturing', capturing);
@@ -1060,7 +1057,6 @@
       if (this._sceneText === text) return;
       this._sceneText = text;
       this.els.scene.textContent = text;
-      // Día 33: la oleada/ronda se anuncia una sola vez, cuando cambia el texto (no cada fotograma).
       if (/^(Oleada|Ronda)\b/.test(String(text || ''))) this.announce(text);
     },
 

@@ -3,7 +3,9 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.41.0 (día 53 — accesibilidad de avisos y pausa, avisos sin solapes y textos con los 8 estilos; 563 pruebas en verde).**
+**Versión: v1.42.0 (día 54 — accesibilidad del menú de opciones, Teclas y resultado; avisos de estado sin pisarse; paquete listo para publicar; 569 pruebas en verde).**
+
+**Presupuesto:** JS 638 744 ≤ 640 000 bytes (margen 1 256); `index.html` 20 283 ≤ 22 000; CSS 26 927 ≤ 27 000.
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -58,17 +60,10 @@ permite Continuar, Reiniciar partida o Volver al menú y recuerda las teclas.
 
 ## Modos de juego
 
-- **Supervivencia infinita:** oleadas sin techo; al despejar la oleada 10 sale «¡HITO! LA NOCHE
-  SIGUE» y la partida sigue (11, 12, 13…). La oleada 10 y cada 10 más son el encuentro de un jefe
-  (Demonio de la mano en la 10, Demonio de las patas en la 20, Demonio de la tormenta en la 30;
-  después se repiten). Récord: la oleada más alta.
-- **Arcade:** 5 rondas con la misma semilla y curva comprimida, con el **Demonio de la mano** como
-  jefe final en la ronda 5. Si superas la ronda 5 sale «¡NOCHE SUPERADA!». Récord: ganar, luego
-  ronda alcanzada, luego menos tiempo y más XP.
-- **Desafío:** misma partida para todos con la semilla fija `infinite-nightfall-desafio` y la curva
-  de Supervivencia; récord **por personaje** (oleada, más XP, menos tiempo).
-- **Cacería:** 6 rondas cortas y sin jefe en el Santuario de las Brasas, con la brasa viva
-  empujando hacia la derecha todo el rato. Récord propio: completar las 6 rondas o la ronda alcanzada.
+- **Supervivencia infinita:** oleadas sin techo; la 10 y cada 10 más tienen jefe (mano, patas, tormenta; se repiten). Récord: oleada más alta.
+- **Arcade:** 5 rondas con semilla fija y jefe final (Demonio de la mano); récord: ganar, ronda, tiempo y XP.
+- **Desafío:** semilla fija `infinite-nightfall-desafio`; récord por personaje (oleada, XP, tiempo).
+- **Cacería:** 6 rondas sin jefe en el Santuario de las Brasas con la brasa viva; récord propio.
 - **Entrenamiento (maniquí):** arena del Patio sin riesgo, sin nivel ni cartas; se sale por la
   pausa → Volver al menú.
 - **Práctica:** sin récord y sin muerte; elige personaje, estilo y oleada inicial (1, 5, 10, 15, 20). En la pausa: «Siguiente oleada», «Dar nivel» y «Salir de práctica». Si quedan mejoras en cola, el HUD y la pausa muestran «! N mejora(s) en cola».
@@ -81,42 +76,25 @@ personaje, arena y jefe.
 
 - **Tanjiro Kamado:** equilibrado (100 PV, alcance medio, 3 golpes). Corte de Agua (H1), Danza
   del Dios del Fuego (H2) y Sol de mediodía (ULT).
-- **Tanjiro · Marca solar:** estilo alternativo (95 PV, 62 de resistencia, 128 px/s, daño ×1,12,
-  4 golpes, pesado 30, parry de 125 ms). Corte abrasador (H1), Llamarada giratoria (H2) y Sol
-  naciente (ULT). Se elige con «Base / Marca solar» bajo el personaje; haori oscuro y arma de fuego.
-- **Zenitsu Agatsuma:** velocidad explosiva (80 PV, 150 px/s, 4 golpes rápidos, daño ×0,9, parry
-  corto que aturde más). Primera Forma (H1), Contraataque instantáneo (H2, solo tras esquivar o
-  hacer parry) y Trueno y furia (ULT).
-- **Inosuke Hashibira:** agresivo (120 PV, daño ×1,15, 5 golpes con más alcance, pesado 32, algo
-  más lento). Carga bestial (H1), Desgarro doble (H2) y Frenesí de colmillos (ULT).
-- **Inosuke · Bestia indomable:** estilo alternativo (130 PV, daño ×1,20, 4 golpes más lentos y
-  amplios, pesado 38, parry de 150 ms). Embestida salvaje (H1), Tajo circular (H2) y Furia de
-  colmillos (ULT). Se elige con «Base / Bestia indomable» bajo el personaje; sprite con hojas ámbar.
-- **Mitsuri Kanroji:** alcance largo y control de zona (105 PV, 70 de resistencia, 116 px/s, daño
-  ×1,05, 5 golpes con más alcance y arco, pesado 29 de alcance 76, parry de 135 ms). Látigo de amor
-  (H1), Enredo de amor (H2) y Ola de amor (ULT).
-- **Mitsuri · Pétalos de amor:** estilo alternativo (98 PV, 76 de resistencia, 112 px/s, daño ×1,12,
-  4 golpes con más alcance y arco, pesado 34 de alcance 88, parry de 130 ms). Látigo de pétalos (H1),
-  Círculo de pétalos (H2, radio 92) y Tormenta de amor (ULT, radio 128). Se elige con «Base / Pétalos
-  de amor» bajo el personaje; haori rosa floral y látigo floral.
+- **Tanjiro · Marca solar:** estilo alternativo con Corte abrasador (H1), Llamarada giratoria (H2) y Sol naciente (ULT); «Base / Marca solar».
+- **Zenitsu Agatsuma:** rápido y frágil (80 PV, 150 px/s, 4 golpes); Primera Forma (H1), Contraataque instantáneo (H2, tras esquivar o parry) y Trueno y furia (ULT).
+- **Inosuke Hashibira:** agresivo (120 PV, daño ×1,15, 5 golpes); Carga bestial (H1), Desgarro doble (H2) y Frenesí de colmillos (ULT).
+- **Inosuke · Bestia indomable:** estilo alternativo con Embestida salvaje (H1), Tajo circular (H2) y Furia de colmillos (ULT); «Base / Bestia indomable».
+- **Mitsuri Kanroji:** alcance largo y control (105 PV, 5 golpes); Látigo de amor (H1), Enredo de amor (H2) y Ola de amor (ULT).
+- **Mitsuri · Pétalos de amor:** estilo alternativo con Látigo de pétalos (H1), Círculo de pétalos (H2) y Tormenta de amor (ULT); «Base / Pétalos de amor».
 
 Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra su nombre y enfriamiento en el HUD (`H1 · 4s`, `H2 · listo`, `ULT · 25s`).
 
 ## Guardado local
 
-- Se guarda en el **almacén local del navegador** (clave `infinite-nightfall.save`, formato **v3**):
-  récords por modo y de Desafío por personaje, selección (incluido estilo), desbloqueos, audio,
-  accesibilidad (`ux.highContrast`, `ux.touchSize`) y teclas (`controls`). Sin cuenta, backend ni envío de datos.
-- Se guarda al terminar una partida, al cambiar de modo/personaje/arena/estilo, al tocar audio o contraste y al salir.
-- Los guardados antiguos (v0, v1 y v2) se **migran** solos (conservan récords, selección, audio y contraste; añaden teclas y tamaño táctil). Si está corrupto o es de una versión más nueva, se recupera con valores por defecto y un **aviso discreto**; si el almacén está bloqueado (modo privado), se juega igual **sin guardar**.
-- **Borrar el progreso:** borra los datos del sitio en el navegador (o, en la consola,
-  `localStorage.removeItem('infinite-nightfall.save')` y recarga).
+- Guardado en el almacén local del navegador (`infinite-nightfall.save`, formato **v3**): récords, selección, estilo, audio, accesibilidad y teclas; sin cuenta ni red.
+- Los guardados v0/v1/v2 se migran solos; si están corruptos se recuperan con aviso; si el almacén está bloqueado se juega sin guardar.
+- **Borrar el progreso:** borra los datos del sitio o ejecuta `localStorage.removeItem('infinite-nightfall.save')` y recarga.
 
 ## Audio y contraste alto
 
-- **Audio original** con Web Audio (sin archivos). Se activa con el primer clic o toque; el menú muestra «Audio: toca la pantalla para activarlo.». En **Opciones de audio**: **Música** (60 %), **Efectos** (80 %) y **Silencio: sí/no**; se guardan.
-- **Contraste alto (opcional):** botón «Contraste alto: sí/no» en el menú; sube el contraste y se guarda en v3.
-- **Accesibilidad:** textos ≥ 9 px, foco visible, diálogos modales y HUD atenuado si tapa al personaje.
+- **Audio Web Audio** (sin archivos): se activa al primer clic o toque; Música, Efectos y Silencio se guardan.
+- **Contraste alto** opcional en el menú (se guarda en v3); textos ≥ 9 px, foco visible y diálogos modales.
 
 ## Solución de problemas
 
@@ -125,6 +103,21 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 - **No se guardan los récords o los ajustes:** modo privado o almacén bloqueado; el menú lo avisa.
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
+
+## Novedades de la v1.42.0 (día 54 — accesibilidad del menú de opciones, Teclas y resultado; avisos de estado sin pisarse; paquete listo para publicar)
+
+- **Menú de opciones y Teclas:** nombres accesibles claros, Tab lógico, foco visible de contraste alto y vuelta del foco al cerrar con Esc; los botones de tecla anuncian el modo captura.
+- **Resultado:** diálogo etiquetado y descrito, Tab entre Reintentar y Volver al menú, foco inicial en Reintentar; al volver al menú el foco va a Iniciar partida y al reintentar al lienzo.
+- **Avisos de estado:** un solo anunciador de combate (`#sr-announcer`); se silencian los chips visuales que cambiaban a menudo; el mismo texto no se repite; sin doble anuncio en Teclas. 569 pruebas.
+
+## Publicar en GitHub Pages (para el dueño)
+
+1. Descomprime este ZIP: dentro están `index.html`, `README.md`, `styles/`, `src/` y `assets/`.
+2. Abre el repositorio del sitio en GitHub (`nosexd674/infinite-nightfall`) y mira Settings → Pages: anota la rama y la carpeta que publica.
+3. Sube `index.html`, `README.md`, `styles/`, `src/` y `assets/` a esa rama y carpeta (Add file → Upload files, o git), sustituyendo los anteriores; `index.html` debe quedar en la raíz publicada.
+4. Haz commit con el mensaje «Publicar v1.42.0» y espera 1-2 minutos a que termine el despliegue.
+5. Abre <https://nosexd674.github.io/infinite-nightfall/> con recarga forzada (Ctrl+F5): abajo debe decir v1.42.0.
+6. Comprueba Iniciar partida, Práctica, pausa, Teclas (Esc cierra y devuelve el foco) y resultado (Tab entre los dos botones). No hace falta instalar nada ni ejecutar herramientas; no subas docs/, tests/ ni tools/.
 
 ## Novedades de la v1.41.0 (día 53 — accesibilidad de avisos y pausa, avisos sin solapes y textos con los 8 estilos)
 
