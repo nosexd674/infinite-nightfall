@@ -3,9 +3,9 @@
 Fan game **no comercial** de acción 2D top-down (pixel art), hecho con Canvas 2D y JavaScript
 clásico. Sin framework, sin dependencias, sin red y sin recursos externos.
 
-**Versión: v1.44.0 (día 56 — pista de giro para móviles en vertical; JS con margen recuperado; paquete listo para publicar; 581 pruebas en verde).**
+**Versión: v1.45.0 (día 57 — botón táctil de pausa con mínimo 44×44 lógicos, sin solapes y con la misma pausa del teclado; paquete listo para publicar; 587 pruebas en verde).**
 
-**Presupuesto:** JS 628 484 ≤ 640 000 bytes (margen 11 516); `index.html` 20 584 ≤ 22 000; CSS 26 893 ≤ 27 000.
+**Presupuesto:** JS 628 634 ≤ 640 000 bytes (margen 11 366); `index.html` 20 584 ≤ 22 000; CSS 26 969 ≤ 27 000.
 
 Este zip contiene todo lo necesario para jugar: `index.html`, este `README.md`, `styles/`,
 `src/` (45 scripts clásicos) y `assets/` (solo el inventario de assets: el arte y el audio son
@@ -104,10 +104,14 @@ Cada habilidad gasta su enfriamiento (4-6 s en H1/H2, 25 s en la ULT) y muestra 
 
 Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md` (repositorio).
 
+## Novedades de la v1.45.0 (día 57 — botón táctil de pausa con mínimo 44×44 lógicos, sin solapes y con la misma pausa del teclado; paquete listo para publicar)
+
+- **Pausa táctil:** botón circular **II** (acción virtual `pause`) abajo al centro, con **44×44 lógicos mínimos** en Pequeño/Normal/Grande y sin solaparse con joystick, botones de acción ni avisos del HUD. Usa la misma ruta `setPaused` del teclado y del menú; al pausar enfoca Continuar y al reanudar vuelve el foco al lienzo.
+- **Presupuesto y pruebas:** JS **628 634 ≤ 640 000 bytes** (margen **11 366**); `index.html` 20 584; CSS 26 969; 6 pruebas nuevas en `tests/day57.test.js` → **587 pruebas en verde**. Capturas `docs/capturas/dia57-pausa-tactil-384x216.png` y `docs/capturas/dia57-pausa-tactil-390x844-girado.png`.
+
 ## Novedades de la v1.44.0 (día 56 — pista de giro para móviles en vertical; JS con margen recuperado; paquete listo para publicar)
 
-- **Pista de giro:** en móviles y ventanas estrechas en vertical (≤ 600 px) se muestra una capa fija «Gira el móvil · El juego se juega en horizontal»; en horizontal desaparece y no bloquea nada. Solo HTML/CSS, sin región viva ni cambios en el juego, el balance o el guardado.
-- **Presupuesto:** se recortan cabeceras históricas largas y comentarios CSS; JS **628 484 ≤ 640 000 bytes** (margen **11 516**), HTML 20 584, CSS 26 893. 581 pruebas.
+- **Pista de giro y margen:** capa «Gira el móvil» en vertical ≤ 600 px (HTML/CSS, sin región viva); cabeceras históricas y comentarios CSS recortados; JS 628 484 (margen 11 516). **581 pruebas**.
 
 ## Novedades de la v1.43.0 (día 55 — accesibilidad de introducción, cartas y entrenamiento; contraste de foco en los 8 estilos; paquete listo para publicar)
 
@@ -122,8 +126,8 @@ Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md`
 1. Descomprime este ZIP: dentro están `index.html`, `README.md`, `styles/`, `src/` y `assets/`.
 2. Abre el repositorio del sitio en GitHub (`nosexd674/infinite-nightfall`) y mira Settings → Pages: anota la rama y la carpeta que publica.
 3. Sube `index.html`, `README.md`, `styles/`, `src/` y `assets/` a esa rama y carpeta (Add file → Upload files, o git), sustituyendo los anteriores; `index.html` debe quedar en la raíz publicada.
-4. Haz commit con el mensaje «Publicar v1.44.0» y espera 1-2 minutos a que termine el despliegue.
-5. Abre <https://nosexd674.github.io/infinite-nightfall/> con recarga forzada (Ctrl+F5): abajo debe decir v1.44.0.
+4. Haz commit con el mensaje «Publicar v1.45.0» y espera 1-2 minutos a que termine el despliegue.
+5. Abre <https://nosexd674.github.io/infinite-nightfall/> con recarga forzada (Ctrl+F5): abajo debe decir v1.45.0.
 6. Comprueba Iniciar partida, Práctica, pausa, Teclas (Esc cierra y devuelve el foco) y resultado (Tab entre los dos botones). No hace falta instalar nada ni ejecutar herramientas; no subas docs/, tests/ ni tools/.
 
 ## Novedades de la v1.41.0 (día 53 — accesibilidad de avisos y pausa, avisos sin solapes y textos con los 8 estilos)
@@ -144,31 +148,17 @@ Auditoría y plan: `docs/AUDITORIA_ENTREGA.md` y `docs/PLAN_POST_LANZAMIENTO.md`
 
 ## Novedades de la v1.37.0 (día 49 — resultado claro y modo Práctica)
 
-- **Resultado y Práctica:** sinergias con efecto, mejoras ordenadas y Práctica sin récord ni muerte. 539 pruebas.
-
 ## Novedades de la v1.36.0 (día 48 — auditoría de carta y resultado, y deuda de QA)
-
-- **Carta y resultado (8 estilos):** avisos correctos, carta compacta sin scroll y HUD oculto; deuda de QA cerrada (D-198). 533 pruebas.
 
 ## Novedades de la v1.35.0 (día 47 — mejora 22 «Estilo depurado», solo con estilo base)
 
-- **Estilo depurado:** +15 % de daño y +8 % de velocidad por nivel, solo con estilo base. 527 pruebas.
-
 ## Novedades de la v1.34.0 (día 46 — una sinergia propia para cada estilo alternativo restante)
-
-- **Tres sinergias de estilo:** Trueno implacable, Cuerpo indomable y Jardín de pétalos, una por estilo alternativo. 521 pruebas.
 
 ## Novedades de la v1.33.0 (día 45 — sinergia «Amanecer del cazador» y mejora 21 «Pulso firme» para estilos alternativos)
 
-- **Amanecer del cazador:** Marca solar + Pulso firme ≥ 1 → +15 % de daño. Pulso firme: mejora 21, +25 ms de parry; 515 pruebas.
-
 ## Novedades de la v1.32.0 (día 44 — modo «Cacería» con arena y evento propios, récord propio y selector en el menú)
 
-- **Modo «Cacería» (`caceria`):** 6 rondas, arena Santuario de las Brasas y evento Brasa viva; récord propio; 509 pruebas.
-
 ## Novedades de la v1.31.0 (día 43 — estilo alternativo «Pétalos de amor» para Mitsuri y selector en el menú)
-
-- **Mitsuri · Pétalos de amor (`mitsuri_petalos`):** octavo estilo, con selector, sprite y guardado v3; 504 pruebas.
 
 ## Novedades de la v1.30.0 (día 42 — cuarto personaje jugable: Mitsuri Kanroji, estilo base)
 ## Novedades de la v1.29.0 (día 41 — estilo alternativo Marca solar para Tanjiro y selector en el menú)

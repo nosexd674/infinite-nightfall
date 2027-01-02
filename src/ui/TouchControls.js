@@ -1,5 +1,5 @@
 /* Controles táctiles: joystick virtual flotante (franja izquierda inferior) y
-   huecos de botones (A, PES, H1, H2, ESQ, GRD, ULT) a la derecha.
+   huecos de botones (pausa, A, PES, H1, H2, ESQ, GRD, ULT) a la derecha.
    Solo se muestran en pantallas táctiles (o si TOUCH_CONFIG.forceShow = true). */
 (function (root) {
   'use strict';
@@ -207,6 +207,7 @@
       var el = this.buttonEls[b.action];
       if (!el) continue;
       var d = b.size * bScale;
+      if (b.minSize) d = Math.max(b.minSize, d);
       el.style.width = Math.round(d * this._scalePx) + 'px';
       el.style.height = Math.round(d * this._scalePx) + 'px';
       el.style.left = Math.round((b.x - d / 2) * this._scalePx) + 'px';

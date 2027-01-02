@@ -22,6 +22,7 @@
       restY: 168
     },
     buttons: [
+      { action: 'pause', label: 'II', aria: 'Pausa', x: 204, y: 186, size: 44, minSize: 44 },
       { action: 'attackLight', label: 'A', aria: 'Ataque ligero', x: 348, y: 178, size: 40 },
       { action: 'attackHeavy', label: 'PES', aria: 'Ataque pesado', x: 304, y: 193, size: 36 },
       { action: 'guard', label: 'GRD', aria: 'Guardia y parry', x: 306, y: 150, size: 34 },

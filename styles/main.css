@@ -1106,3 +1106,5 @@ body.is-paused .hud { visibility: hidden; }
   }
   .rotate-hint span { font-size: 10px; font-weight: 400; color: #b9b1c7; }
 }
+
+.touch-btn[data-action="pause"] { border-color: #f0c35a; color: #ffe9a8; }

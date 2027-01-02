@@ -203,3 +203,4 @@ audio externos (el audio se sintetiza con Web Audio), ni URLs de red.
 - **v1.42.0 (día 54):** **sin cambios de assets** (accesibilidad de menú, Teclas y resultado; avisos de estado; arte y audio procedurales sin cambios).
 - **v1.43.0 (día 55):** **sin cambios de assets** (accesibilidad de intro, cartas y entrenamiento; contraste de foco; arte y audio procedurales sin cambios).
 - **v1.44.0 (día 56):** **sin cambios de assets** (pista de giro en HTML/CSS; arte y audio procedurales sin cambios).
+- **v1.45.0 (día 57):** **sin cambios de assets** (botón de pausa táctil en HTML/CSS/JS; arte y audio procedurales sin cambios).
