@@ -1,8 +1,5 @@
-/* Maniquí de entrenamiento: objetivo de pruebas con vida, parpadeo al recibir daño,
-   retroceso leve y renacimiento tras morir. Usa la misma interfaz que usarán los enemigos
-   reales: { id, alive, x, y, getHurtbox(), takeDamage(dmg, info) }.
-   Día 6: ataque de prueba con telegraph claro (aviso visual), un golpe por swing, y
-   aturdimiento (lo provoca el parry del jugador). Es solo banco de pruebas, no un enemigo. */
+/* Maniquí de entrenamiento: objetivo de pruebas con vida, parpadeo al recibir daño, retroceso leve y renacimi.... */
+
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});

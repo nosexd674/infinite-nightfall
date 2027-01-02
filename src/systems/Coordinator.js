@@ -1,33 +1,4 @@
-/* Coordinación entre enemigos (día 12): turnos de ataque, respiro y plazas de presión.
-   Sin estado propio del juego: RunScene lo llama una vez por frame antes de mover a los enemigos
-   y reparte el resultado en `opts` de cada `Enemy.update`. No lee entradas: solo posiciones,
-   estados y tiempos.
-
-   Reglas:
-   - Token de ataque (`SESSION_CONFIG.maxAttackers`, hoy 1): solo un enemigo puede estar a la vez
-     en aviso (`telegraph`) o golpeando (`active`), sea cuerpo a cuerpo o a distancia. Los
-     hostigadores respetan el mismo turno.
-   - Hueco entre ataques (`turnGapMs`): cuando un ataque termina (pasa a recuperación, lo aturden
-     o muere), nadie empieza otro aviso hasta que pasa el hueco.
-   - Respiro (`attacksBeforeBreath` ataques seguidos → `breathMs`): pausa real sin avisos ni
-     ataques para que el jugador respire, se mueva y lea la pantalla.
-   - Plazas de presión cuerpo a cuerpo (`maxMelee` de la oleada): como mucho esos enemigos
-     cuerpo a cuerpo pueden perseguir/acercarse a la vez. Los demás esperan su turno en una ronda
-     alrededor del jugador (`waitRadius`), repartidos y dentro de la arena; los que tienen plaza
-     pero no el token se apartan hasta `standoffRadius` (no se pegan al jugador).
-   - La percepción (día 11) no cambia: un enemigo que no ve al jugador no recibe plaza ni permiso
-     de ataque; sigue con su memoria (va a la última posición vista, busca y vuelve a su zona).
-   - Apoyo (día 19): el demonio de apoyo (`cfg.support`) cuenta como enemigo a distancia para
-     plazas y espera, pero solo pide el turno cuando la escena le ha encontrado un aliado herido
-     (`wantsToken`); su canalización ocupa el token como cualquier aviso (uno a la vez). El apoyo no
-     retiene el turno (vuelve al reparto). Cuando en el reparto hay un controlador o un apoyo, los
-     enemigos a distancia listos rotan por turno: va el que lleva más tiempo sin actuar (empate: el
-     más cercano), así el controlador también ataca cuando hay un apoyo más cerca. En las oleadas
-     1-10 (sin arquetipos nuevos) se mantiene la regla de siempre: el más cercano.
-   - Jefes (día 15): un enemigo con `isBoss` no ocupa plaza de presión y tiene prioridad en el
-     turno: si está listo (en reposo, sin enfriamiento) se lleva el token. Mientras el jefe avisa
-     o golpea, los adds esperan como cualquier otro enemigo; si el jefe está en recuperación o
-     enfriamiento, el turno puede pasar a un add (siempre uno a la vez, con hueco y respiro). */
+/* Coordinación entre enemigos (día 12): turnos de ataque, respiro y plazas de presión. */
 
 (function (root) {
   'use strict';

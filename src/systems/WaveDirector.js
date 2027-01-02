@@ -1,20 +1,5 @@
-/* Director de oleadas (día 13): módulo de datos y lógica, sin estado de juego.
-   Genera las oleadas de una sesión de forma dirigida, creciente y determinista a partir de una
-   semilla: misma semilla y misma configuración -> mismas oleadas, mismo orden de aparición y
-   mismos tiempos. No dibuja, no lee entradas y no toca el DOM; solo lee los datos que recibe
-   (costes, pesos y curva en `DS.SESSION_CONFIG.waveDirector`) y, para la vida total, el máximo
-   de vida de cada tipo en `DS.ENEMY_CONFIG.types`.
+/* Director de oleadas (día 13): módulo de datos y lógica, sin estado de juego. */
 
-   Reglas de la curva:
-   - La oleada 1 es fija (`intro`): la de aprendizaje de siempre.
-   - Jefes (días 15 y 20): las oleadas 10, 20, 30... llevan jefe; el id sale de `bossCycle`
-     (10 mano, 20 patas, 30 tormenta, 40 mano...).
-   - Cada oleada n >= 2 recibe un presupuesto de amenaza que crece con n y se gasta en demonios
-     según su coste; los pesos de sorteo pasan de los acechadores a hostigadores y brutos.
-   - Se garantiza un mínimo por tipo (hostigador siempre; bruto desde `bruteFromWave`) y que
-     haya al menos tantos cuerpo a cuerpo como plazas de presión (`maxMelee`).
-   - El orden de aparición se baraja con la semilla; los tiempos (intervalo entre marcas,
-     descanso y curación al despejar) se interpolan a lo largo de la sesión. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});

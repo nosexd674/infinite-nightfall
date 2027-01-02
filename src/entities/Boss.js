@@ -1,30 +1,5 @@
-/* Jefes (día 15 «Demonio de la mano»; día 20 «Demonio de las patas» y «Demonio de la
-   tormenta»): entidad con la misma interfaz que un enemigo
-   ({ id, alive, x, y, getHurtbox(), takeDamage(dmg, info), stun(ms), update(dt, arena, target,
-   opts), draw(ctx, origin), pendingHits, hitSeq, deaths, cfg, type, level, xp }) más lo propio
-   de un jefe: fases, patrones y adds.
+/* Jefes (día 15 «Demonio de la mano»; día 20 «Demonio de las patas» y «Demonio de la tormenta»): entidad con.... */
 
-   Datos en DS.BOSS_CONFIG; vida, daño, velocidad y XP escalados por el nivel de la partida con
-   DS.LevelScaling (las mismas curvas que los demonios). Sin DOM, sin azar global, sin reloj y
-   sin leer entradas: los avisos fijan la dirección al empezar y todo sale de posiciones,
-   estados y tiempos.
-
-   Estados: 'mark' (marca antes de aparecer) -> 'idle' (persigue lento) -> 'telegraph' (aviso
-   de 640-820 ms, dirección fija) -> 'active' (un golpe por ataque) -> 'recovery' -> 'idle';
-   'stunned' (parry); 'dying' -> 'dead'.
-   Patrones (día 15): 'sweep' (barrido amplio: se esquiva o se bloquea; el parry lo rechaza) y
-   'grab' (agarre: unblockable, se esquiva o el parry lo rechaza y aturde al jefe). La secuencia
-   de patrones es fija por fase (sin azar). En la fase 2 pide adds menores (`pendingAdds`) que
-   RunScene coloca respetando los topes.
-
-   Día 20: el mismo módulo sirve para varios jefes (el id elige la configuración en
-   DS.BOSS_CONFIG). Cada ataque declara `kind` (ver bossConfig.js): sin kind / 'rect' (barrido
-   y agarre de la mano), 'cross' (pinza en cruz de las patas), 'line' (embestida no bloqueable
-   por un carril: el jefe avanza por él durante `activeMs` a `dashSpeed`), 'orb' (orbes a
-   distancia en abanico, guardados en `shots` y resueltos como golpes pendientes; se bloquean y
-   el parry aturde al jefe) y 'nova' (onda de choque cuadrada alrededor del jefe). `getAttackHitboxes()`
-   devuelve todas las cajas del ataque en curso (vacío en los orbes). Sin azar ni entradas: la
-   puntería de los orbes se fija al empezar el aviso. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});

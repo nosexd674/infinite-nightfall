@@ -1,12 +1,5 @@
-/* Sistema de audio (día 24): sintetiza efectos y música originales con Web Audio, sin archivos
-   ni red. Diseñado para no romper nada si el navegador bloquea o no tiene Web Audio:
-   - `init()` solo guarda el contexto si se le pasa uno (pruebas); en el navegador el
-     AudioContext se crea perezosamente en `unlock()` (primer toque/tecla), como piden las
-     políticas de reproducción automática de móvil.
-   - `play(nombre)` y `startMusic(id)` nunca lanzan: sin contexto, sin desbloqueo o en silencio
-     devuelven false (la música queda pendiente y arranca al desbloquear).
-   - `applySettings({music, sfx, muted})` sanea y aplica la mezcla; `getSettings()` la copia.
-   Ver docs/DECISIONES.md (D-105 en adelante). */
+/* Sistema de audio (día 24): sintetiza efectos y música originales con Web Audio, sin archivos ni red. */
+
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});

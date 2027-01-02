@@ -1,17 +1,5 @@
-/* Escalado por nivel (día 14): módulo de datos y lógica, sin estado de juego.
-   Lee la curva de `DS.SCALING_CONFIG`, los valores base de `DS.ENEMY_CONFIG.types` y la XP
-   base de `DS.PROGRESSION_CONFIG.enemyXp`. No dibuja, no lee entradas y no usa azar global, reloj ni red:
-   la misma entrada da siempre el mismo resultado.
+/* Escalado por nivel (día 14): módulo de datos y lógica, sin estado de juego. */
 
-   API:
-   - clampLevel(level): entero entre minLevel y maxLevel (1..30); entrada inválida -> minLevel.
-   - mulFor(kind, level): multiplicador ('hp' | 'damage' | 'speed' | 'xp') en tramos de step.
-   - enemyStats(type, level): { level, maxHp, damage, speed, retreatSpeed, shotSpeed, xp,
-     hpMul, damageMul, speedMul, xpMul } ya redondeado y con mínimos (nunca 0, NaN ni infinito).
-   - xpFor(type, level): XP base que da ese demonio en ese nivel.
-   - applyToCfg(type, level): copia de la configuración del tipo con los campos escalados
-     (maxHp, damage, speed, retreatSpeed, shotSpeed). El resto de campos (alcance, aviso,
-     tiempo de reacción, tejado de daño...) no se escala: la legibilidad no se toca. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});

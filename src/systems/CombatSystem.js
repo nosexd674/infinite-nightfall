@@ -1,8 +1,5 @@
-/* Sistema de combate (días 5-6): ataques por fases (en ms) con hitbox activa solo en la fase
-   activa, un golpe por objetivo y ataque, daño, hitstop, retroceso, números flotantes, contador
-   de combo; y defensa del propietario: esquiva con i-frames, guardia con resistencia, parry y
-   aturdimiento por guardia rota. La interfaz de objetivo es:
-   { id, alive, x, y, getHurtbox(), takeDamage(dmg, info) }. */
+/* Sistema de combate (días 5-6): ataques por fases (en ms) con hitbox activa solo en la fase activa, un golpe.... */
+
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});

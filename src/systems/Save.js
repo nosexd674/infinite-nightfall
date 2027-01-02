@@ -1,31 +1,5 @@
-/* Guardado local versionado (día 22): carga, migración, saneado y escritura en localStorage.
-   Sin red. Se carga después de ModeRecords.js y audioConfig.js (necesita DS.ModeRecords,
-   DS.ModeConfig, DS.Characters, DS.Arena, DS.CHARACTER_CONFIG/DS.ARENA_CONFIG y
-   DS.AUDIO_CONFIG). Día 24: versión 2 del formato, con los ajustes de audio (`audio`).
-   Día 28: la v2 añade el campo opcional `ux` (accesibilidad: `highContrast`), saneado con valores
-   por defecto si falta o es inválido; los guardados v2 sin `ux` siguen siendo válidos ('ok').
-   Día 33: versión 3 del formato: añade `controls` (remapeo de mover y U/I/O) y amplía `ux` con
-   `touchSize` (tamaño de los controles táctiles). La migración v2 → v3 conserva récords,
-   selección, desbloqueos, audio y ux, y añade `controls` por defecto.
-   Día 35: `ux` añade `quality` (perfil de calidad visual: 'high' | 'medium') sin subir la versión
-   del formato: un guardado v3 anterior sin `quality` sigue siendo válido y se completa con 'high'.
+/* Guardado local versionado (día 22): carga, migración, saneado y escritura en localStorage. */
 
-   Principios:
-   - Nunca lanza: todo (acceso a localStorage, JSON.parse, escritura, cuota llena, almacenamiento
-     bloqueado o ausente) va en try/catch y devuelve un estado válido o `false`.
-   - `load(storage)` devuelve { state, status, notice, dropped, migrated } con status:
-       'empty'       no había guardado (primera vez): valores por defecto, sin aviso
-       'ok'          guardado v3 válido
-       'migrated'    guardado de una versión anterior (v0, v1 o v2) migrado a la v3 (aviso)
-       'repaired'    guardado v2 con partes inválidas descartadas (aviso)
-       'corrupt'     texto no JSON o forma imposible: valores por defecto (aviso)
-       'future'      versión mayor que la actual: valores por defecto (aviso)
-       'unavailable' no hay almacenamiento o está bloqueado: valores por defecto (aviso)
-   - `save(state, storage)` sanea, pone `version` al día y escribe; devuelve true o false.
-   - `storage` es opcional (objeto con getItem/setItem); si no se pasa, se usa root.localStorage.
-     Los tests inyectan un almacén falso (normal, lleno o bloqueado).
-   - Un récord inválido o viejo incompleto se descarta al cargar (DS.ModeRecords.cleanStore):
-     nunca se compara con uno nuevo ni puede superarlo. */
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});

@@ -1,10 +1,5 @@
-/* Sprites del día 23 (arte original 100 % procedural, sin PNG ni red).
-   Cada hoja (spritesheet) se genera por código en `buildSheet`: fotogramas de píxeles en forma de
-   rectángulos (`runs`) con colores de `src/data/palette.js`. Si hay DOM, cada fotograma se
-   pre-renderiza una vez en un canvas pequeño y se dibuja con `drawImage`; si no (pruebas en Node,
-   contexto simulado), se dibuja con `fillRect`. Las hojas se construyen de forma perezosa (la
-   primera vez que se dibuja ese sprite) y `prewarm()` las prepara después del arranque sin
-   bloquearlo. Especificaciones en `src/data/spriteConfig.js`. */
+/* Sprites del día 23 (arte original 100 % procedural, sin PNG ni red). */
+
 (function (root) {
   'use strict';
   var DS = root.DS || (root.DS = {});
